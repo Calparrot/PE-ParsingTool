@@ -82,7 +82,7 @@ std::wstring string_to_wstring(const std::string& str, UINT code_page) {
 }
 
 /* 翻译函数 */
-std::wstring generate_file_display(Structuresults data_container) {
+std::wstring generate_file_display(const Structuresults& data_container) {
 	std::wstring source_file_information;
     std::wstring raw_data;
     std::wstring ascii;
@@ -241,7 +241,7 @@ std::wstring result_translator(Core::Diagnostic structured_results) {
     return individual_result;
 }
 
-std::wstring scan_summary(Structuresults data_container) {
+std::wstring scan_summary(const Structuresults& data_container) {
     std::wstring scan_results;
 
     if (data_container.num_of_scanned_blocks >= 1) {
@@ -259,7 +259,7 @@ std::wstring scan_summary(Structuresults data_container) {
     return scan_results;
 }
 
-std::wstring sctheader_summary(Structuresults data_container) {
+std::wstring sctheader_summary(const Structuresults& data_container) {
     std::wstring sheader_results;
 	sheader_results += L"【节区文件地址表】\r\n";
     sheader_results += L"序号 |起始偏移 |结束偏移（含对齐） |数据长度 |对齐长度\r\n";
@@ -294,7 +294,7 @@ std::wstring sctheader_summary(Structuresults data_container) {
 	return sheader_results;
 }
 
-std::wstring structure_display(Structuresults data_container, int select) {
+std::wstring structure_display(const Structuresults& data_container, int select) {
     if (select < 1 || select > data_container.num_of_scanned_blocks) {
 		return L"输出范围指定有误，无法读取信息。";
     }
@@ -304,7 +304,9 @@ std::wstring structure_display(Structuresults data_container, int select) {
     s_sum += L"【结构基本信息】\r\n";
 
     s_sum += L"结构名称  |";
-    s_sum += string_to_wstring(data_container.diarelist[select - 1].component_name);
+    if(!data_container.diarelist[select - 1].component_name.empty()) {
+        s_sum += string_to_wstring(data_container.diarelist[select - 1].component_name);
+    }
     s_sum += L"\r\n起始偏移  |";
     s_sum += uint_to_hex_wstring(data_container.diarelist[select - 1].file_offset);
 	s_sum += L"\r\n数据长度  |";

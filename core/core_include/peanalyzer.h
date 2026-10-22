@@ -10,7 +10,7 @@
  *
  *  STRUCTS（结构体）
  *  - EleCorrectness                    自定义三态枚举（用于增强布尔值）
- *  - SharedStructure                   关键信息速查表
+ *  - SharedStructure                   关键信息速查表，PEanalyzer类内部共享，非跨线程/跨实例共享
  *
  *  CLASSES（类）
  *  - PEanalyzer                        PE 基础分析类
@@ -21,6 +21,7 @@
  *  - read_offset_                      复用缓冲区指针偏移
  *  - shared_structure_                 关键信息速查表
  *  - file_size                         文件大小
+ *  - is_initialized                    构造函数成功执行
  *
  *  FUNCTIONS（函数）
  *  【PEanalyzer 类成员函数（private）说明】
@@ -117,6 +118,7 @@ private:
 
 public:
     int64_t file_size = 0;
+    bool is_initialized = false;
 
 private:
     void clear_buffer();
@@ -149,11 +151,13 @@ public:
         auto& file = pedata_;
 
         if (!file) {
-            throw std::runtime_error("PEanalyzer: Invalid file stream");
+            return;
+            // throw std::runtime_error("PEanalyzer: Invalid file stream");
         }
         std::streampos current = file.tellg();
         if (current == static_cast<std::streampos>(-1)) {
-            throw std::runtime_error("PEanalyzer: Failed to get current file position");
+            return;
+            // throw std::runtime_error("PEanalyzer: Failed to get current file position");
         }
 
         file.clear();
@@ -162,13 +166,15 @@ public:
         if (!file) {
             file.clear();
             file.seekg(current);
-            throw std::runtime_error("PEanalyzer: Failed to seek to end of file");
+            return;
+            // throw std::runtime_error("PEanalyzer: Failed to seek to end of file");
         }
         std::streampos endPos = file.tellg();
         if (endPos == static_cast<std::streampos>(-1)) {
             file.clear();
             file.seekg(current);
-            throw std::runtime_error("PEanalyzer: Failed to get file size");
+            return;
+            // throw std::runtime_error("PEanalyzer: Failed to get file size");
         }
         file_size = static_cast<int64_t>(endPos);
         file.seekg(current);
@@ -176,5 +182,7 @@ public:
             file.clear();
             file.seekg(0, std::ios::beg);
         }
+
+        is_initialized = true;
     }
 };

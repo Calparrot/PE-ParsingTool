@@ -18,9 +18,10 @@
  * ============================================================================
  */
 
-void Structuresults::crash_information_set(error_category code, const std::string& msg) {
+void Structuresults::crash_information_set(error_category code, const std::string& msg, const char* where) {
 	crashreport.error_code = code;
 	crashreport.message = msg;
+	crashreport.where = where;
 }
 
 int is_this_section_valid(const SectionHeader& header, SharedStructure shared_structure, Structuresults data_container) {

@@ -567,20 +567,18 @@ bool PEanalyzer::small_file_processor(Structuresults& data_container) {
 	pedata_.seekg(0, std::ios::beg);
 	if (!pedata_) {
 		data_container.crash_information_set(
-			// 文件流异常，文件指针移动失败，可能文件未正确打开或已损坏。
 			error_category::FILE_SEEK_FAILED,
-			"DOS Header: File stream exception, \
-			failed to move file pointer, \n\
-			the file may not have been opened correctly or is corrupted."
+			"Seek to beginning failed.",
+			"small_file_processor()"
 		);
 		return false;
 	}
 	pedata_.read(reinterpret_cast<char*>(data_container.source_file_data.data()), file_size);
 	if (pedata_.gcount() != file_size) {
 		data_container.crash_information_set(
-			// 文件流读取数据到内存缓冲区失败。
 			error_category::FILE_READ_FAILED,
-			"DOS Header: Failed to read data from the file stream into the memory buffer."
+			"Read insufficient.",
+			"small_file_processor()"
 		);
 		return false;
 	}
@@ -588,20 +586,14 @@ bool PEanalyzer::small_file_processor(Structuresults& data_container) {
 }
 
 bool PEanalyzer::dosheader_analysis(Structuresults& data_container) {
-	/* 可能的作用域问题 */
-	// shared_structure_ = SharedStructure();
-	/* 不要动 */
-
 	clear_buffer();
 	Diaresults result;
 	pedata_.seekg(0, std::ios::beg);
 	if (!pedata_) {
 		data_container.crash_information_set(
-			// 文件流异常，文件指针移动失败，可能文件未正确打开或已损坏。
 			error_category::FILE_SEEK_FAILED,
-			"DOS Header: File stream exception, \
-			failed to move file pointer, \n\
-			the file may not have been opened correctly or is corrupted."
+			"Seek to beginning failed.",
+			"dosheader_analysis()"
 		);
 		data_container.diarelist.push_back(result);
 		return false;
@@ -610,9 +602,9 @@ bool PEanalyzer::dosheader_analysis(Structuresults& data_container) {
 	pedata_.read(reinterpret_cast<char*>(mulbuffer_), 64);
 	if (pedata_.gcount() != 64) {
 		data_container.crash_information_set(
-			// 文件流读取数据到内存缓冲区失败。
 			error_category::FILE_READ_FAILED,
-			"DOS Header: Failed to read data from the file stream into the memory buffer."
+			"Failed to read data from the file stream into the memory buffer.",
+			"dosheader_analysis()"
 		);
 		data_container.diarelist.push_back(result);
 		return false;
@@ -671,17 +663,14 @@ bool PEanalyzer::dosstub_analysis(Structuresults& data_container) {
 	pedata_.seekg(64, std::ios::beg);
 	if (!pedata_) {
 		data_container.crash_information_set(
-			// 文件流异常，文件指针移动失败，可能文件未正确打开或已损坏。
 			error_category::FILE_SEEK_FAILED,
-			"DOS Stub: File stream exception, \
-			failed to move file pointer, \n\
-			the file may not have been opened correctly or is corrupted."
+			"Seek to offset 64 bytes failed.",
+			"dosstub_analysis()"
 		);
 		data_container.diarelist.push_back(result);
 		return false;
 	}
 
-	// 这里有无符号整数的坑，已修复
 	int count = shared_structure_.peheader_offset > 64 ? shared_structure_.peheader_offset - 64 : 0;
 
 	result.component_name = "DOS Stub";
@@ -731,9 +720,9 @@ bool PEanalyzer::dosstub_analysis(Structuresults& data_container) {
 		pedata_.read(reinterpret_cast<char*>(mulbuffer_), count);
 		if (pedata_.gcount() != count) {
 			data_container.crash_information_set(
-				// 文件流读取数据到内存缓冲区失败。
 				error_category::FILE_READ_FAILED,
-				"DOS Stub: Failed to read data from the file stream into the memory buffer."
+				"Failed to read data from the file stream into the memory buffer.",
+				"dosstub_analysis()"
 			);
 			data_container.diarelist.push_back(result);
 			return false;
@@ -747,9 +736,9 @@ bool PEanalyzer::dosstub_analysis(Structuresults& data_container) {
 			pedata_.read(reinterpret_cast<char*>(mulbuffer_), num_of_bytes_read);
 			if (pedata_.gcount() != count) {
 				data_container.crash_information_set(
-					// 文件流读取数据到内存缓冲区失败。
 					error_category::FILE_READ_FAILED,
-					"DOS Stub: Failed to read data from the file stream into the memory buffer."
+					"Failed to read data from the file stream into the memory buffer.",
+					"dosstub_analysis()"
 				);
 				data_container.diarelist.push_back(result);
 				return false;
@@ -765,11 +754,9 @@ bool PEanalyzer::dosstub_analysis(Structuresults& data_container) {
 		pedata_.seekg(static_cast<std::streamoff>(64) + count, std::ios::beg);
 		if (!pedata_) {
 			data_container.crash_information_set(
-				// 文件流异常，文件指针移动失败，可能文件未正确打开或已损坏。
 				error_category::FILE_READ_FAILED,
-				"DOS Stub: File stream exception, \
-				failed to move file pointer, \n\
-				the file may not have been opened correctly or is corrupted."
+				"Failed to move file pointer.",
+				"dosstub_analysis()"
 			);
 			data_container.diarelist.push_back(result);
 			return false;
@@ -778,11 +765,13 @@ bool PEanalyzer::dosstub_analysis(Structuresults& data_container) {
 	default: // 异常
 		data_container.crash_information_set(
 			error_category::LOGIC_ERROR,
-			"An unknown parameter appeared while analysing the DOS Stub area."
-			// 分析 DOS Stub 区域时出现未知参数。
+			"An unknown parameter appeared.",
+			"dosstub_analysis()"
 		);
-		throw std::runtime_error("An unknown parameter appeared while analysing the DOS Stub area.");
-		break;
+		data_container.diarelist.push_back(result);
+		return false;
+		// throw std::runtime_error("An unknown parameter appeared while analysing the DOS Stub area.");
+		// break;
 	}
 	
 	// 信息处理
@@ -804,8 +793,15 @@ bool PEanalyzer::dosstub_analysis(Structuresults& data_container) {
 		data_container.diarelist.push_back(result);
 		break;
 	default:
-		throw std::runtime_error("An unknown parameter appeared while analysing the DOS Stub area.");
-		break;
+		data_container.crash_information_set(
+			error_category::LOGIC_ERROR,
+			"An unknown parameter appeared.",
+			"dosstub_analysis()"
+		);
+		data_container.diarelist.push_back(result);
+		return false;
+		// throw std::runtime_error("An unknown parameter appeared while analysing the DOS Stub area.");
+		// break;
 	}
 	
 	data_container.out_range[1] = 1;
@@ -818,11 +814,9 @@ bool PEanalyzer::file_header_analysis(Structuresults& data_container) {
 
 	if (!pedata_.good()) {
 		data_container.crash_information_set(
-			// 文件流异常，文件指针移动失败，可能文件未正确打开或已损坏。
 			error_category::FILE_SEEK_FAILED,
-			"File Header: File stream exception, \
-			failed to move file pointer, \n\
-			the file may not have been opened correctly or is corrupted."
+			"Failed to move file pointer.",
+			"file_header_analysis()"
 		);
 		data_container.diarelist.push_back(result);
 		return false;
@@ -836,9 +830,9 @@ bool PEanalyzer::file_header_analysis(Structuresults& data_container) {
 			BUFFER_SIZE - data_container.overlapping_area.back().overlapping_data.size());
 		if (pedata_.gcount() != BUFFER_SIZE - data_container.overlapping_area.back().overlapping_data.size()) {
 			data_container.crash_information_set(
-				// 文件流读取数据到内存缓冲区失败。
 				error_category::FILE_READ_FAILED,
-				"File Header: Failed to read data from the file stream into the memory buffer."
+				"Failed to read data from the file stream into the memory buffer.",
+				"file_header_analysis()"
 			);
 			data_container.diarelist.push_back(result);
 			return false;
@@ -848,9 +842,9 @@ bool PEanalyzer::file_header_analysis(Structuresults& data_container) {
 		pedata_.read(reinterpret_cast<char*>(mulbuffer_), BUFFER_SIZE);
 		if (pedata_.gcount() != BUFFER_SIZE) {
 			data_container.crash_information_set(
-				// 文件流读取数据到内存缓冲区失败。
 				error_category::FILE_READ_FAILED,
-				"File Header: Failed to read data from the file stream into the memory buffer."
+				"Failed to read data from the file stream into the memory buffer.",
+				"file_header_analysis()"
 			);
 			data_container.diarelist.push_back(result);
 			return false;
@@ -1111,8 +1105,10 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 	else if (shared_structure_.bitness == 82) { 
 		data_container.crash_information_set(
 			error_category::UNKNOWN_ERROR,
-			"Optional Header :File analysis of ROM architecture is not supported yet, please stay tuned for future updates!"
+			"ROM image structure analysis is not supported yet.",
+			"optional_header_analysis()"
 		);
+		data_container.diarelist.push_back(result);
 		return false;
 
 		if (read_offset_ >= 0 && read_offset_ < BUFFER_SIZE) {
@@ -1139,8 +1135,10 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 		shared_structure_.bitness = 0;
 		data_container.crash_information_set(
 			error_category::UNKNOWN_ERROR,
-			"Optional Header :Exception handling for magic fields is not supported yet, so stay tuned for future updates!"
+			"Invalid or unknown optional header Magic value.",
+			"optional_header_analysis()"
 		);
+		data_container.diarelist.push_back(result);
 		return false;
 	}
 
@@ -1449,7 +1447,7 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 	data_container.structures_attributes.section_start_address = result.file_offset;
 	
 	size_t read_offset_copy = read_offset_; // 复用缓冲区偏移备份
-	int section_error_status_code = 0;     // 参考 database.cpp -> is_this_section_valid() 函数的返回值定义
+	int section_error_status_code = 0;      // 参考 database.cpp -> is_this_section_valid() 函数的返回值定义
 	bool range_sum = true;
 
 	/* 第一层大循环 基于宽松条件首次扫描节区数量（shared_structure_.detected_section_count_） */ 
@@ -1462,20 +1460,14 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 				sizeof(SectionHeader));
 		}
 		else {
-			try {
-				// 临时分析缓冲区读取复用缓冲区时偏移异常。
-				throw std::out_of_range("Section Header: Temporary analysis buffer offset out of range when reading from shared buffer.");
-			}
-			catch (const std::out_of_range& e) {
-				// 临时分析缓冲区读取复用缓冲区时偏移异常。
-
-				data_container.crash_information_set(
-					error_category::OFFSET_OUT_OF_RANGE,
-					"Section Header: Temporary analysis buffer offset out of range when reading from shared buffer."
-				);
-				data_container.diarelist.push_back(result);
-				return false;
-			}
+			// 临时分析缓冲区读取复用缓冲区时偏移异常。
+			data_container.crash_information_set(
+				error_category::OFFSET_OUT_OF_RANGE,
+				"Analysis buffer offset out of range on shared buffer read.",
+				"section_headers_analysis()"
+			);
+			data_container.diarelist.push_back(result);
+			return false;
 		}
 
 		if (is_this_section_valid(current_section, shared_structure_, data_container) == 0) {
@@ -1531,20 +1523,15 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 				sizeof(SectionHeader));
 		}
 		else {
-			try {
-				// 临时分析缓冲区读取复用缓冲区时偏移异常。
-				throw std::out_of_range("Section Header: Temporary analysis buffer offset out of range when reading from shared buffer.");
-			}
-			catch (const std::out_of_range& e) {
-				// 临时分析缓冲区读取复用缓冲区时偏移异常。
-				data_container.crash_information_set(
-					error_category::OFFSET_OUT_OF_RANGE,
-					"Section Header: Temporary analysis buffer offset out of range when reading from shared buffer."
-				);
-				data_container.diarelist.push_back(result);
-				data_container.out_range[4] = j - 1 >= 0 ? j - 1 : 0;
-				return false;
-			}
+			// 临时分析缓冲区读取复用缓冲区时偏移异常。
+			data_container.crash_information_set(
+				error_category::OFFSET_OUT_OF_RANGE,
+				"Analysis buffer offset out of range on shared buffer read.",
+				"section_headers_analysis()"
+			);
+			data_container.diarelist.push_back(result);
+			data_container.out_range[4] = j - 1 >= 0 ? j - 1 : 0;
+			return false;
 		}
 
 		/* 伪节区过滤 */

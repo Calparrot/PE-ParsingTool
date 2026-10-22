@@ -65,6 +65,7 @@
  * ============================================================================
  */
 
+/* 自定义辅助结构 */
 struct StructuralInformation {
     /* 结构地址表（左闭右开） */
     unsigned int head_start_address = 0;
@@ -150,7 +151,7 @@ struct SectionRange {
         index(idx), begin(bgn), end(ed), size(siz), alignment_length(alth){}
 };
 
-enum error_category {
+enum class error_category {
 	UNKNOWN_ERROR,         // 未知错误
     
     /* 文件操作错误 */
@@ -182,8 +183,9 @@ enum error_category {
 };
 
 struct CrashReport {
-	std::string error_code; // 错误码
-	std::string message;    // 错误信息
+    error_category error_code;   // 错误码
+	std::string message;         // 错误信息
+    const char* where = nullptr; // 出错的函数名称
 };
 
 struct OverlapProcessing {
@@ -213,6 +215,7 @@ struct ComprehensiveInfo {
     int detected_section_count = 0;       // 实际检测出的节区数量
 };
 
+/* PE文件原始数据结构 */
 #pragma pack(push, 1)
 struct DOSHeader {
     uint16_t e_magic;    // "MZ" 魔术字 (0x5A4D)
@@ -396,7 +399,7 @@ public:
 
     // 崩溃报告（文件加载失败等原因未能成功分析）
 	CrashReport crashreport{};
-    void crash_information_set(error_category code, const std::string& msg = "");
+    void crash_information_set(error_category code, const std::string& msg = "", const char* where = nullptr);
 };
 
 int is_this_section_valid(const SectionHeader& header, SharedStructure shared_structure, Structuresults data_container);
