@@ -175,7 +175,7 @@ public:
     };
 
 private:
-    bool readfile(std::string filepath);
+    bool readfile(const std::string filepath);
     bool check_little_endian();
 
 public:
@@ -183,7 +183,7 @@ public:
     error_code analysis_file(const std::string input_filepath);
     error_code recheck_file(const std::string input_filepath);
     ScanResultsDistribution summary_file();
-    bool read_source_file(std::vector<uint8_t>& buffer, size_t offset, size_t length);
+    bool read_source_file(std::vector<uint8_t>& buffer, const size_t offset, const size_t length);
     std::vector<bool> check_settings();
 
 	// 外部处理 API 函数

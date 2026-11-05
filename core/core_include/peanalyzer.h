@@ -124,7 +124,7 @@ private:
     void clear_buffer();
     std::string field_interpretation(uint16_t inputmachine);
     void magic_check(uint16_t inputmagic, Diaresults& inputresult, int& bitness);
-    void magic_joint_check();
+    void magic_joint_check(Diaresults& input_result, const Structuresults& data_container);
     void magic_joint_judge();
     void section_characteristic_judge(uint32_t input_characteristic, Structuresults& data_container);
     void section_characteristic_check(uint32_t input_characteristic, Diaresults& inputresult, size_t num, Structuresults& data_container);

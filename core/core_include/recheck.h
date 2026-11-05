@@ -31,6 +31,9 @@ private:
 
 public:
 	/* 要求基础分析完毕后才可调用，用户不可管理，由API统一封装 */
+	// 文件类型识别（针对不同扩展名，暂定区域）
+	std::string file_type_identify(Structuresults& data_container);
+
 	// 头部增强分析
 	bool dosheader_recheck(Structuresults& data_container);
 	bool dosstub_recheck(Structuresults& data_container);

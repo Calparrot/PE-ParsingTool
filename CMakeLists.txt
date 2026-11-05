@@ -80,6 +80,16 @@ endif()
 
 add_executable(${PROJECT_NAME}_cli ${CLI_SOURCES})
 
+if(MSVC)
+    # 给 GUI 目标加 ASan
+    target_compile_options(${PROJECT_NAME} PRIVATE /fsanitize=address)
+    target_link_options(${PROJECT_NAME} PRIVATE /fsanitize=address)
+
+    # 给 CLI 目标加 ASan
+    target_compile_options(${PROJECT_NAME}_cli PRIVATE /fsanitize=address)
+    target_link_options(${PROJECT_NAME}_cli PRIVATE /fsanitize=address)
+endif()
+
 target_include_directories(${PROJECT_NAME}_cli PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CORE_INCLUDE_DIR}

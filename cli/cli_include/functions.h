@@ -16,7 +16,7 @@ struct ScanResultsDistribution;
  * ============================================================================
  */
 
-void batch_statistiacl_output(ScanResultsDistribution& sr_distribution, int& total_files);
+void batch_statistiacl_output(const ScanResultsDistribution& sr_distribution, const int& total_files);
 
 void show_help();
 

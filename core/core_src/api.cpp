@@ -9,7 +9,7 @@
 
 #ifdef _WIN32
 #include <windows.h>
-std::wstring utf8_to_wide(const std::string& utf8_str) {
+static std::wstring utf8_to_wide(const std::string& utf8_str) {
     if (utf8_str.empty()) return std::wstring();
 
     int len = MultiByteToWideChar(CP_UTF8, 0, utf8_str.c_str(), -1, NULL, 0);
@@ -370,7 +370,6 @@ std::string Translator::detailed_file_info_translator() {
         detailed_info += " ！ 扫描出错了，无法获取输出范围。";
     }
     
-
     return detailed_info;
 }
 
@@ -430,7 +429,7 @@ void Translator::set_read_callback(std::function<bool(std::vector<uint8_t>&, siz
 }
 
 /* FundamentalAnalysis类 - public */
-bool FundamentalAnalysis::readfile(std::string file_path) {
+bool FundamentalAnalysis::readfile(const std::string file_path) {
 #ifdef _WIN32 // Windows平台：使用宽字符版本
     std::wstring wpath = utf8_to_wide(file_path);
     myfile_.open(wpath.c_str(), std::ios::binary);
@@ -617,7 +616,7 @@ ScanResultsDistribution FundamentalAnalysis::summary_file() {
     return results_distrubution;
 }
 
-bool FundamentalAnalysis::read_source_file(std::vector<uint8_t>& buffer, size_t offset, size_t length){
+bool FundamentalAnalysis::read_source_file(std::vector<uint8_t>& buffer, const size_t offset, const size_t length){
     if (!myfile_loaded_) {
         return false;
     }

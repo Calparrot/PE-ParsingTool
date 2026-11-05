@@ -117,7 +117,7 @@ static void interval_insertion_sort(std::vector<SectionRange>& input_vector) {
 	size_t n = input_vector.size();
 	for (size_t i = 1; i < n; i++) {
 		SectionRange current = input_vector[i];
-		int64_t j = i - 1; /* 无符号整数死循环问题，已修复 */
+		int64_t j = i - 1;
 		while (j >= 0) {
 			if (current.begin < input_vector[j].begin) {
 				input_vector[j + 1] = input_vector[j];
@@ -142,7 +142,7 @@ static void interval_insertion_sort(std::vector<SectionRange>& input_vector) {
 
 static bool interval_hole_scan(const std::vector<SectionRange>& input_vector) {
 	// input_vector-记录节区起始地址的数组，
-	// 实际使用为Structuresults.memory_interval_table或Structuresults.storage_interval_table
+	// 实际使用为 Structuresults.memory_interval_table 或 Structuresults.storage_interval_table
 	for(size_t i = 0; i < input_vector.size() - 1; i++) {
 		if (input_vector[i].begin < input_vector[i + 1].begin && 
 		input_vector[i].end + 0x01 < input_vector[i + 1].begin) {
@@ -159,35 +159,20 @@ void PEanalyzer::clear_buffer() {
 	}
 }
 
-// FileHeader分析用辅助函数
+// FileHeader 分析用辅助函数
 std::string PEanalyzer::field_interpretation(uint16_t input_machine) {
-	// input_machine-FileHeader中的machine值
+	// input_machine-FileHeader 中的 machine值
 	switch (input_machine) {
 	case 0x014C: return "Intel 386 (32-bit x86)";
-	case 0x8664:
-		shared_structure_.bitness = 64;
-		return "AMD64 (64-bit x86)";
 	case 0x01C0: return "ARM LE";
 	case 0x01C4: return "ARMv7 THUMB LE";
-	case 0xAA64:
-		shared_structure_.bitness = 64;
-		return "ARM64 LE";
-	case 0x0200:
-		shared_structure_.bitness = 64;
-		return "Intel Itanium";
 	case 0x0162: return "MIPS R3000";
 	case 0x0166: return "MIPS R4000";
 	case 0x0168: return "MIPS R10000";
 	case 0x0169: return "MIPS WCE v2";
-	case 0x0184:
-		shared_structure_.bitness = 64;
-		return "Alpha AXP";
 	case 0x01A2: return "SH3";
 	case 0x01A3: return "SH3 DSP";
 	case 0x01A6: return "SH4";
-	case 0x01A8:
-		shared_structure_.bitness = 64;
-		return "SH5";
 	case 0x01C2: return "ARM Thumb-2 LE";
 	case 0x01D3: return "Matsushita AM33";
 	case 0x01F0: return "PowerPC";
@@ -196,19 +181,33 @@ std::string PEanalyzer::field_interpretation(uint16_t input_machine) {
 	case 0x0366: return "MIPS with FPU";
 	case 0x0466: return "MIPS16 with FPU";
 	case 0x0520: return "Tricore";
-	case 0x0EBC:
-		shared_structure_.bitness = 82;
-		return "EFI Byte Code";
 	case 0x9041: return "M32R";
 	case 0xC0EE: return "CEE";
+	case 0x8664: shared_structure_.bitness = 64; return "AMD64 (64-bit x86)";
+	case 0xAA64: shared_structure_.bitness = 64; return "ARM64 LE";
+	case 0x0200: shared_structure_.bitness = 64; return "Intel Itanium";
+	case 0x0184: shared_structure_.bitness = 64; return "Alpha AXP";
+	case 0x01A8: shared_structure_.bitness = 64; return "SH5";
+	case 0x0EBC: shared_structure_.bitness = 82; return "EFI Byte Code";
 	default: return "Unknown";
 	}
 }
 
-// OptionalHeader分析用辅助函数
+// OptionalHeader 分析用辅助函数
 void PEanalyzer::magic_check(uint16_t input_magic, Diaresults& input_result, int& length) {
 	switch (input_magic) {
 	case 0x20B:
+		if (shared_structure_.bitness != 64) {
+			input_result.information_list.push_back(
+				detailed_information(
+					Core::Severity::SUSPICIOUS,
+					"Magic",
+					"_IMAGE_OPTIONAL_HEADER64",
+					"The machine field does not match the bite width.",
+					static_cast<uint64_t>(shared_structure_.peheader_offset) + 24
+				)
+			);
+		}
 		shared_structure_.bitness = 64;
 		length = 238;
 		input_result.information_list.push_back(
@@ -220,9 +219,19 @@ void PEanalyzer::magic_check(uint16_t input_magic, Diaresults& input_result, int
 				static_cast<uint64_t>(shared_structure_.peheader_offset) + 24
 			)
 		);
-		/*input_result.informations_.push_back("【普通】位宽：64位");*/
 		break;
 	case 0x10B:
+		if (shared_structure_.bitness != 32) {
+			input_result.information_list.push_back(
+				detailed_information(
+					Core::Severity::SUSPICIOUS,
+					"Magic",
+					"_IMAGE_OPTIONAL_HEADER32",
+					"The machine field does not match the bite width.",
+					static_cast<uint64_t>(shared_structure_.peheader_offset) + 24
+				)
+			);
+		}
 		shared_structure_.bitness = 32;
 		length = 222;
 		input_result.information_list.push_back(
@@ -234,9 +243,19 @@ void PEanalyzer::magic_check(uint16_t input_magic, Diaresults& input_result, int
 				static_cast<uint64_t>(shared_structure_.peheader_offset) + 24
 			)
 		);
-		/*input_result.informations_.push_back("【普通】位宽：32位");*/
 		break;
 	case 0x107:
+		if (shared_structure_.bitness != 82) {
+			input_result.information_list.push_back(
+				detailed_information(
+					Core::Severity::SUSPICIOUS,
+					"Magic",
+					"_IMAGE_OPTIONAL_HEADER",
+					"The machine field does not match the bite width.",
+					static_cast<uint64_t>(shared_structure_.peheader_offset) + 24
+				)
+			);
+		}
 		shared_structure_.bitness = 82;
 		length = 110;
 		input_result.information_list.push_back(
@@ -248,18 +267,48 @@ void PEanalyzer::magic_check(uint16_t input_magic, Diaresults& input_result, int
 				static_cast<uint64_t>(shared_structure_.peheader_offset) + 24
 			)
 		);
-		/*input_result.informations_.push_back("【普通】位宽：ROM映像");*/
 		break;
 	default:
-		/*inputresult.informations_.push_back("【异常】magic（魔术字）无匹配值，未知架构。");
-		inputresult.warnings_.push_back("magic 字段无效或未知架构。");
-		inputresult.field_anomalies_.push_back("magic 字段匹配失败。");*/
 		break;
 	}
 }
 
-void PEanalyzer::magic_joint_check() {
-	/* 暂定区域，实现magic字段相关的一致性验证 */
+void PEanalyzer::magic_joint_check(Diaresults& input_result, const Structuresults& data_container) {
+	// machine 字段与 magic 字段的联合验证已在 magic_check() 中实现
+	switch (shared_structure_.bitness) {
+	case 32:
+		// FileHeader -> Characteristics[8] IMAGE_FILE_32BIT_MACHINE
+		if ((data_container.fileheader.Characteristics & 0x100) == 0) {
+			input_result.information_list.push_back(
+				detailed_information(
+					Core::Severity::SUSPICIOUS,
+					"Characteristics[8] IMAGE_FILE_32BIT_MACHINE",
+					"IMAGE_FILE_HEADER",
+					"The field does not match the bite width.",
+					static_cast<uint64_t>(shared_structure_.peheader_offset) + 22
+				)
+			);
+		}
+		break;
+	case 64:
+		// OptionalHeader64 -> DllCharacteristics
+		if(!data_container.optionalheader64.DllCharacteristics & 0x20) {
+			input_result.information_list.push_back(
+				detailed_information(
+					Core::Severity::SUSPICIOUS,
+					"DllCharacteristics",
+					"IMAGE_OPTIONAL_HEADER",
+					"The field does not match the bite width.",
+					static_cast<uint64_t>(shared_structure_.peheader_offset) + 110
+				)
+			);
+		}
+		break;
+	case 82:
+		break;
+	default:
+		break;
+	}
 }
 
 void PEanalyzer::magic_joint_judge() {
@@ -268,7 +317,7 @@ void PEanalyzer::magic_joint_judge() {
 	/* 包括的验证方式：越界验证、节归属验证、对齐验证、编译器模式匹配等 */
 }
 
-// SectionHeader分析用辅助函数 
+// SectionHeader 分析用辅助函数 
 void PEanalyzer::section_characteristic_judge(uint32_t input_characteristic, Structuresults& data_container) {
 	if (data_container.section_attributes.empty()) {
 		return;
@@ -562,7 +611,7 @@ void PEanalyzer::section_name_check(const uint8_t input_name[8], const uint32_t 
 	}
 }
 
-/* PEanalyzer类 - public */
+/* PEanalyzer 类 - public */
 bool PEanalyzer::small_file_processor(Structuresults& data_container) {
 	pedata_.seekg(0, std::ios::beg);
 	if (!pedata_) {
@@ -1146,8 +1195,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 	if (shared_structure_.bitness == 32 || shared_structure_.bitness == 64) {
 		/* magic字段一致性检验 */
 		if (shared_structure_.magic_isvalid == EleCorrectness::valid) {
-			/* 暂定区域，magic字段的一致性检验 */
-			/* 可能关联的部分特殊函数和变量：magic_joint_check() */
+			magic_joint_check(result, data_container);
 		}
 
 		/* file_alignment值检验 */
@@ -1282,7 +1330,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 			data_container.structures_attributes.optional_header_normal = false;
 			shared_structure_.size_of_image_isvalid = EleCorrectness::uncertain;
 		}
-		// 异常：sizeofimage值非sectionalignment倍数 /* ！！！！需要修复除零错误！！！！ */
+		// 异常：sizeofimage值非sectionalignment倍数
 		else if (shared_structure_.section_alignment != 0 
 			&& shared_structure_.size_of_image % shared_structure_.section_alignment != 0 ) {
 			shared_structure_.size_of_image_isvalid = EleCorrectness::not_valid;

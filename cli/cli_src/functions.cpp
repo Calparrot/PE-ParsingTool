@@ -3,7 +3,7 @@
 #include "functions.h"
 #include "api.h"
 
-void batch_statistiacl_output(ScanResultsDistribution& sr_distribution, int& total_files) {
+void batch_statistiacl_output(const ScanResultsDistribution& sr_distribution, const int& total_files) {
     std::cout << "\n========================================\n";
     std::cout << "扫描完成：共成功分析 " << total_files << " 个文件\n";
 
@@ -15,7 +15,7 @@ void batch_statistiacl_output(ScanResultsDistribution& sr_distribution, int& tot
     std::cout << "共检测到错误数量: " << sr_distribution.error_num << std::endl;
     if (static_cast<double>(sr_distribution.suspicious_num) / static_cast<double>(total_files) >= 5 &&
     (static_cast<double>(sr_distribution.warning_num) + static_cast<double>(sr_distribution.error_num)) / static_cast<double>(total_files) >= 0.5){
-		std::cout << "\n此批文件中异常项数平均值高于普通文件，可能存在特殊或异常文件。\n";
+		std::cout << "\n此批文件中异常项数平均值较高，可能存在特殊或异常文件。\n";
     }
     std::cout << std::endl;
 
