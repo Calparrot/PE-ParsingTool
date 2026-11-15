@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.15)
 project("PE_ParsingTool" VERSION 0.0.0 LANGUAGES CXX)
 
+option(ENABLE_ASAN "Enable AddressSanitizer" OFF)
+
 # 设置C++标准
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -80,7 +82,9 @@ endif()
 
 add_executable(${PROJECT_NAME}_cli ${CLI_SOURCES})
 
-if(MSVC)
+if(MSVC AND ENABLE_ASAN)
+    message(STATUS "AddressSanitizer: ENABLED")
+    
     # 给 GUI 目标加 ASan
     target_compile_options(${PROJECT_NAME} PRIVATE /fsanitize=address)
     target_link_options(${PROJECT_NAME} PRIVATE /fsanitize=address)
@@ -88,6 +92,8 @@ if(MSVC)
     # 给 CLI 目标加 ASan
     target_compile_options(${PROJECT_NAME}_cli PRIVATE /fsanitize=address)
     target_link_options(${PROJECT_NAME}_cli PRIVATE /fsanitize=address)
+else()
+    message(STATUS "AddressSanitizer: DISABLED")
 endif()
 
 target_include_directories(${PROJECT_NAME}_cli PRIVATE

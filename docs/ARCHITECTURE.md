@@ -97,57 +97,7 @@ PE-ParsingTool/
 
 ### 2.2 模块依赖图
 
-```
-                        ┌──────────────────────────────┐
-                        │      cli/main_cli.cpp        │
-                        │      cli/functions.cpp       │
-                        │                              │
-                        │  依赖: api.h                 │
-                        └──────────────┬───────────────┘
-                                       │
-                                       ▼
-┌──────────────────────────┐    ┌──────────────────────────────────────┐
-│   gui/winmain.cpp        │    │        core/api.h (API)              │
-│   gui/translator.cpp     │    │    ┌───────────────────────┐         │
-│   gui/utils.cpp          │    │    │ FundamentalAnalysis   │         │
-│                          │    │    │ Translator            │         │
-│  依赖: api.h             │───▶│    │ ScanResultsDistribution│         │
-│        translator.h      │    │    └───────────┬───────────┘         │
-│        resource.h        │    └────────────────┼─────────────────────┘
-│        Windows.h         │                     │
-└──────────────────────────┘                     ▼
-                         ┌──────────────────────────────────────────────┐
-                         │           core/ (CORE LAYER)                 │
-                         │                                              │
-                         │  ┌─────────────────┐  ┌──────────────────┐  │
-                         │  │   PEanalyzer    │  │   ReInspector    │  │
-                         │  │ (peanalyzer.h)  │  │  (recheck.h)     │  │
-                         │  │  SharedStructure│  │  SecondaryRecord  │  │
-                         │  └────────┬────────┘  └────────┬─────────┘  │
-                         │           │                    │            │
-                         │           ▼                    ▼            │
-                         │  ┌──────────────────────────────────────┐   │
-                         │  │         database.h                  │   │
-                         │  │  DOSHeader, FileHeader, etc.       │   │
-                         │  │  Structuresults, Diaresults         │   │
-                         │  │  SectionImformation                 │   │
-                         │  └──────────────────────────────────────┘   │
-                         │                     │                        │
-                         │                     ▼                        │
-                         │  ┌──────────────────────────────────────┐   │
-                         │  │      diagnostic_codes.h              │   │
-                         │  │  Core::Diagnostic, Severity, Object   │   │
-                         │  │  DiagCategory, 工厂函数              │   │
-                         │  └──────────────────────────────────────┘   │
-                         └──────────────────────────────────────────────┘
-                         ┌──────────────────────────────────────────────┐
-                         │           UTILITIES                         │
-                         │  ┌──────────────────┐ ┌──────────────────┐  │
-                         │  │ utf8_filesystem.h│ │ recheck_data.h   │  │
-                         │  │ (平台 I/O 抽象)   │ │ (聚类/区间模板)  │  │
-                         │  └──────────────────┘ └──────────────────┘  │
-                         └──────────────────────────────────────────────┘
-```
+![模块依赖图](docs/images/module_dependency.svg)
 
 ### 2.3 编译目标
 
@@ -164,66 +114,7 @@ PE-ParsingTool/
 
 ### 3.1 类协作全景
 
-```
-用户代码 / GUI / CLI
-      │
-      ▼
-┌─────────────────────────────────────────────────────┐
-│  FundamentalAnalysis  (公共 API 入口)                │
-│  ────────────────────                                │
-│  - myfile: std::ifstream&                           │
-│  - file_size: size_t                                │
-│  - data_manager: Translator  ◄── 拥有并向外暴露      │
-│  - config: Config                                   │
-│                                                      │
-│  + analysis_file(path) → error_code   ← 主入口       │
-│  + recheck_file()                      ← 深度重检    │
-│  + summary_file() → ScanResultsDistribution          │
-│  + check_settings() → vector<bool>                  │
-└──────┬───────────────┬──────────────────────┘
-       │ 创建并使用     │ 拥有
-       ▼               ▼
-┌──────────────┐  ┌──────────────────────────────────┐
-│  PEanalyzer  │  │  Translator                      │
-│  ─────────── │  │  ────────────────────────         │
-│  - file&     │  │  - data_container:                │
-│  - mulbuffer │  │      Structuresults&              │
-│  - shared    │  │  - recheck_container:             │
-│    _struct   │  │      SecondaryRecord&             │
-│              │  │                                    │
-│  + dosheader │  │  + print_report()                  │
-│    _analysis │  │  + hex_document_export()           │
-│  + dosstub   │  │  + scan_report_export()            │
-│    _analysis │  │  + basic_file_info_translator()    │
-│  + file      │  │  + detailed_file_info_translator() │
-│    _header   │  │  + single_item_translator()        │
-│    _analysis │  │  + ...                             │
-│  + optional  │  └──────────┬───────────────────────┘
-│    _header   │             │ 持有引用
-│    _analysis │             ▼
-│  + section   │  ┌──────────────────────────────────┐
-│    _headers  │  │  Structuresults  (数据容器)       │
-│    _analysis │  │  ──────────────────────            │
-│  + import    │  │  - diarelist: vector<Diaresults>   │
-│    _descrip  │  │  - sectionheaders: vector<...>     │
-│    _seeker   │  │  - dosheader/fileheader/...        │
-└──────┬───────┘  │  - section_attributes              │
-       │          │  - interval_table (内存/文件)       │
-       │ 引用     │  - source_file_data                │
-       ▼          │  - crashreport                     │
-┌──────────────┐  └──────────────────────────────────┘
-│  ReInspector │
-│  ─────────── │  ┌──────────────────────────────────┐
-│  - file&     │  │  SecondaryRecord  (深度重检数据)   │
-│              │  │  ──────────────────────            │
-│  + INT       │  │  - rec_diaresults_                │
-│    _extract  │  │  - in_module_info32_              │
-│  + module    │  │  - in_module_info64_              │
-│    _name_    │  │  - 各 header_recheck 结果          │
-│    extract   │  └──────────────────────────────────┘
-│  + *_recheck │
-└──────────────┘
-```
+![类关系图](docs/images/class_relationship.svg)
 
 ### 3.2 类职责说明
 
@@ -265,98 +156,8 @@ PE-ParsingTool/
 
 ### 3.3 分析数据流
 
-```
-analysis_file("path/to/file.exe")
-│
-├─1. readfile() → 打开文件流, 读取前 2048 字节到 source_file_data
-│
-├─2. PEanalyzer 构造 (接收文件流引用)
-│
-├─3. dosheader_analysis(data_container)
-│   └─► 读取 0-63 字节, 验证 MZ 签名
-│   └─► 提取 e_lfanew → SharedStructure
-│   └─► 生成 Diagnostics → data_container.diarelist[0]
-│
-├─4. dosstub_analysis(data_container)
-│   └─► 读取 64 ~ e_lfanew
-│   └─► 检测存根长度异常
-│   └─► 生成 Diagnostics → data_container.diarelist[1]
-│
-├─5. file_header_analysis(data_container)
-│   └─► 读取 NT Header 处, 验证 PE\0\0 签名
-│   └─► 验证 Machine, NumberOfSections, SizeOfOptionalHeader
-│   └─► 生成 Diagnostics → data_container.diarelist[2]
-│
-├─6. optional_header_analysis(data_container)
-│   └─► 通过 magic 判断 32/64/ROM
-│   └─► 验证 ImageBase, 对齐值, EntryPoint, 数据目录
-│   └─► 生成 Diagnostics → data_container.diarelist[3]
-│
-├─7. section_headers_analysis(data_container)
-│   │  ┌─ 第一遍: 探测有效节数量 (is_this_section_valid)
-│   │  ├─ 矛盾解决: NumberOfSections vs 探测数 vs 理论最大值
-│   │  └─ 第二遍: 每个节的详细校验
-│   │     └─► 权限检查, 节名匹配, 区间重叠/排序
-│   └─► 生成 Diagnostics → data_container.diarelist[4]
-│
-├─8. import_descriptor_seeker(data_container)
-│   └─► RVA 定位 → 读取导入描述符
-│   └─► 验证描述符字段有效性
-│   └─► 生成 Diagnostics → data_container.diarelist[5]
-│
-└─► 返回 SUCCESS / 错误码
-
-recheck_file()  [可选]
-│
-├─9. ReInspector 构造 (同一文件流)
-├─10. INT_extract(recheck_container, ...)
-│    └─► 收集 OriginalFirstThunk RVA
-│    └─► RVA→RAW 转换 (file_offset_calculate)
-│    └─► 聚类→批量读取→解析 IMAGE_THUNK_DATA 数组
-│    └─► 结果→recheck_container.in_module_info32/64_
-│
-├─11. module_name_extract(recheck_container, ...)
-│    └─► 收集 Name RVA → RVA→RAW → 聚类→读取→提取 DLL 名
-│    └─► 结果→recheck_container
-│
-└─12. *_recheck() (存根, 预留扩展)
-
-报告生成
-│
-├─ data_manager.print_report()
-│  └─► basic_file_info_translator()    → 文件类型/架构/大小
-│  └─► aggregate_info_translator()    → 节地址表/导入描述符表
-│  └─► detailed_file_info_translator() → 逐条诊断渲染
-│
-└─ data_manager.hexadecimal_document_export()
-   └─► 源文件十六进制视图
-```
+![核心封装流水线](docs/images/internal_packaging_pipeline.svg)
 
 ### 3.4 GUI 消息流转
 
-```
-MainWindowProc (主框架)
-│
-├─ WM_CREATE → 创建 3 个子窗口 (T 形布局)
-│   ├─ NavigationWindowProc (左侧导航栏)
-│   ├─ MessageWindowProc   (左下方消息面板)
-│   └─ DisplayWindowProc   (右侧数据面板，含 EDIT 控件)
-│
-├─ WM_COMMAND (菜单)
-│   ├─ ID_40001 (打开文件)
-│   │   └─► OnFileOpen() → analysis_file()
-│   │   └─► WM_DATA_INTERFACE_REFRESH → 更新数据面板
-│   │   └─► WM_MSG_INTERFACE_REFRESH   → 更新消息面板
-│   ├─ ID_40005 (导出 Hex 视图)
-│   ├─ ID_40006 (导出扫描报告)
-│   └─ ID_40007 (导出 JSON, 开发中)
-│
-└─ WM_DESTROY → PostQuitMessage
-
-导航栏点击流程:
-  NavigationWindowProc (STN_CLICKED)
-    └─► 发送 WM_DATA_INTERFACE_REFRESH
-          └─► DisplayWindowProc 收到消息
-                └─► structure_display(idx) → 渲染对应结构详情
-                └─► SetWindowText(hedit_data, result)
-```
+![GUI消息流转](docs/images/GUI_message_flow.svg)

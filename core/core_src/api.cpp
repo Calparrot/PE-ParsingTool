@@ -557,8 +557,8 @@ ScanResultsDistribution FundamentalAnalysis::summary_file() {
                     results_distrubution.error_num++;
                     break;
                 case Core::Severity::WARNING_MED:
-                    results_distrubution.error_distribution[i]++;
-                    results_distrubution.error_num++;
+                    results_distrubution.warning_distribution[i]++;
+                    results_distrubution.warning_num++;
                     break;
                 case Core::Severity::SUSPICIOUS:
                     results_distrubution.suspicious_distribution[i]++;
