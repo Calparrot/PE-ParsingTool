@@ -97,7 +97,7 @@ PE-ParsingTool/
 
 ### 2.2 模块依赖图
 
-![模块依赖图](docs/images/module_dependency.svg)
+![模块依赖图](images/module_dependency.svg)
 
 ### 2.3 编译目标
 
@@ -114,7 +114,7 @@ PE-ParsingTool/
 
 ### 3.1 类协作全景
 
-![类关系图](docs/images/class_relationship.svg)
+![类关系图](images/class_relationship.svg)
 
 ### 3.2 类职责说明
 
@@ -156,8 +156,8 @@ PE-ParsingTool/
 
 ### 3.3 分析数据流
 
-![核心封装流水线](docs/images/internal_packaging_pipeline.svg)
+![核心封装流水线](images/internal_packaging_pipeline.svg)
 
 ### 3.4 GUI 消息流转
 
-![GUI消息流转](docs/images/GUI_message_flow.svg)
+![GUI消息流转](images/GUI_message_flow.svg)
