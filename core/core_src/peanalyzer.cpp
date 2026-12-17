@@ -613,10 +613,21 @@ void PEanalyzer::section_name_check(const uint8_t input_name[8], const uint32_t 
 
 /* PEanalyzer 类 - public */
 bool PEanalyzer::small_file_processor(Structuresults& data_container) {
+	if (file_size >= 64) {
+		data_container.crash_information_set(
+			pipeline_error_category::LOGIC_ERROR,
+			"Preconditions not met, file_size needs to be less than 64 bytes, actual: "
+			+ std::to_string(file_size),
+			"small_file_processor()"
+		);
+		return false;
+	}
+
+	pedata_.clear();
 	pedata_.seekg(0, std::ios::beg);
 	if (!pedata_) {
 		data_container.crash_information_set(
-			error_category::FILE_SEEK_FAILED,
+			pipeline_error_category::FILE_SEEK_FAILED,
 			"Seek to beginning failed.",
 			"small_file_processor()"
 		);
@@ -625,7 +636,7 @@ bool PEanalyzer::small_file_processor(Structuresults& data_container) {
 	pedata_.read(reinterpret_cast<char*>(data_container.source_file_data.data()), file_size);
 	if (pedata_.gcount() != file_size) {
 		data_container.crash_information_set(
-			error_category::FILE_READ_FAILED,
+			pipeline_error_category::FILE_READ_FAILED,
 			"Read insufficient.",
 			"small_file_processor()"
 		);
@@ -637,12 +648,14 @@ bool PEanalyzer::small_file_processor(Structuresults& data_container) {
 bool PEanalyzer::dosheader_analysis(Structuresults& data_container) {
 	clear_buffer();
 	Diaresults result;
+
+	pedata_.clear();
 	pedata_.seekg(0, std::ios::beg);
 	if (!pedata_) {
 		data_container.crash_information_set(
-			error_category::FILE_SEEK_FAILED,
+			pipeline_error_category::FILE_SEEK_FAILED,
 			"Seek to beginning failed.",
-			"dosheader_analysis()"
+			__func__
 		);
 		data_container.diarelist.push_back(result);
 		return false;
@@ -651,9 +664,9 @@ bool PEanalyzer::dosheader_analysis(Structuresults& data_container) {
 	pedata_.read(reinterpret_cast<char*>(mulbuffer_), 64);
 	if (pedata_.gcount() != 64) {
 		data_container.crash_information_set(
-			error_category::FILE_READ_FAILED,
+			pipeline_error_category::FILE_READ_FAILED,
 			"Failed to read data from the file stream into the memory buffer.",
-			"dosheader_analysis()"
+			__func__
 		);
 		data_container.diarelist.push_back(result);
 		return false;
@@ -671,9 +684,7 @@ bool PEanalyzer::dosheader_analysis(Structuresults& data_container) {
 		data_container.structures_attributes.dos_header_normal = false;
 		result.information_list.push_back(
 			invalid_value(
-				Core::Severity::ERROR_HIGH,
-				"e_magic",
-				"DOS Header",
+				Core::Severity::ERROR_HIGH, "e_magic","DOS Header",
 				data_container.dosheader.e_magic,
 				0,
 				true
@@ -709,12 +720,13 @@ bool PEanalyzer::dosstub_analysis(Structuresults& data_container) {
 	uint8_t reading_mode = 0; /* 读取方式 0-正常读取，1-分段读取，2-不读取 */
 	uint8_t information_processing_mode = 1; /* 信息处理方式 1-需要异常 0-不需要异常 */
 
+	pedata_.clear();
 	pedata_.seekg(64, std::ios::beg);
 	if (!pedata_) {
 		data_container.crash_information_set(
-			error_category::FILE_SEEK_FAILED,
+			pipeline_error_category::FILE_SEEK_FAILED,
 			"Seek to offset 64 bytes failed.",
-			"dosstub_analysis()"
+			__func__
 		);
 		data_container.diarelist.push_back(result);
 		return false;
@@ -730,10 +742,7 @@ bool PEanalyzer::dosstub_analysis(Structuresults& data_container) {
 		data_container.structures_attributes.dos_stub_exist = false;
 		information_processing_mode = 0;
 		result.information_list.push_back(
-			structure_missing(
-				Core::Severity::SUSPICIOUS,
-				"DOS Stub"
-			)
+			structure_missing(Core::Severity::SUSPICIOUS, "DOS Stub")
 		);
 	}
 	else if (count <= 80) {  // 1~80
@@ -751,12 +760,7 @@ bool PEanalyzer::dosstub_analysis(Structuresults& data_container) {
 		}
 		data_container.structures_attributes.dos_stub_normal = false;
 		result.information_list.push_back(
-			abnormal_length(
-				Core::Severity::SUSPICIOUS,
-				"DOS Stub",
-				count,
-				64
-			)
+			abnormal_length(Core::Severity::SUSPICIOUS, "DOS Stub", count, 64)
 		);
 		result.issuspicious = true;
 	}
@@ -769,9 +773,9 @@ bool PEanalyzer::dosstub_analysis(Structuresults& data_container) {
 		pedata_.read(reinterpret_cast<char*>(mulbuffer_), count);
 		if (pedata_.gcount() != count) {
 			data_container.crash_information_set(
-				error_category::FILE_READ_FAILED,
+				pipeline_error_category::FILE_READ_FAILED,
 				"Failed to read data from the file stream into the memory buffer.",
-				"dosstub_analysis()"
+				__func__
 			);
 			data_container.diarelist.push_back(result);
 			return false;
@@ -785,9 +789,9 @@ bool PEanalyzer::dosstub_analysis(Structuresults& data_container) {
 			pedata_.read(reinterpret_cast<char*>(mulbuffer_), num_of_bytes_read);
 			if (pedata_.gcount() != count) {
 				data_container.crash_information_set(
-					error_category::FILE_READ_FAILED,
+					pipeline_error_category::FILE_READ_FAILED,
 					"Failed to read data from the file stream into the memory buffer.",
-					"dosstub_analysis()"
+					__func__
 				);
 				data_container.diarelist.push_back(result);
 				return false;
@@ -800,12 +804,13 @@ bool PEanalyzer::dosstub_analysis(Structuresults& data_container) {
 		}
 		break;
 	case 2:  // 不读取
+		pedata_.clear();
 		pedata_.seekg(static_cast<std::streamoff>(64) + count, std::ios::beg);
 		if (!pedata_) {
 			data_container.crash_information_set(
-				error_category::FILE_READ_FAILED,
+				pipeline_error_category::FILE_READ_FAILED,
 				"Failed to move file pointer.",
-				"dosstub_analysis()"
+				__func__
 			);
 			data_container.diarelist.push_back(result);
 			return false;
@@ -813,14 +818,12 @@ bool PEanalyzer::dosstub_analysis(Structuresults& data_container) {
 		break;
 	default: // 异常
 		data_container.crash_information_set(
-			error_category::LOGIC_ERROR,
+			pipeline_error_category::LOGIC_ERROR,
 			"An unknown parameter appeared.",
-			"dosstub_analysis()"
+			__func__
 		);
 		data_container.diarelist.push_back(result);
 		return false;
-		// throw std::runtime_error("An unknown parameter appeared while analysing the DOS Stub area.");
-		// break;
 	}
 	
 	// 信息处理
@@ -843,14 +846,12 @@ bool PEanalyzer::dosstub_analysis(Structuresults& data_container) {
 		break;
 	default:
 		data_container.crash_information_set(
-			error_category::LOGIC_ERROR,
+			pipeline_error_category::LOGIC_ERROR,
 			"An unknown parameter appeared.",
 			"dosstub_analysis()"
 		);
 		data_container.diarelist.push_back(result);
 		return false;
-		// throw std::runtime_error("An unknown parameter appeared while analysing the DOS Stub area.");
-		// break;
 	}
 	
 	data_container.out_range[1] = 1;
@@ -863,9 +864,9 @@ bool PEanalyzer::file_header_analysis(Structuresults& data_container) {
 
 	if (!pedata_.good()) {
 		data_container.crash_information_set(
-			error_category::FILE_SEEK_FAILED,
+			pipeline_error_category::FILE_SEEK_FAILED,
 			"Failed to move file pointer.",
-			"file_header_analysis()"
+			__func__
 		);
 		data_container.diarelist.push_back(result);
 		return false;
@@ -879,9 +880,9 @@ bool PEanalyzer::file_header_analysis(Structuresults& data_container) {
 			BUFFER_SIZE - data_container.overlapping_area.back().overlapping_data.size());
 		if (pedata_.gcount() != BUFFER_SIZE - data_container.overlapping_area.back().overlapping_data.size()) {
 			data_container.crash_information_set(
-				error_category::FILE_READ_FAILED,
+				pipeline_error_category::FILE_READ_FAILED,
 				"Failed to read data from the file stream into the memory buffer.",
-				"file_header_analysis()"
+				__func__
 			);
 			data_container.diarelist.push_back(result);
 			return false;
@@ -891,9 +892,9 @@ bool PEanalyzer::file_header_analysis(Structuresults& data_container) {
 		pedata_.read(reinterpret_cast<char*>(mulbuffer_), BUFFER_SIZE);
 		if (pedata_.gcount() != BUFFER_SIZE) {
 			data_container.crash_information_set(
-				error_category::FILE_READ_FAILED,
+				pipeline_error_category::FILE_READ_FAILED,
 				"Failed to read data from the file stream into the memory buffer.",
-				"file_header_analysis()"
+				__func__
 			);
 			data_container.diarelist.push_back(result);
 			return false;
@@ -907,9 +908,6 @@ bool PEanalyzer::file_header_analysis(Structuresults& data_container) {
 	read_offset_ += 24;
 
 	std::memcpy(&data_container.fileheader, mulbuffer_, sizeof(FileHeader));
-	// shared_structure_.machine_ = data_container.fileheader.machine;
-	// shared_structure_.number_of_sections_ = data_container.fileheader.numberofsections;
-	// shared_structure_.size_of_optionalheader_ = data_container.fileheader.sizeofoptionalheader;
 
 	// 异常：不合法的PE签名
 	if (mulbuffer_[0] != 'P' || mulbuffer_[1] != 'E' || mulbuffer_[2] != '\0' || mulbuffer_[3] != '\0') {
@@ -918,9 +916,7 @@ bool PEanalyzer::file_header_analysis(Structuresults& data_container) {
 		result.issuspicious = true;
 		result.information_list.push_back(
 			invalid_value(
-				Core::Severity::ERROR_HIGH,
-				"signature",
-				"NT Header",
+				Core::Severity::ERROR_HIGH, "signature", "NT Header",
 				data_container.fileheader.Signature,
 				shared_structure_.peheader_offset,
 				true
@@ -934,9 +930,7 @@ bool PEanalyzer::file_header_analysis(Structuresults& data_container) {
 		data_container.structures_attributes.file_header_normal = false;
 		result.information_list.push_back(
 			excursion_anomaly(
-				Core::Severity::WARNING_MED,
-				"e_lfanew",
-				"DOS Header",
+				Core::Severity::WARNING_MED, "e_lfanew", "DOS Header",
 				data_container.dosheader.e_lfanew
 			)
 		);
@@ -949,9 +943,7 @@ bool PEanalyzer::file_header_analysis(Structuresults& data_container) {
 		data_container.structures_attributes.file_header_normal = false;
 		result.information_list.push_back(
 			invalid_value(
-				Core::Severity::WARNING_MED,
-				"Machine",
-				"File Header",
+				Core::Severity::WARNING_MED, "Machine", "File Header",
 				data_container.fileheader.Machine,
 				static_cast<uint64_t>(data_container.dosheader.e_lfanew) + 4,
 				false
@@ -965,9 +957,7 @@ bool PEanalyzer::file_header_analysis(Structuresults& data_container) {
 		if (msg != "Unknown") {
 			result.information_list.push_back(
 				detailed_information(
-					Core::Severity::INFO_LOW,
-					"machine",
-					"File Header",
+					Core::Severity::INFO_LOW, "machine", "File Header",
 					("Machine architecture : " + msg),
 					static_cast<uint64_t>(data_container.dosheader.e_lfanew) + 4
 				)
@@ -977,9 +967,7 @@ bool PEanalyzer::file_header_analysis(Structuresults& data_container) {
 		else {
 			result.information_list.push_back(
 				invalid_value(
-					Core::Severity::SUSPICIOUS,
-					"machine",
-					"File Header",
+					Core::Severity::SUSPICIOUS, "machine", "File Header",
 					data_container.fileheader.Machine,
 					static_cast<uint64_t>(data_container.dosheader.e_lfanew) + 4,
 					false
@@ -992,14 +980,10 @@ bool PEanalyzer::file_header_analysis(Structuresults& data_container) {
 	/* 节区数量字段检查，实际数量检查的对照手段在函数 section_headers_analisis() 中 */
 	// 异常：numberofsections值为0，即逻辑节区数量为0
 	if (data_container.fileheader.NumberOfSections == 0) {
-		// shared_structure_.number_of_sections_isvalid_ = EleCorrectness::not_valid;
 		data_container.structures_attributes.file_header_normal = false;
 		result.information_list.push_back(
 			value_mismatch(
-				Core::Severity::WARNING_MED,
-				"NumberOfSections",
-				"File Header",
-				5,
+				Core::Severity::WARNING_MED, "NumberOfSections", "File Header", 5,
 				data_container.fileheader.NumberOfSections,
 				static_cast<uint64_t>(shared_structure_.peheader_offset) + 6
 			)
@@ -1007,14 +991,10 @@ bool PEanalyzer::file_header_analysis(Structuresults& data_container) {
 	}
 	// 可疑：numberofsections值过大
 	else if (data_container.fileheader.NumberOfSections > 96) {
-		// shared_structure_.number_of_sections_isvalid_ = EleCorrectness::uncertain;
 		data_container.structures_attributes.file_header_normal = false;
 		result.information_list.push_back(
 			value_mismatch(
-				Core::Severity::SUSPICIOUS,
-				"NumberOfSections",
-				"File Header",
-				5,
+				Core::Severity::SUSPICIOUS, "NumberOfSections", "File Header", 5,
 				data_container.fileheader.NumberOfSections,
 				static_cast<uint64_t>(shared_structure_.peheader_offset) + 6
 			)
@@ -1027,9 +1007,7 @@ bool PEanalyzer::file_header_analysis(Structuresults& data_container) {
 		data_container.structures_attributes.file_header_normal = false;
 		result.information_list.push_back(
 			invalid_value(
-				Core::Severity::WARNING_MED,
-				"SizeOfOptionalHeader",
-				"File Header",
+				Core::Severity::WARNING_MED, "SizeOfOptionalHeader", "File Header",
 				data_container.fileheader.SizeOfOptionalHeader,
 				static_cast<uint64_t>(shared_structure_.peheader_offset) + 20,
 				false
@@ -1087,9 +1065,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 			data_container.structures_attributes.optional_header_normal = false;
 			result.information_list.push_back(
 				invalid_value(
-					Core::Severity::WARNING_MED,
-					"ImageBase",
-					"Optional Header",
+					Core::Severity::WARNING_MED, "ImageBase", "Optional Header",
 					shared_structure_.imagebase32,
 					static_cast<uint64_t>(shared_structure_.peheader_offset) + 24 + 28,
 					false
@@ -1102,9 +1078,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 			data_container.structures_attributes.optional_header_normal = false;
 			result.information_list.push_back(
 				address_out_of_range(
-					Core::Severity::WARNING_MED,
-					"ImageBase",
-					"Optional Header",
+					Core::Severity::WARNING_MED, "ImageBase", "Optional Header",
 					shared_structure_.imagebase32
 				)
 			);
@@ -1142,9 +1116,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 			data_container.structures_attributes.optional_header_normal = false;
 			result.information_list.push_back(
 				address_out_of_range(
-					Core::Severity::WARNING_MED,
-					"Optional Header",
-					"ImageBase",
+					Core::Severity::WARNING_MED, "Optional Header", "ImageBase",
 					shared_structure_.imagebase64
 				)
 			);
@@ -1153,9 +1125,9 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 	// ROM
 	else if (shared_structure_.bitness == 82) { 
 		data_container.crash_information_set(
-			error_category::UNKNOWN_ERROR,
+			pipeline_error_category::UNKNOWN_ERROR,
 			"ROM image structure analysis is not supported yet.",
-			"optional_header_analysis()"
+			__func__
 		);
 		data_container.diarelist.push_back(result);
 		return false;
@@ -1183,9 +1155,9 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 		/* 可能关联的部分特殊函数和变量：joint_judge_magic()，shared_structure_.advbitness_，shared_structure_.bitness_ */
 		shared_structure_.bitness = 0;
 		data_container.crash_information_set(
-			error_category::UNKNOWN_ERROR,
+			pipeline_error_category::UNKNOWN_ERROR,
 			"Invalid or unknown optional header Magic value.",
-			"optional_header_analysis()"
+			__func__
 		);
 		data_container.diarelist.push_back(result);
 		return false;
@@ -1206,9 +1178,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 				data_container.structures_attributes.optional_header_normal = false;
 				result.information_list.push_back(
 					value_mismatch(
-						Core::Severity::SUSPICIOUS,
-						"FileAlignment",
-						"Optional Header",
+						Core::Severity::SUSPICIOUS, "FileAlignment", "Optional Header",
 						0x200,
 						shared_structure_.file_alignment,
 						static_cast<uint64_t>(shared_structure_.peheader_offset) + 24 + 32
@@ -1221,9 +1191,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 				data_container.structures_attributes.optional_header_normal = false;
 				result.information_list.push_back(
 					invalid_value(
-						Core::Severity::WARNING_MED,
-						"FileAlignment",
-						"Optional Header",
+						Core::Severity::WARNING_MED, "FileAlignment", "Optional Header",
 						shared_structure_.file_alignment,
 						static_cast<uint64_t>(shared_structure_.peheader_offset) + 24 + 36,
 						false
@@ -1240,9 +1208,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 				data_container.structures_attributes.optional_header_normal = false;
 				result.information_list.push_back(
 					value_mismatch(
-						Core::Severity::SUSPICIOUS,
-						"SectionAlignment",
-						"Optional Header",
+						Core::Severity::SUSPICIOUS, "SectionAlignment", "Optional Header",
 						0x1000,
 						shared_structure_.section_alignment,
 						static_cast<uint64_t>(shared_structure_.peheader_offset) + 24 + 32
@@ -1255,9 +1221,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 				data_container.structures_attributes.optional_header_normal = false;
 				result.information_list.push_back(
 					invalid_value(
-						Core::Severity::WARNING_MED,
-						"Section Alignment",
-						"Optional Header",
+						Core::Severity::WARNING_MED, "Section Alignment", "Optional Header",
 						shared_structure_.section_alignment,
 						static_cast<uint64_t>(shared_structure_.peheader_offset) + 24 + 32,
 						false
@@ -1277,10 +1241,8 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 				result.information_list.push_back(
 					relationship_issue(
 						Core::Severity::WARNING_MED,
-						"SectionAlignment",
-						"Optional Header",
-						"FileAlignment",
-						"Optional Header",
+						"SectionAlignment", "Optional Header",
+						"FileAlignment", "Optional Header",
 						"less than",
 						static_cast<uint64_t>(shared_structure_.peheader_offset) + 24 + 32
 					)
@@ -1291,9 +1253,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 				data_container.structures_attributes.optional_header_normal = false;
 				result.information_list.push_back(
 					detailed_information(
-						Core::Severity::SUSPICIOUS,
-						"SectionAlignment & FileAlignment",
-						"Optional Header",
+						Core::Severity::SUSPICIOUS, "SectionAlignment & FileAlignment", "Optional Header",
 						"Equal values",
 						static_cast<uint64_t>(shared_structure_.peheader_offset) + 24 + 32
 					)
@@ -1313,9 +1273,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 			data_container.structures_attributes.optional_header_normal = false;
 			result.information_list.push_back(
 				invalid_value(
-					Core::Severity::WARNING_MED,
-					"AddressOfEntryPoint",
-					"Optional Header",
+					Core::Severity::WARNING_MED,"AddressOfEntryPoint", "Optional Header",
 					shared_structure_.address_of_entrypoint,
 					static_cast<uint64_t>(shared_structure_.peheader_offset) + 24 + 16,
 					false
@@ -1337,9 +1295,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 			data_container.structures_attributes.optional_header_normal = false;
 			result.information_list.push_back(
 				invalid_value(
-					Core::Severity::WARNING_MED,
-					"SizeOfImage",
-					"Optional Header",
+					Core::Severity::WARNING_MED, "SizeOfImage", "Optional Header",
 					shared_structure_.size_of_image,
 					static_cast<uint64_t>(shared_structure_.peheader_offset) + 24 + 56,
 					false
@@ -1354,9 +1310,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 			data_container.structures_attributes.optional_header_normal = false;
 			result.information_list.push_back(
 				address_out_of_range(
-					Core::Severity::WARNING_MED,
-					"AddressOfEntryPoint",
-					"Optional Header",
+					Core::Severity::WARNING_MED, "AddressOfEntryPoint", "Optional Header",
 					shared_structure_.address_of_entrypoint
 				)
 			);
@@ -1372,9 +1326,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 			data_container.structures_attributes.optional_header_normal = false;
 			result.information_list.push_back(
 				detailed_information(
-					Core::Severity::INFO_LOW,
-					"Data Directory[5]",
-					"Optional Header",
+					Core::Severity::INFO_LOW, "Data Directory[5]", "Optional Header",
 					"No Relocation Table.",
 					static_cast<uint64_t>(shared_structure_.peheader_offset) + 24 + 136
 				)
@@ -1386,9 +1338,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 				data_container.structures_attributes.optional_header_normal = false;
 				result.information_list.push_back(
 					invalid_value(
-						Core::Severity::WARNING_MED,
-						"Data Directory[5] Size",
-						"Optional Header",
+						Core::Severity::WARNING_MED, "Data Directory[5] Size", "Optional Header",
 						shared_structure_.relocation_table_size,
 						static_cast<uint64_t>(shared_structure_.peheader_offset) + 24 + 136,
 						false
@@ -1401,9 +1351,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 				data_container.structures_attributes.optional_header_normal = false;
 				result.information_list.push_back(
 					address_out_of_range(
-						Core::Severity::WARNING_MED,
-						"Data Directory[5] VirtualAddress",
-						"Optional Header",
+						Core::Severity::WARNING_MED, "Data Directory[5] VirtualAddress", "Optional Header",
 						shared_structure_.relocation_table_RVA
 					)
 				);
@@ -1414,9 +1362,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 			data_container.structures_attributes.optional_header_normal = false;
 			result.information_list.push_back(
 				detailed_information(
-					Core::Severity::SUSPICIOUS,
-					"Data Directory[5] VirtualAddress",
-					"Optional Header",
+					Core::Severity::SUSPICIOUS, "Data Directory[5] VirtualAddress", "Optional Header",
 					"Not aligned to 4 bytes.",
 					static_cast<uint64_t>(shared_structure_.peheader_offset) + 24 + 136
 				)
@@ -1428,9 +1374,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 		if (shared_structure_.tls_table_RVA == 0) {
 			result.information_list.push_back(
 				detailed_information(
-					Core::Severity::INFO_LOW,
-					"Data Directory[9]",
-					"Optional Header",
+					Core::Severity::INFO_LOW, "Data Directory[9]", "Optional Header",
 					"No TLS Table.",
 					static_cast<uint64_t>(shared_structure_.peheader_offset) + 24 + 168
 				)
@@ -1442,8 +1386,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 				data_container.structures_attributes.optional_header_normal = false;
 				result.information_list.push_back(
 					invalid_value(
-						Core::Severity::WARNING_MED,
-						"Data Directory[9] Size",
+						Core::Severity::WARNING_MED, "Data Directory[9] Size",
 						"Optional Header",
 						shared_structure_.tls_table_size,
 						static_cast<uint64_t>(shared_structure_.peheader_offset) + 24 + 168,
@@ -1457,8 +1400,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 				data_container.structures_attributes.optional_header_normal = false;
 				result.information_list.push_back(
 					address_out_of_range(
-						Core::Severity::WARNING_MED,
-						"Data Directory[9] VirtualAddress",
+						Core::Severity::WARNING_MED, "Data Directory[9] VirtualAddress",
 						"Optional Header",
 						shared_structure_.tls_table_RVA
 					)
@@ -1470,9 +1412,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 			data_container.structures_attributes.optional_header_normal = false;
 			result.information_list.push_back(
 				detailed_information(
-					Core::Severity::SUSPICIOUS,
-					"Data Directory[9] VirtualAddress",
-					"Optional Header",
+					Core::Severity::SUSPICIOUS, "Data Directory[9] VirtualAddress", "Optional Header",
 					"Not aligned to 4 bytes.",
 					static_cast<uint64_t>(shared_structure_.peheader_offset) + 24 + 168
 				)
@@ -1486,7 +1426,6 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 
 bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 	Diaresults result;
-	int i = 0;
 
 	result.component_name = "IMAGE_SECTION_HEADERs";
 	result.file_offset = shared_structure_.peheader_offset + 20 + data_container.diarelist[3].data_size;
@@ -1499,7 +1438,7 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 	bool range_sum = true;
 
 	/* 第一层大循环 基于宽松条件首次扫描节区数量（shared_structure_.detected_section_count_） */ 
-	for (; i < REASONABLE_MAX_SECTIONS; i++) {
+	for (int i = 0; i < REASONABLE_MAX_SECTIONS; i++) {
 		SectionHeader current_section = {};
 
 		if (read_offset_ >= 0 && read_offset_ < BUFFER_SIZE) {
@@ -1510,9 +1449,9 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 		else {
 			// 临时分析缓冲区读取复用缓冲区时偏移异常。
 			data_container.crash_information_set(
-				error_category::OFFSET_OUT_OF_RANGE,
+				pipeline_error_category::OFFSET_OUT_OF_RANGE,
 				"Analysis buffer offset out of range on shared buffer read.",
-				"section_headers_analysis()"
+				__func__
 			);
 			data_container.diarelist.push_back(result);
 			return false;
@@ -1573,9 +1512,9 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 		else {
 			// 临时分析缓冲区读取复用缓冲区时偏移异常。
 			data_container.crash_information_set(
-				error_category::OFFSET_OUT_OF_RANGE,
+				pipeline_error_category::OFFSET_OUT_OF_RANGE,
 				"Analysis buffer offset out of range on shared buffer read.",
-				"section_headers_analysis()"
+				__func__
 			);
 			data_container.diarelist.push_back(result);
 			data_container.out_range[4] = j - 1 >= 0 ? j - 1 : 0;
@@ -1672,9 +1611,7 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 				// 警告：区间[j]地址计算出现负数，存在不合理计算范围
 				result.information_list.push_back(
 					indexed_issue(
-						Core::Severity::SUSPICIOUS,
-						"Section Header",
-						j,
+						Core::Severity::SUSPICIOUS, "Section Header", j,
 						"The address calculation of interval [" + std::to_string(j) + "]  resulted in a negative number, indicating an unreasonable calculation range in the memory.",
 						s_section_range.begin
 					)
@@ -1685,9 +1622,7 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 				msg1 = "There is overlap with the section area shown in [" + std::to_string(j1) + "] in the memory.";
 				result.information_list.push_back(
 					indexed_issue(
-						Core::Severity::SUSPICIOUS,
-						"Section Header",
-						j,
+						Core::Severity::SUSPICIOUS, "Section Header", j,
 						msg1,
 						s_section_range.begin
 					)
@@ -1698,9 +1633,7 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 				msg1 = "The section area shown in [" + std::to_string(j1) + "] is out of order in the memory.";
 				result.information_list.push_back(
 					indexed_issue(
-						Core::Severity::SUSPICIOUS,
-						"Section Header",
-						j,
+						Core::Severity::SUSPICIOUS, "Section Header", j,
 						msg1,
 						s_section_range.begin
 					)
@@ -1719,8 +1652,7 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 			// 可疑：sectionheader所示节区在内存映射中存在空洞现象
 			result.information_list.push_back(
 				regular_issue(
-					Core::Severity::SUSPICIOUS,
-					"Section Header",
+					Core::Severity::SUSPICIOUS, "Section Header",
 					"Section areas may have holes in the memory map.",
 					s_section_range.begin
 				)
@@ -1748,9 +1680,7 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 				// 警告：区间[j]地址计算出现负数，存在不合理计算范围
 				result.information_list.push_back(
 					indexed_issue(
-						Core::Severity::SUSPICIOUS,
-						"Section Header",
-						j,
+						Core::Severity::SUSPICIOUS, "Section Header", j,
 						"The address calculation of interval [" + std::to_string(j) + "]  resulted in a negative number, indicating an unreasonable calculation range in the external memory.",
 						s_section_range.begin
 					)
@@ -1760,9 +1690,7 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 				// 可疑：区间[j]所示的外存区间与[j2]所示节区重叠
 				result.information_list.push_back(
 					indexed_issue(
-						Core::Severity::SUSPICIOUS,
-						"Section Header",
-						j,
+						Core::Severity::SUSPICIOUS, "Section Header", j,
 						"There is overlap with the section area shown in [" + std::to_string(j2) + "] in the external memory.",
 						s_section_range.begin
 					)
@@ -1772,9 +1700,7 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 				// 可疑：区间[j]所示的外存区间与[j2]所示节区乱序
 				result.information_list.push_back(
 					indexed_issue(
-						Core::Severity::SUSPICIOUS,
-						"Section Header",
-						j,
+						Core::Severity::SUSPICIOUS, "Section Header", j,
 						"The section area shown in [" + std::to_string(j2) + "] is out of order in the external memory.",
 						s_section_range.begin
 					)
@@ -1792,8 +1718,7 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 			// 可疑：sectionheader所示节区在文件中存在空洞现象
 			result.information_list.push_back(
 				regular_issue(
-					Core::Severity::SUSPICIOUS,
-					"Section Header",
+					Core::Severity::SUSPICIOUS, "Section Header",
 					"Section areas may have holes in the file.",
 					s_section_range.begin
 				)
@@ -1815,10 +1740,8 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 				result.information_list.push_back(
 					relationship_issue(
 						Core::Severity::SUSPICIOUS,
-						"VirtualSize",
-						"IMAGE_SECTION_HEADER",
-						"SizeOfRawData",
-						"IMAGE_SECTION_HEADER",
+						"VirtualSize", "IMAGE_SECTION_HEADER",
+						"SizeOfRawData", "IMAGE_SECTION_HEADER",
 						"VirtualSize is greater than SizeOfRawData.",
 						read_offset_
 					)
@@ -1828,9 +1751,7 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 			if (m_section_range.size > s_section_range.size) {
 				result.information_list.push_back(
 					detailed_information(
-						Core::Severity::SUSPICIOUS,
-						"VirtualSize & SizeOfRawData",
-						"IMAGE_SECTION_HEADER[" + std::to_string(j) + "]",
+						Core::Severity::SUSPICIOUS, "VirtualSize & SizeOfRawData", "IMAGE_SECTION_HEADER[" + std::to_string(j) + "]",
 						"Uninitialized memory appears in sections other than .bss and .rdata",
 						read_offset_
 					)
@@ -1871,9 +1792,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 	if (shared_structure_.import_table_RVA == 0) {
 		result.information_list.push_back(
 			detailed_information(
-				Core::Severity::SUSPICIOUS,
-				"Data Directory[1]",
-				"Optional Header",
+				Core::Severity::SUSPICIOUS, "Data Directory[1]", "Optional Header",
 				"No Import Table.",
 				static_cast<uint64_t>(shared_structure_.peheader_offset) + 24 + 104
 			)
@@ -1885,9 +1804,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 		if (shared_structure_.import_table_size == 0) {
 			result.information_list.push_back(
 				invalid_value(
-					Core::Severity::WARNING_MED,
-					"Data Directory[1] Size",
-					"Optional Header",
+					Core::Severity::WARNING_MED, "Data Directory[1] Size", "Optional Header",
 					shared_structure_.import_table_size,
 					static_cast<uint64_t>(shared_structure_.peheader_offset) + 24 + 104,
 					false
@@ -1901,9 +1818,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 			shared_structure_.import_table_RVA > 0x7FFFFFFF) {
 			result.information_list.push_back(
 				address_out_of_range(
-					Core::Severity::WARNING_MED,
-					"Data Directory[1] VirtualAddress",
-					"Optional Header",
+					Core::Severity::WARNING_MED, "Data Directory[1] VirtualAddress", "Optional Header",
 					shared_structure_.import_table_RVA
 				)
 			);
@@ -1916,9 +1831,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 			result.information_list.push_back(
 				detailed_information(
 					Core::Severity::SUSPICIOUS,
-					"Data Directory[1] VirtualAddress",
-					"Optional Header",
-					"Not aligned to 4 bytes.",
+					"Data Directory[1] VirtualAddress", "Optional Header", "Not aligned to 4 bytes.",
 					static_cast<uint64_t>(shared_structure_.peheader_offset) + 24 + 104
 				)
 			);
@@ -1955,11 +1868,12 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 			data_container.sectionheaders[index].PointerToRawData;
 		unsigned int read_bytes = file_size - descriptor_address >= BUFFER_SIZE ? BUFFER_SIZE : file_size - descriptor_address;
 		if (descriptor_address < file_size) {
+			pedata_.clear();
 			pedata_.seekg(descriptor_address);
 			if (!pedata_) {
 				data_container.crash_information_set(
 					// 文件流异常，文件指针移动失败，可能文件未正确打开或已损坏。
-					error_category::FILE_SEEK_FAILED,
+					pipeline_error_category::FILE_SEEK_FAILED,
 					"IMAGE_IMPORT_DESCRIPTOR: File stream exception, failed to move file pointer, \nthe file may not have been opened correctly or is corrupted."
 				);
 				data_container.diarelist.push_back(result);
@@ -1970,7 +1884,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 			if (pedata_.gcount() != read_bytes) {
 				data_container.crash_information_set(
 					// 文件流读取数据到内存缓冲区失败。
-					error_category::FILE_READ_FAILED,
+					pipeline_error_category::FILE_READ_FAILED,
 					"IMAGE_IMPORT_DESCRIPTOR: Failed to read data from the file stream into the memory buffer."
 				);
 				data_container.diarelist.push_back(result);
@@ -2004,9 +1918,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 				qst_count++;
 				result.information_list.push_back(
 					indexed_issue(
-						Core::Severity::WARNING_MED,
-						"IMAGE_IMPORT_DESCRIPTOR",
-						count,
+						Core::Severity::WARNING_MED, "IMAGE_IMPORT_DESCRIPTOR", count,
 						"The pointer to the DLL name string is null.",
 						descriptor_address + des_offset + 12
 					)
@@ -2018,9 +1930,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 				qst_count++;
 				result.information_list.push_back(
 					indexed_issue(
-						Core::Severity::WARNING_MED,
-						"IMAGE_IMPORT_DESCRIPTOR",
-						count,
+						Core::Severity::WARNING_MED, "IMAGE_IMPORT_DESCRIPTOR", count,
 						"DLL name address exceeds section address range.",
 						descriptor_address + des_offset + 12
 					)
@@ -2032,9 +1942,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 					qst_count++;
 					result.information_list.push_back(
 						indexed_issue(
-							Core::Severity::WARNING_MED,
-							"IMAGE_IMPORT_DESCRIPTOR",
-							count,
+							Core::Severity::WARNING_MED, "IMAGE_IMPORT_DESCRIPTOR", count,
 							"Both FirstThunk and OriginalFirstThunk are missing.",
 							descriptor_address + des_offset
 						)
@@ -2047,9 +1955,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 					qst_count++;
 					result.information_list.push_back(
 						indexed_issue(
-							Core::Severity::SUSPICIOUS,
-							"IMAGE_IMPORT_DESCRIPTOR",
-							count,
+							Core::Severity::SUSPICIOUS, "IMAGE_IMPORT_DESCRIPTOR", count,
 							"FirstThunk and OriginalFirstThunk point to the same area.",
 							descriptor_address + des_offset
 						)
@@ -2062,9 +1968,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 				qst_count++;
 				result.information_list.push_back(
 					indexed_issue(
-						Core::Severity::WARNING_MED,
-						"IMAGE_IMPORT_DESCRIPTOR",
-						count,
+						Core::Severity::WARNING_MED, "IMAGE_IMPORT_DESCRIPTOR", count,
 						"FirstThunk is not within the section area.",
 						descriptor_address + des_offset
 					)
@@ -2076,9 +1980,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 				qst_count++;
 				result.information_list.push_back(
 					indexed_issue(
-						Core::Severity::WARNING_MED,
-						"IMAGE_IMPORT_DESCRIPTOR",
-						count,
+						Core::Severity::WARNING_MED, "IMAGE_IMPORT_DESCRIPTOR", count,
 						"OriginalFirstThunk is not within the section area.",
 						descriptor_address + des_offset + 16
 					)
@@ -2091,9 +1993,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 				qst_count++;
 				result.information_list.push_back(
 					indexed_issue(
-						Core::Severity::SUSPICIOUS,
-						"IMAGE_IMPORT_DESCRIPTOR",
-						count,
+						Core::Severity::SUSPICIOUS, "IMAGE_IMPORT_DESCRIPTOR", count,
 						"FirstThunk or OriginalFirstThunk is not aligned to 4 bytes.",
 						descriptor_address + des_offset
 					)

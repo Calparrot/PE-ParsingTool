@@ -159,7 +159,7 @@ LRESULT CALLBACK MainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
                 std::string file_path = WideToUtf8(szFile);
 
                 InitGlobalObjects();  
-                if (p_analysis_object->analysis_file(file_path) == FundamentalAnalysis::error_code::SUCCESS) {
+                if (p_analysis_object->analysis_file(file_path) == FundamentalAnalysis::analysis_status::SUCCESS) {
                     file_loaded = true;
                     std::wstring* p_data_a = new std::wstring(generate_file_display(p_analysis_object->data_manager.data_container));
                     std::wstring* p_data_b = new std::wstring(scan_summary(p_analysis_object->data_manager.data_container));

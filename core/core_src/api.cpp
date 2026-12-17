@@ -459,80 +459,85 @@ bool FundamentalAnalysis::check_little_endian() {
 	return true;      // 小端序
 }
 
-FundamentalAnalysis::error_code FundamentalAnalysis::analysis_file(const std::string input_filepath) {
+FundamentalAnalysis::analysis_status FundamentalAnalysis::analysis_file(const std::string input_filepath) {
     if (!check_little_endian()) {
-        return error_code::PLATFORM_NOT_SUPPORTED;
+        return analysis_status::PLATFORM_NOT_SUPPORTED;
 	}
 
     bool previous_execution_result = readfile(input_filepath);
     uint8_t execution_steps = 0; // 记录执行到多少个步骤，不管成功还是失败
-    PEanalyzer target(myfile_);   // 创建基础版分析对象
 
-    if (previous_execution_result) {
-        // 初始化工作
-        if(target.is_initialized == false) {
-            return error_code::FILE_ACCESS_DENIED;
-		}
-        data_manager.data_container.comprehensive_info.file_size_copy = target.file_size;
-        if (target.file_size < 64) {
-            target.small_file_processor(data_manager.data_container);
-            previous_execution_result = false;
+    try {
+        PEanalyzer target(myfile_); // 创建基础版分析对象
+
+        /* 流水线 */
+        if (previous_execution_result) {
+            // 初始化工作
+            data_manager.data_container.comprehensive_info.file_size_copy = target.file_size;
+            if (target.file_size < 64) {
+                target.small_file_processor(data_manager.data_container);
+                previous_execution_result = false;
+            }
+        }
+        if (previous_execution_result) {
+            previous_execution_result = target.dosheader_analysis(data_manager.data_container);
+            execution_steps++;
+        }
+        if (previous_execution_result) {
+            previous_execution_result = target.dosstub_analysis(data_manager.data_container);
+            execution_steps++;
+        }
+        if (previous_execution_result) {
+            previous_execution_result = target.file_header_analysis(data_manager.data_container);
+            execution_steps++;
+        }
+        if (previous_execution_result) {
+            previous_execution_result = target.optional_header_analysis(data_manager.data_container);
+            execution_steps++;
+        }
+        if (previous_execution_result) {
+            previous_execution_result = target.section_headers_analysis(data_manager.data_container);
+            execution_steps++;
+        }
+        if (previous_execution_result) {
+            previous_execution_result = target.import_descriptor_seeker(data_manager.data_container);
+            execution_steps++;
         }
     }
-    if (previous_execution_result) {
-        previous_execution_result = target.dosheader_analysis(data_manager.data_container);
-        execution_steps++;
-    }
-    if (previous_execution_result) {
-        previous_execution_result = target.dosstub_analysis(data_manager.data_container);
-        execution_steps++;
-    }
-    if (previous_execution_result) {
-        previous_execution_result = target.file_header_analysis(data_manager.data_container);
-        execution_steps++;
-    }
-    if (previous_execution_result) {
-        previous_execution_result = target.optional_header_analysis(data_manager.data_container);
-        execution_steps++;
-    }
-    if (previous_execution_result) {
-        previous_execution_result = target.section_headers_analysis(data_manager.data_container);
-        execution_steps++;
-    }
-    if (previous_execution_result) {
-        previous_execution_result = target.import_descriptor_seeker(data_manager.data_container);
-        execution_steps++;
+    catch (const std::runtime_error& e) {
+        return analysis_status::ANALYZER_INIT_FAILED;
     }
 
+    /* 流水线后置处理 */
     if (previous_execution_result) {
         /* 在这调文件置信度检测函数 */
-        return error_code::SUCCESS;
+        return analysis_status::SUCCESS;
     }
     else {
         std::ifstream test(input_filepath);
         switch (execution_steps) {
         case 0:
             if (!test.good()) {
-                return error_code::FILE_NOT_FOUND;
+                return analysis_status::FILE_NOT_FOUND;
             }
             test.close();
-            return error_code::FILE_ACCESS_DENIED;
+            return analysis_status::FILE_ACCESS_DENIED;
         default:
             data_manager.data_container.num_of_scanned_blocks = execution_steps;
             /* 在这调文件置信度检测函数 */
-            return error_code::SUCCESS;
+            return analysis_status::SUCCESS;
         }
     }
 }
 
-FundamentalAnalysis::error_code FundamentalAnalysis::recheck_file(const std::string input_filepath) {
+FundamentalAnalysis::analysis_status FundamentalAnalysis::recheck_file(const std::string input_filepath) {
     auto check_data_nonempty = [](Structuresults& data_container) -> bool {
         return data_container.structures_attributes.dos_header_normal &&
             !data_container.diarelist.empty();
         };
     if (!(check_data_nonempty(data_manager.data_container)
     && config.detailed_analysis_started)) {
-        return FundamentalAnalysis::error_code::PROCESS_ERROR;
+        return FundamentalAnalysis::analysis_status::PROCESS_ERROR;
     }
 
     ReInspector enhanced_target(myfile_); // 创建增强版分析对象
@@ -542,7 +547,7 @@ FundamentalAnalysis::error_code FundamentalAnalysis::recheck_file(const std::str
     if (config.INT_analysis) {
         enhanced_target.INT_extract(data_manager.recheck_container, myfile_, data_manager.data_container);
     }
-    return FundamentalAnalysis::error_code::SUCCESS;
+    return FundamentalAnalysis::analysis_status::SUCCESS;
 }
 
 ScanResultsDistribution FundamentalAnalysis::summary_file() {

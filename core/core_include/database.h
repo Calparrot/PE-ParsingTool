@@ -18,8 +18,8 @@
  *  - Diaresults                单个结构的诊断结果
  *  - SectionInformation        单个节区信息（标准/偏移/属性）
  *  - SectionRange              节区范围
- *  - error_category            错误码枚举
- *  - CrashReport               崩溃报告
+ *  - pipeline_error_category   文件扫描流水线内部使用的错误码枚举
+ *  - CrashReport               文件扫描流水线内部崩溃报告（单个步骤失败）
  *  - OverlapProcessing         重叠数据信息
  *  - ComprehensiveInfo         文件信息
  *  - DOSHeader                 _IMAGE_DOS_HEADER 结构定义
@@ -151,7 +151,7 @@ struct SectionRange {
         index(idx), begin(bgn), end(ed), size(siz), alignment_length(alth){}
 };
 
-enum class error_category {
+enum class pipeline_error_category {
 	UNKNOWN_ERROR,         // 未知错误
     
     /* 文件操作错误 */
@@ -182,8 +182,8 @@ enum class error_category {
 	UNREACHABLE_CODE       // 不可达代码
 };
 
-struct CrashReport {
-    error_category error_code;   // 错误码
+struct PipelineIssue {
+    pipeline_error_category error_code;   // 错误码
 	std::string message;         // 错误信息
     const char* where = nullptr; // 出错的函数名称
 };
@@ -398,8 +398,8 @@ public:
     std::vector<ImportDescriptor> import_descriptor;
 
     // 崩溃报告（文件加载失败等原因未能成功分析）
-	CrashReport crashreport{};
-    void crash_information_set(error_category code, const std::string& msg = "", const char* where = nullptr);
+    PipelineIssue pipeline_crashreport{};
+    void crash_information_set(pipeline_error_category code, const std::string& msg = "", const char* where = nullptr);
 };
 
 int is_this_section_valid(const SectionHeader& header, SharedStructure shared_structure, Structuresults data_container);

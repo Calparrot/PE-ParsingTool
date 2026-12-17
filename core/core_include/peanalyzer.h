@@ -36,7 +36,7 @@
  *  - section_name_check()              节区常用名称检验和属性联合判断函数
  * 
  *  【PEanalyzer 类成员函数（public）说明】
- *  - small_file_processor()            处理小于64字节的文件
+ *  - small_file_load()                 不校验文件大小，使用前提是文件大小小于64字节，负责将小于64字节的文件完整存储至data_container.source_file_data中
  *  - dosheader_analysis()              DOS头分析函数
  *  - dosstub_analysis()                DOS存根分析函数
  *  - file_header_analysis()            文件头分析函数
@@ -118,7 +118,6 @@ private:
 
 public:
     int64_t file_size = 0;
-    bool is_initialized = false;
 
 private:
     void clear_buffer();
@@ -151,13 +150,11 @@ public:
         auto& file = pedata_;
 
         if (!file) {
-            return;
-            // throw std::runtime_error("PEanalyzer: Invalid file stream");
+            throw std::runtime_error("PEanalyzer: Invalid file stream");
         }
         std::streampos current = file.tellg();
         if (current == static_cast<std::streampos>(-1)) {
-            return;
-            // throw std::runtime_error("PEanalyzer: Failed to get current file position");
+            throw std::runtime_error("PEanalyzer: Failed to get current file position");
         }
 
         file.clear();
@@ -166,15 +163,13 @@ public:
         if (!file) {
             file.clear();
             file.seekg(current);
-            return;
-            // throw std::runtime_error("PEanalyzer: Failed to seek to end of file");
+            throw std::runtime_error("PEanalyzer: Failed to seek to end of file");
         }
         std::streampos endPos = file.tellg();
         if (endPos == static_cast<std::streampos>(-1)) {
             file.clear();
             file.seekg(current);
-            return;
-            // throw std::runtime_error("PEanalyzer: Failed to get file size");
+            throw std::runtime_error("PEanalyzer: Failed to get file size");
         }
         file_size = static_cast<int64_t>(endPos);
         file.seekg(current);
@@ -182,7 +177,5 @@ public:
             file.clear();
             file.seekg(0, std::ios::beg);
         }
-
-        is_initialized = true;
     }
 };

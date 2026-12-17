@@ -165,13 +165,14 @@ public:
         bool detailed_header_analysis = false;  // 是否详细分析头部
         bool INT_analysis = false;              // 是否展开分析导入表
     } config;
-    enum class error_code {
+    enum class analysis_status {
         SUCCESS = 0,            // 成功
         FILE_NOT_FOUND,         // 未找到文件
         FILE_ACCESS_DENIED,     // 文件打开失败
         PLATFORM_NOT_SUPPORTED, // 非小端序
         PROCESS_ERROR,          // 流程出错
-        UNKNOWN_ERROR           // 未知问题
+        UNKNOWN_ERROR,          // 未知问题
+		ANALYZER_INIT_FAILED    // 分析器初始化失败（对象创建失败）
     };
 
 private:
@@ -180,8 +181,8 @@ private:
 
 public:
 	// 内部处理 API 函数
-    error_code analysis_file(const std::string input_filepath);
-    error_code recheck_file(const std::string input_filepath);
+    analysis_status analysis_file(const std::string input_filepath);
+    analysis_status recheck_file(const std::string input_filepath);
     ScanResultsDistribution summary_file();
     bool read_source_file(std::vector<uint8_t>& buffer, const size_t offset, const size_t length);
     std::vector<bool> check_settings();
@@ -205,6 +206,7 @@ public:
         }
         return *this;
     }
+
     FundamentalAnalysis() {
         data_manager.set_read_callback(
             [this](std::vector<uint8_t>& buffer, size_t offset, size_t length) -> bool {
