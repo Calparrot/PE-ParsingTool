@@ -96,10 +96,10 @@ cmake --build build -j$(nproc)
 int main() {
     // 创建分析对象，调用分析函数并传入文件路径
     FundamentalAnalysis object;
-    FundamentalAnalysis::error_code result = object.analysis_file("C:/test.exe");
+    FundamentalAnalysis::analysis_status result = object.analysis_file("C:/test.exe");
     
     // 导出分析报告
-    if (result == FundamentalAnalysis::error_code::SUCCESS) {          
+    if (result == FundamentalAnalysis::analysis_status::SUCCESS) {          
         object.do_scan_txt_export("C:/output.txt");
         std::cout << "分析完成，报告已导出。" << std::endl;
     }
@@ -111,13 +111,13 @@ int main() {
 | 类型 | 描述 |
 |------|-------------|
 | `FundamentalAnalysis` | 核心分析类，提供文件分析功能和结果管理接口 |
-| `FundamentalAnalysis::error_code` | 错误码类型，表示分析结果状态 |
+| `FundamentalAnalysis::analysis_status` | 错误码类型，表示分析结果状态 |
 | `data_manager` | `FundamentalAnalysis` 的公开成员，负责报告导出和数据管理 |
 
 ### 主要方法
 | 函数 | 返回值 | 描述 |
 |--------|--------------|-------------|
-| `analysis_file(const std::string& path)` | `error_code` | 分析指定路径的 PE 文件，根据分析成功与否返回错误码 |
+| `analysis_file(const std::string& path)` | `analysis_status` | 分析指定路径的 PE 文件，根据分析成功与否返回错误码 |
 | `summary_file()` | `ScanResultsDistribution` | 汇总单次分析结果，返回分析报告数据（不打印） |
 | `do_scan_txt_export(const std::string& path)` | `bool` | 导出分析报告到指定路径 |
 | `do_hexadecimal_export(const std::string& path)` | `bool` | 导出十六进制视图数据到指定路径 |

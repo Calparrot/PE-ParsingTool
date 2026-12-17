@@ -96,10 +96,10 @@ The core interface is defined in [`core/core_include/api.h`](core/core_include/a
 int main() {
     // Create an analysis object, call the analysis function, and pass in the file path
     FundamentalAnalysis object;
-    FundamentalAnalysis::error_code result = object.analysis_file("C:/test.exe");
+    FundamentalAnalysis::analysis_status result = object.analysis_file("C:/test.exe");
     
     // Export the analysis report
-    if (result == FundamentalAnalysis::error_code::SUCCESS) {          
+    if (result == FundamentalAnalysis::analysis_status::SUCCESS) {          
         object.do_scan_txt_export("C:/output.txt");
         std::cout << "Analysis complete, report exported." << std::endl;
     }
@@ -111,13 +111,13 @@ int main() {
 | Type | Description |
 |------|-------------|
 | `FundamentalAnalysis` | Core analysis class, providing file analysis functionality and result management interfaces |
-| `FundamentalAnalysis::error_code` | Error code type, representing the analysis result status |
+| `FundamentalAnalysis::analysis_status` | Error code type, representing the analysis result status |
 | `data_manager` | A public member of `FundamentalAnalysis`, responsible for report export and data management |
 
 ### Main Methods
 | Function | Return Value | Description |
 |--------|--------------|-------------|
-| `analysis_file(const std::string& path)` | `error_code` | Analyzes the PE file at the specified path and returns an error code based on whether the analysis succeeds |
+| `analysis_file(const std::string& path)` | `analysis_status` | Analyzes the PE file at the specified path and returns an error code based on whether the analysis succeeds |
 | `summary_file()` | `ScanResultsDistribution` | Summarizes a single analysis result and returns the analysis report data (without printing) |
 | `do_scan_txt_export(const std::string& path)` | `bool` | Exports the analysis report to the specified path |
 | `do_hexadecimal_export(const std::string& path)` | `bool` | Exports hexadecimal view data to the specified path |

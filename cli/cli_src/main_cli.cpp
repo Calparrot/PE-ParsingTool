@@ -164,7 +164,7 @@ int main(int argc, char* argv[]) {
 #else         // Linux/Mac：直接使用 UTF-8 路径
                     std::string file_path = entry.path().string();
 #endif
-                    FundamentalAnalysis::error_code err = object.analysis_file(file_path);
+                    FundamentalAnalysis::analysis_status err = object.analysis_file(file_path);
                     ScanResultsDistribution current = object.summary_file();
 
                     if (current.effective_structure) {
@@ -201,9 +201,9 @@ int main(int argc, char* argv[]) {
             std::string file_path = scan_dir.string();
 #endif
             FundamentalAnalysis object;
-            FundamentalAnalysis::error_code err = object.analysis_file(file_path);
+            FundamentalAnalysis::analysis_status err = object.analysis_file(file_path);
 
-            if(err == FundamentalAnalysis::error_code::SUCCESS) {
+            if(err == FundamentalAnalysis::analysis_status::SUCCESS) {
 				std::cout << "扫描完成，结果如下：" << std::endl;
                 object.data_manager.print_report();
 			}
@@ -313,10 +313,10 @@ int main(int argc, char* argv[]) {
 #else         // Linux/Mac：直接使用 UTF-8 路径
                     std::string file_path = entry.path().string();
 #endif
-                    FundamentalAnalysis::error_code err = object.analysis_file(file_path);
+                    FundamentalAnalysis::analysis_status err = object.analysis_file(file_path);
                     ScanResultsDistribution current = object.summary_file();
 
-                    if (err == FundamentalAnalysis::error_code::SUCCESS) {
+                    if (err == FundamentalAnalysis::analysis_status::SUCCESS) {
                         total_scanned_files++;
                     }
                     else {
@@ -371,9 +371,9 @@ int main(int argc, char* argv[]) {
             std::string file_path = scan_dir.string();
 #endif
             FundamentalAnalysis object;
-            FundamentalAnalysis::error_code err = object.analysis_file(file_path);
+            FundamentalAnalysis::analysis_status err = object.analysis_file(file_path);
 
-            if (err == FundamentalAnalysis::error_code::SUCCESS) {
+            if (err == FundamentalAnalysis::analysis_status::SUCCESS) {
                 fs::path tool_dir = fs::absolute(argv[0]).parent_path(); // 本程序所在目录
 
                 std::string output_dir;
