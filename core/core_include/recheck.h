@@ -1,26 +1,26 @@
-#pragma once
+ï»¿#pragma once
 #include <fstream>
 
-/* Ç°ÖÃÉùÃ÷ */
+/* å‰ç½®å£°æ˜ */
 class Structuresults;
 class SecondaryRecord;
 
 /*
  * ============================================================================
- *  PE ÔöÇ¿·ÖÎöÄ£¿é - ÀàĞÍËÙ²é
+ *  PE å¢å¼ºåˆ†ææ¨¡å— - ç±»å‹é€ŸæŸ¥
  * ============================================================================
  * 
- *  CLASSES£¨Àà£©
- *  - ReInspector			PE ÔöÇ¿·ÖÎöÀà
+ *  CLASSESï¼ˆç±»ï¼‰
+ *  - ReInspector			PE å¢å¼ºåˆ†æç±»
  * 
- *  MEMBERS - ReInspector ºËĞÄ³ÉÔ±
- *  - pedata_				½ÓÊÕµÄÎÄ¼şÁ÷
+ *  MEMBERS - ReInspector æ ¸å¿ƒæˆå‘˜
+ *  - pedata_				æ¥æ”¶çš„æ–‡ä»¶æµ
  * 
- *  FUNCTIONS£¨º¯Êı£©
- *  ¡¾ReInspector Àà³ÉÔ±º¯Êı£¨public£©ËµÃ÷¡¿
- *  - check_data_nonempty()	¼ì²é´«Èë²ÎÊıÊÇ·ñ·Ç¿Õ
- *  - *_recheck()			¶ÔÓ¦½á¹¹µÄÏ¸½Ú°æ·ÖÎö
- *  - INT_extract()			ÌáÈ¡ IMAGE_IMPORT_DESCRIPTOR ¶ÔÓ¦µÄÄ£¿é
+ *  FUNCTIONSï¼ˆå‡½æ•°ï¼‰
+ *  ã€ReInspector ç±»æˆå‘˜å‡½æ•°ï¼ˆpublicï¼‰è¯´æ˜ã€‘
+ *  - check_data_nonempty()	æ£€æŸ¥ä¼ å…¥å‚æ•°æ˜¯å¦éç©º
+ *  - *_recheck()			å¯¹åº”ç»“æ„çš„ç»†èŠ‚ç‰ˆåˆ†æ
+ *  - INT_extract()			æå– IMAGE_IMPORT_DESCRIPTOR å¯¹åº”çš„æ¨¡å—
  * 
  * ============================================================================
  */
@@ -30,22 +30,22 @@ private:
 	std::ifstream& recheck_pedata_;
 
 public:
-	/* ÒªÇó»ù´¡·ÖÎöÍê±Ïºó²Å¿Éµ÷ÓÃ£¬ÓÃ»§²»¿É¹ÜÀí£¬ÓÉAPIÍ³Ò»·â×° */
-	// ÎÄ¼şÀàĞÍÊ¶±ğ£¨Õë¶Ô²»Í¬À©Õ¹Ãû£¬Ôİ¶¨ÇøÓò£©
+	/* è¦æ±‚åŸºç¡€åˆ†æå®Œæ¯•åæ‰å¯è°ƒç”¨ï¼Œç”¨æˆ·ä¸å¯ç®¡ç†ï¼Œç”±APIç»Ÿä¸€å°è£… */
+	// æ–‡ä»¶ç±»å‹è¯†åˆ«ï¼ˆé’ˆå¯¹ä¸åŒæ‰©å±•åï¼Œæš‚å®šåŒºåŸŸï¼‰
 	std::string file_type_identify(Structuresults& data_container);
 
-	// Í·²¿ÔöÇ¿·ÖÎö
+	// å¤´éƒ¨å¢å¼ºåˆ†æ
 	bool dosheader_recheck(Structuresults& data_container);
 	bool dosstub_recheck(Structuresults& data_container);
 	bool file_header_recheck(Structuresults& data_container);
 	bool optional_header_recheck(Structuresults& data_container);
 	bool section_headers_recheck(Structuresults& data_container);
 
-	// µ¼Èë±íÔöÇ¿·ÖÎö
+	// å¯¼å…¥è¡¨å¢å¼ºåˆ†æ
 	bool INT_extract(SecondaryRecord recheck_container, std::ifstream& recheck_pedata_, Structuresults& data_container);
 	bool module_name_extract(SecondaryRecord recheck_container, std::ifstream& recheck_pedata_, Structuresults& data_container);
 
-	/* ¹¹Ôìº¯Êı */
+	/* æ„é€ å‡½æ•° */
 	ReInspector(std::ifstream& inputfile) : recheck_pedata_(inputfile) {
 		;
 	}

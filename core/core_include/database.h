@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <cstdint>
 #include <vector>
 #include <string>
@@ -10,68 +10,68 @@
 
 /*
  * ============================================================================
- *  Êı¾İ¹ÜÀíÄ£¿é - ÀàĞÍËÙ²é
+ *  æ•°æ®ç®¡ç†æ¨¡å— - ç±»å‹é€ŸæŸ¥
  * ============================================================================
  * 
- *  STRUCTS£¨½á¹¹Ìå£©
- *  - StructuralInformation     ÊÕÂ¼±í£¨½á¹¹ÊÇ·ñ¿ÉÒÉ/Òì³££©
- *  - Diaresults                µ¥¸ö½á¹¹µÄÕï¶Ï½á¹û
- *  - SectionInformation        µ¥¸ö½ÚÇøĞÅÏ¢£¨±ê×¼/Æ«ÒÆ/ÊôĞÔ£©
- *  - SectionRange              ½ÚÇø·¶Î§
- *  - pipeline_error_category   ÎÄ¼şÉ¨ÃèÁ÷Ë®ÏßÄÚ²¿Ê¹ÓÃµÄ´íÎóÂëÃ¶¾Ù
- *  - CrashReport               ÎÄ¼şÉ¨ÃèÁ÷Ë®ÏßÄÚ²¿±ÀÀ£±¨¸æ£¨µ¥¸ö²½ÖèÊ§°Ü£©
- *  - OverlapProcessing         ÖØµşÊı¾İĞÅÏ¢
- *  - ComprehensiveInfo         ÎÄ¼şĞÅÏ¢
- *  - DOSHeader                 _IMAGE_DOS_HEADER ½á¹¹¶¨Òå
- *  - FileHeader                _IMAGE_FILE_HEADER ½á¹¹¶¨Òå
- *  - DataDirectory             _IMAGE_DATA_DIRECTORY ½á¹¹¶¨Òå
- *  - OptionalHeader32          _IMAGE_OPTIONAL_HEADER32 ½á¹¹¶¨Òå
- *  - OptionalHeader64          _IMAGE_OPTIONAL_HEADER64 ½á¹¹¶¨Òå
- *  - ROM_OptionalHeader        _IMAGE_ROM_OPTIONAL_HEADER ½á¹¹¶¨Òå
- *  - SectionHeader             _IMAGE_SECTION_HEADER ½á¹¹¶¨Òå
- *  - ImportDescriptor          _IMAGE_IMPORT_DESCRIPTOR ½á¹¹¶¨Òå
+ *  STRUCTSï¼ˆç»“æ„ä½“ï¼‰
+ *  - StructuralInformation     æ”¶å½•è¡¨ï¼ˆç»“æ„æ˜¯å¦å¯ç–‘/å¼‚å¸¸ï¼‰
+ *  - Diaresults                å•ä¸ªç»“æ„çš„è¯Šæ–­ç»“æœ
+ *  - SectionInformation        å•ä¸ªèŠ‚åŒºä¿¡æ¯ï¼ˆæ ‡å‡†/åç§»/å±æ€§ï¼‰
+ *  - SectionRange              èŠ‚åŒºèŒƒå›´
+ *  - pipeline_error_category   æ–‡ä»¶æ‰«ææµæ°´çº¿å†…éƒ¨ä½¿ç”¨çš„é”™è¯¯ç æšä¸¾
+ *  - CrashReport               æ–‡ä»¶æ‰«ææµæ°´çº¿å†…éƒ¨å´©æºƒæŠ¥å‘Šï¼ˆå•ä¸ªæ­¥éª¤å¤±è´¥ï¼‰
+ *  - OverlapProcessing         é‡å æ•°æ®ä¿¡æ¯
+ *  - ComprehensiveInfo         æ–‡ä»¶ä¿¡æ¯
+ *  - DOSHeader                 _IMAGE_DOS_HEADER ç»“æ„å®šä¹‰
+ *  - FileHeader                _IMAGE_FILE_HEADER ç»“æ„å®šä¹‰
+ *  - DataDirectory             _IMAGE_DATA_DIRECTORY ç»“æ„å®šä¹‰
+ *  - OptionalHeader32          _IMAGE_OPTIONAL_HEADER32 ç»“æ„å®šä¹‰
+ *  - OptionalHeader64          _IMAGE_OPTIONAL_HEADER64 ç»“æ„å®šä¹‰
+ *  - ROM_OptionalHeader        _IMAGE_ROM_OPTIONAL_HEADER ç»“æ„å®šä¹‰
+ *  - SectionHeader             _IMAGE_SECTION_HEADER ç»“æ„å®šä¹‰
+ *  - ImportDescriptor          _IMAGE_IMPORT_DESCRIPTOR ç»“æ„å®šä¹‰
  *
- *  CLASSES£¨Àà£©
- *  - Structuresults            É¨Ãè½á¹ûÈİÆ÷ ¡ú ½¨ÒéÖØÃüÃûÎª data_container
+ *  CLASSESï¼ˆç±»ï¼‰
+ *  - Structuresults            æ‰«æç»“æœå®¹å™¨ â†’ å»ºè®®é‡å‘½åä¸º data_container
  *
- *  MEMBERS - Structuresults ºËĞÄ³ÉÔ±
- *  - num_of_scanned_blocks_    ´ı²¹³ä¹¦ÄÜËµÃ÷
- *  - out_range[]               É¨Ãè·¶Î§¼ÇÂ¼±í£¨Î»ÊıÓë½á¹¹Ë³Ğò¶ÔÓ¦£©
- *  - diarelist[]               ÎÄ¼ş¸÷½á¹¹É¨ÃèÕï¶Ï½á¹û±í
- *  - section_attributes[]      ÎÄ¼ş¸÷½ÚÇøÊôĞÔ±í
- *  - max_number_of_possible_sections   ×î´ó¿ÉÄÜ½ÚÇøÊıÁ¿£¨ÔİÆúÓÃ£©
- *  - m_orderliness             ÄÚ´æÓ³ÉäÇø¼äÊÇ·ñÓĞĞò
- *  - s_orderliness             ÎÄ¼şÓ³ÉäÇø¼äÊÇ·ñÓĞĞò
- *  - memory_interval_table     ½ÚÇøÄÚ´æ·Ö²¼Çø¼ä±í
- *  - storage_interval_table    ½ÚÇøÎÄ¼ş·Ö²¼Çø¼ä±í
- *  - overlapping_area[]        ÖØµşÊı¾İÇø¼ä±í
- *  - source_file_data          Ô´ÎÄ¼şÔ­Ê¼Êı¾İ
+ *  MEMBERS - Structuresults æ ¸å¿ƒæˆå‘˜
+ *  - num_of_scanned_blocks_    å¾…è¡¥å……åŠŸèƒ½è¯´æ˜
+ *  - out_range[]               æ‰«æèŒƒå›´è®°å½•è¡¨ï¼ˆä½æ•°ä¸ç»“æ„é¡ºåºå¯¹åº”ï¼‰
+ *  - diarelist[]               æ–‡ä»¶å„ç»“æ„æ‰«æè¯Šæ–­ç»“æœè¡¨
+ *  - section_attributes[]      æ–‡ä»¶å„èŠ‚åŒºå±æ€§è¡¨
+ *  - max_number_of_possible_sections   æœ€å¤§å¯èƒ½èŠ‚åŒºæ•°é‡ï¼ˆæš‚å¼ƒç”¨ï¼‰
+ *  - m_orderliness             å†…å­˜æ˜ å°„åŒºé—´æ˜¯å¦æœ‰åº
+ *  - s_orderliness             æ–‡ä»¶æ˜ å°„åŒºé—´æ˜¯å¦æœ‰åº
+ *  - memory_interval_table     èŠ‚åŒºå†…å­˜åˆ†å¸ƒåŒºé—´è¡¨
+ *  - storage_interval_table    èŠ‚åŒºæ–‡ä»¶åˆ†å¸ƒåŒºé—´è¡¨
+ *  - overlapping_area[]        é‡å æ•°æ®åŒºé—´è¡¨
+ *  - source_file_data          æºæ–‡ä»¶åŸå§‹æ•°æ®
  *
- *  FUNCTIONS£¨º¯Êı£©
- *  - is_this_section_valid()       Ğ£Ñé 40 ×Ö½ÚÊÇ·ñÎªÓĞĞ§½ÚÇøÍ·
- *  - file_confidence_detection()   PE ÎÄ¼şÖÃĞÅ¶È¼ì²â
+ *  FUNCTIONSï¼ˆå‡½æ•°ï¼‰
+ *  - is_this_section_valid()       æ ¡éªŒ 40 å­—èŠ‚æ˜¯å¦ä¸ºæœ‰æ•ˆèŠ‚åŒºå¤´
+ *  - file_confidence_detection()   PE æ–‡ä»¶ç½®ä¿¡åº¦æ£€æµ‹
  * 
- * ¡¾Structuresults Àà³ÉÔ±º¯Êı£¨public£©ËµÃ÷¡¿
- *  - crash_information_set()       ±ÀÀ£±¨¸æÉèÖÃ
+ * ã€Structuresults ç±»æˆå‘˜å‡½æ•°ï¼ˆpublicï¼‰è¯´æ˜ã€‘
+ *  - crash_information_set()       å´©æºƒæŠ¥å‘Šè®¾ç½®
  * 
- *  ADDITIONAL NOTES£¨¸½¼ÓËµÃ÷£©
- *   ¡¾output_range Êä³ö·¶Î§ËµÃ÷£¨²»¿ÉÓÃ»§¹ÜÀí£¬Ä¬ÈÏ¾¡Á¿Êä³öËùÓĞ½á¹û£©¡¿
- *  - 1 - Êä³öÖÁ 40 byte É¨Ãè½á¹û
- *  - 2 - Êä³öÖÁ PE Ç©ÃûÇ°É¨Ãè½á¹û
- *  - 3 - Êä³öÖÁ PE Ç©Ãûºó 20 byte É¨Ãè½á¹û
- *  - 4 - Êä³öÖÁ½ÚÇøÍ·Ç°µÄÉ¨Ãè½á¹û
- *  - 5 - Êä³öÎÄ¼şÍ·²¿ÄÚÈİËùÓĞÉ¨Ãè½á¹û
+ *  ADDITIONAL NOTESï¼ˆé™„åŠ è¯´æ˜ï¼‰
+ *   ã€output_range è¾“å‡ºèŒƒå›´è¯´æ˜ï¼ˆä¸å¯ç”¨æˆ·ç®¡ç†ï¼Œé»˜è®¤å°½é‡è¾“å‡ºæ‰€æœ‰ç»“æœï¼‰ã€‘
+ *  - 1 - è¾“å‡ºè‡³ 40 byte æ‰«æç»“æœ
+ *  - 2 - è¾“å‡ºè‡³ PE ç­¾åå‰æ‰«æç»“æœ
+ *  - 3 - è¾“å‡ºè‡³ PE ç­¾åå 20 byte æ‰«æç»“æœ
+ *  - 4 - è¾“å‡ºè‡³èŠ‚åŒºå¤´å‰çš„æ‰«æç»“æœ
+ *  - 5 - è¾“å‡ºæ–‡ä»¶å¤´éƒ¨å†…å®¹æ‰€æœ‰æ‰«æç»“æœ
  * 
  * ============================================================================
  */
 
-/* ×Ô¶¨Òå¸¨Öú½á¹¹ */
+/* è‡ªå®šä¹‰è¾…åŠ©ç»“æ„ */
 struct StructuralInformation {
-    /* ½á¹¹µØÖ·±í£¨×ó±ÕÓÒ¿ª£© */
+    /* ç»“æ„åœ°å€è¡¨ï¼ˆå·¦é—­å³å¼€ï¼‰ */
     unsigned int head_start_address = 0;
     unsigned int head_end_address = 0;
 
-    /* IMAGE_SECTION_HEADER£¨°üÀ¨ÖĞ¼ä¿Õ¶´Î»ÖÃ£© */
+    /* IMAGE_SECTION_HEADERï¼ˆåŒ…æ‹¬ä¸­é—´ç©ºæ´ä½ç½®ï¼‰ */
     unsigned int section_start_address = 0;
     unsigned int section_end_address = 0;
 
@@ -79,7 +79,7 @@ struct StructuralInformation {
 	unsigned int import_descriptor_start_address = 0;
 	unsigned int import_descriptor_end_address = 0;
 
-    /* ½á¹¹ĞÅÏ¢¸Å¿ö±í */
+    /* ç»“æ„ä¿¡æ¯æ¦‚å†µè¡¨ */
     bool dos_header_normal = true;
     bool dos_stub_normal = true;
     bool dos_stub_exist = true;
@@ -90,303 +90,303 @@ struct StructuralInformation {
 	bool section_header_normal = true;
     bool section_header_exist = true;
 
-    bool import_descriptor_found = true; // true±íÊ¾³É¹¦ÕÒµ½IMAGE_IMPORT_DESCRIPTOR½á¹¹
+    bool import_descriptor_found = true; // trueè¡¨ç¤ºæˆåŠŸæ‰¾åˆ°IMAGE_IMPORT_DESCRIPTORç»“æ„
 };
 
 struct Diaresults {
-    std::string component_name;        // ½á¹¹Ãû³Æ
-    uint32_t file_offset = 0;          // ÔÚÎÄ¼şÖĞµÄÆ«ÒÆ
-    uint32_t data_size = 0;            // Êı¾İ´óĞ¡
+    std::string component_name;        // ç»“æ„åç§°
+    uint32_t file_offset = 0;          // åœ¨æ–‡ä»¶ä¸­çš„åç§»
+    uint32_t data_size = 0;            // æ•°æ®å¤§å°
 
-    bool isvalid = true;               // ¸ñÊ½ÊÇ·ñÓĞĞ§
-    bool issuspicious = false;         // ÊÇ·ñ¿ÉÒÉ
-    uint32_t confidence_level = 100;   // ÖÃĞÅ¶È (0-100)£¬ÔİÊ±ÏĞÖÃ
-    std::vector<std::string> evidence; // ÅĞ¶ÏÒÀ¾İ£¬ÔİÊ±ÏĞÖÃ
+    bool isvalid = true;               // æ ¼å¼æ˜¯å¦æœ‰æ•ˆ
+    bool issuspicious = false;         // æ˜¯å¦å¯ç–‘
+    uint32_t confidence_level = 100;   // ç½®ä¿¡åº¦ (0-100)ï¼Œæš‚æ—¶é—²ç½®
+    std::vector<std::string> evidence; // åˆ¤æ–­ä¾æ®ï¼Œæš‚æ—¶é—²ç½®
 
-	std::vector<Core::Diagnostic> information_list;  // É¨ÃèĞÅÏ¢±í
-    std::vector<std::string> additional_information; // ¶îÍâĞÅÏ¢
+	std::vector<Core::Diagnostic> information_list;  // æ‰«æä¿¡æ¯è¡¨
+    std::vector<std::string> additional_information; // é¢å¤–ä¿¡æ¯
 };
 
 struct SectionInformation {
-    bool marked_section = false;            // ÊÇ·ñ´æÔÚ²»¿ÉÖ´ĞĞ¿ÉÄÜ
-    bool known_combination = false;         // ÊÇ·ñÎªÒÑÖªÊôĞÔ½ÚÇø£¬Èçtext¡¢codeµÈ±ê×¼½ÚÇø£¬Ãû³ÆºÍÊôĞÔĞèÒªÍêÈ«Âú×ã
-    uint32_t offset_of_file_base = 0;       // ÎÄ¼ş£¨´ÅÅÌ£©ÖĞµÄÆ«ÒÆ£¨»ùÖ·Îª0£©
+    bool marked_section = false;            // æ˜¯å¦å­˜åœ¨ä¸å¯æ‰§è¡Œå¯èƒ½
+    bool known_combination = false;         // æ˜¯å¦ä¸ºå·²çŸ¥å±æ€§èŠ‚åŒºï¼Œå¦‚textã€codeç­‰æ ‡å‡†èŠ‚åŒºï¼Œåç§°å’Œå±æ€§éœ€è¦å®Œå…¨æ»¡è¶³
+    uint32_t offset_of_file_base = 0;       // æ–‡ä»¶ï¼ˆç£ç›˜ï¼‰ä¸­çš„åç§»ï¼ˆåŸºå€ä¸º0ï¼‰
 
-    /* Ä¿Ç°½öÅĞ¶ÏÇ° 7 ¸öÌØÕ÷ ÊôĞÔ */
-    bool mem_execute = false;               // ÄÚ´æ¿ÉÖ´ĞĞ
-    bool mem_read = false;                  // ÄÚ´æ¿É¶Á
-    bool mem_write = false;                 // ÄÚ´æ¿ÉĞ´
-    bool mem_shared = false;                // ÄÚ´æ¹²Ïí
-    bool cnt_code = false;                  // °üº¬¿ÉÖ´ĞĞ´úÂë
-    bool cnt_initialized_data = false;      // °üº¬ÒÑ³õÊ¼»¯Êı¾İ
-    bool cnt_uninitialized_data = false;    // Áã³õÊ¼»¯
+    /* ç›®å‰ä»…åˆ¤æ–­å‰ 7 ä¸ªç‰¹å¾ å±æ€§ */
+    bool mem_execute = false;               // å†…å­˜å¯æ‰§è¡Œ
+    bool mem_read = false;                  // å†…å­˜å¯è¯»
+    bool mem_write = false;                 // å†…å­˜å¯å†™
+    bool mem_shared = false;                // å†…å­˜å…±äº«
+    bool cnt_code = false;                  // åŒ…å«å¯æ‰§è¡Œä»£ç 
+    bool cnt_initialized_data = false;      // åŒ…å«å·²åˆå§‹åŒ–æ•°æ®
+    bool cnt_uninitialized_data = false;    // é›¶åˆå§‹åŒ–
 
-    /* ÏÂÃæµÄÊôĞÔÄ¿Ç°Ã»ÓÃ£¬²»Éæ¼°ÈÎºÎÅĞ¶ÏĞÅÏ¢ */
-    bool mem_discardable = false;           // Ê¹ÓÃºóÊÍ·Å
-    bool image_scn_lnk_info = false;        // °üº¬Á´½ÓÆ÷ĞÅÏ¢
-    bool image_scn_lnk_remove = false;      // Á´½ÓºóÉ¾³ı
+    /* ä¸‹é¢çš„å±æ€§ç›®å‰æ²¡ç”¨ï¼Œä¸æ¶‰åŠä»»ä½•åˆ¤æ–­ä¿¡æ¯ */
+    bool mem_discardable = false;           // ä½¿ç”¨åé‡Šæ”¾
+    bool image_scn_lnk_info = false;        // åŒ…å«é“¾æ¥å™¨ä¿¡æ¯
+    bool image_scn_lnk_remove = false;      // é“¾æ¥ååˆ é™¤
 
-    bool image_scn_type_no_pad = false;     // ²»Ìî³ä¶ÔÆë£¨²»³£ÓÃ£©
-    bool image_scn_align = false;           // ¶ÔÆë·½Ê½£¨1 - 8192×Ö½Ú£©
-    bool image_scn_lnk_nreloc_ovfl = false; // ÖØ¶¨Î»Òç³ö
+    bool image_scn_type_no_pad = false;     // ä¸å¡«å……å¯¹é½ï¼ˆä¸å¸¸ç”¨ï¼‰
+    bool image_scn_align = false;           // å¯¹é½æ–¹å¼ï¼ˆ1 - 8192å­—èŠ‚ï¼‰
+    bool image_scn_lnk_nreloc_ovfl = false; // é‡å®šä½æº¢å‡º
 
-    bool image_scn_mem_not_cached = false;  // ²»»º´æ Ó²¼şÏà¹Ø
-    bool image_scn_mem_not_paged = false;   // ²»¿É·ÖÒ³ Çı¶¯´úÂë
-    bool image_scn_mem_purgeable = false;   // ¿ÉÇå³ı ×ÊÔ´
-    bool image_scn_mem_16bit = false;       // 16Î»´úÂë£¨¾É£©
+    bool image_scn_mem_not_cached = false;  // ä¸ç¼“å­˜ ç¡¬ä»¶ç›¸å…³
+    bool image_scn_mem_not_paged = false;   // ä¸å¯åˆ†é¡µ é©±åŠ¨ä»£ç 
+    bool image_scn_mem_purgeable = false;   // å¯æ¸…é™¤ èµ„æº
+    bool image_scn_mem_16bit = false;       // 16ä½ä»£ç ï¼ˆæ—§ï¼‰
 
-    bool image_scn_lnk_comdat = false;      // COMDAT¼ÇÂ¼
-    bool image_scn_gprel = false;           // °üº¬GPÏà¶ÔÊı¾İ
-    bool image_scn_mam_fardata = false;     // Ô¶Êı¾İ
+    bool image_scn_lnk_comdat = false;      // COMDATè®°å½•
+    bool image_scn_gprel = false;           // åŒ…å«GPç›¸å¯¹æ•°æ®
+    bool image_scn_mam_fardata = false;     // è¿œæ•°æ®
 };
 
 struct SectionRange {
-    size_t index;              // ½ÚÇøÍ·Ë÷Òı£¬´Ó0¿ªÊ¼
-    uint64_t begin;            // ÆğÊ¼µØÖ·£¨»òÆ«ÒÆ£©
-    uint64_t end;              // ½áÊøµØÖ·£¨»òÆ«ÒÆ£¬ÕâÀïÊÇ×Ü³¤£¬°üÀ¨¶ÔÆëÊı¾İ£©
-    uint64_t size;             // ÓĞĞ§³¤¶È
-    uint64_t alignment_length; // ¶ÔÆë³¤¶È
+    size_t index;              // èŠ‚åŒºå¤´ç´¢å¼•ï¼Œä»0å¼€å§‹
+    uint64_t begin;            // èµ·å§‹åœ°å€ï¼ˆæˆ–åç§»ï¼‰
+    uint64_t end;              // ç»“æŸåœ°å€ï¼ˆæˆ–åç§»ï¼Œè¿™é‡Œæ˜¯æ€»é•¿ï¼ŒåŒ…æ‹¬å¯¹é½æ•°æ®ï¼‰
+    uint64_t size;             // æœ‰æ•ˆé•¿åº¦
+    uint64_t alignment_length; // å¯¹é½é•¿åº¦
 
     SectionRange(uint8_t idx, uint32_t bgn, uint32_t ed, uint32_t siz, uint32_t alth):
         index(idx), begin(bgn), end(ed), size(siz), alignment_length(alth){}
 };
 
 enum class pipeline_error_category {
-	UNKNOWN_ERROR,         // Î´Öª´íÎó
+	UNKNOWN_ERROR,         // æœªçŸ¥é”™è¯¯
     
-    /* ÎÄ¼ş²Ù×÷´íÎó */
-	FILE_OPEN_FAILED,      // ÎÄ¼ş´ò¿ªÊ§°Ü
-	FILE_SEEK_FAILED,      // ÎÄ¼şÖ¸ÕëÒÆ¶¯Ê§°Ü
-	FILE_READ_FAILED,      // ÎÄ¼ş¶ÁÈ¡Ê§°Ü
-    FILE_TRUNCATED,        // ÎÄ¼ş±»½Ø¶Ï
-    FILE_TOO_SMALL,        // ÎÄ¼şÌ«Ğ¡
+    /* æ–‡ä»¶æ“ä½œé”™è¯¯ */
+	FILE_OPEN_FAILED,      // æ–‡ä»¶æ‰“å¼€å¤±è´¥
+	FILE_SEEK_FAILED,      // æ–‡ä»¶æŒ‡é’ˆç§»åŠ¨å¤±è´¥
+	FILE_READ_FAILED,      // æ–‡ä»¶è¯»å–å¤±è´¥
+    FILE_TRUNCATED,        // æ–‡ä»¶è¢«æˆªæ–­
+    FILE_TOO_SMALL,        // æ–‡ä»¶å¤ªå°
 
-    /* Ö¸Õë»òÆ«ÒÆ´íÎó */
-    SEEK_BEFORE_BOF,       // ÒÆ¶¯µ½ÎÄ¼ş¿ªÍ·Ö®Ç°
-    SEEK_AFTER_EOF,        // ÒÆ¶¯µ½ÎÄ¼şÄ©Î²Ö®ºó
-    INVALID_OFFSET,        // ÎŞĞ§µÄÆ«ÒÆÖµ
-    OFFSET_OUT_OF_RANGE,   // Æ«ÒÆ³¬³ö·¶Î§
+    /* æŒ‡é’ˆæˆ–åç§»é”™è¯¯ */
+    SEEK_BEFORE_BOF,       // ç§»åŠ¨åˆ°æ–‡ä»¶å¼€å¤´ä¹‹å‰
+    SEEK_AFTER_EOF,        // ç§»åŠ¨åˆ°æ–‡ä»¶æœ«å°¾ä¹‹å
+    INVALID_OFFSET,        // æ— æ•ˆçš„åç§»å€¼
+    OFFSET_OUT_OF_RANGE,   // åç§»è¶…å‡ºèŒƒå›´
 
-    /* »º³åÇø´íÎó */
-    BUFFER_OVERFLOW,       // »º³åÇøÒç³ö
-    BUFFER_UNDERFLOW,      // ¶ÁÈ¡Êı¾İ²»×ã
-    INVALID_BUFFER_ACCESS, // ÎŞĞ§µÄ»º³åÇø·ÃÎÊ
-    MEMCPY_OUT_OF_BOUNDS,  // memcpyÔ½½ç
+    /* ç¼“å†²åŒºé”™è¯¯ */
+    BUFFER_OVERFLOW,       // ç¼“å†²åŒºæº¢å‡º
+    BUFFER_UNDERFLOW,      // è¯»å–æ•°æ®ä¸è¶³
+    INVALID_BUFFER_ACCESS, // æ— æ•ˆçš„ç¼“å†²åŒºè®¿é—®
+    MEMCPY_OUT_OF_BOUNDS,  // memcpyè¶Šç•Œ
 
-    /* ×ÊÔ´ÏŞÖÆ´íÎó */
-    BUFFER_TOO_SMALL,      // »º³åÇøÌ«Ğ¡
-	OUT_OF_MEMORY,         // ÄÚ´æ²»×ã
+    /* èµ„æºé™åˆ¶é”™è¯¯ */
+    BUFFER_TOO_SMALL,      // ç¼“å†²åŒºå¤ªå°
+	OUT_OF_MEMORY,         // å†…å­˜ä¸è¶³
 
-    /* Âß¼­´íÎó */
-	LOGIC_ERROR,           // Âß¼­´íÎó
-	UNREACHABLE_CODE       // ²»¿É´ï´úÂë
+    /* é€»è¾‘é”™è¯¯ */
+	LOGIC_ERROR,           // é€»è¾‘é”™è¯¯
+	UNREACHABLE_CODE       // ä¸å¯è¾¾ä»£ç 
 };
 
 struct PipelineIssue {
-    pipeline_error_category error_code;   // ´íÎóÂë
-	std::string message;         // ´íÎóĞÅÏ¢
-    const char* where = nullptr; // ³ö´íµÄº¯ÊıÃû³Æ
+    pipeline_error_category error_code;   // é”™è¯¯ç 
+	std::string message;         // é”™è¯¯ä¿¡æ¯
+    const char* where = nullptr; // å‡ºé”™çš„å‡½æ•°åç§°
 };
 
 struct OverlapProcessing {
-	std::vector<uint8_t> overlapping_data; // ÖØµşÊı¾İ
-	unsigned int length = 0;               // ÖØµşÊı¾İ³¤¶È
-	size_t expectation_offset = 0;         // ÆÚÍûÆ«ÒÆ
-	size_t actual_offset = 0;              // Êµ¼ÊÆ«ÒÆ
+	std::vector<uint8_t> overlapping_data; // é‡å æ•°æ®
+	unsigned int length = 0;               // é‡å æ•°æ®é•¿åº¦
+	size_t expectation_offset = 0;         // æœŸæœ›åç§»
+	size_t actual_offset = 0;              // å®é™…åç§»
 };
 
 struct ComprehensiveInfo {
-    /* Ê¹ÓÃÖĞ */
-    /* ĞÂÔöÊı¾İ */
-    uint64_t file_size_copy = 0;          // ÎÄ¼ş´óĞ¡
-    std::string file_identification = ""; // 32Î»¡¢64Î»»òÆäËû
-    std::string architecture = "";        // ÔËĞĞ¼Ü¹¹
+    /* ä½¿ç”¨ä¸­ */
+    /* æ–°å¢æ•°æ® */
+    uint64_t file_size_copy = 0;          // æ–‡ä»¶å¤§å°
+    std::string file_identification = ""; // 32ä½ã€64ä½æˆ–å…¶ä»–
+    std::string architecture = "";        // è¿è¡Œæ¶æ„
 
-    int abnormal_num_of_keywords = 0;     // Òì³£¹Ø¼ü×Ö¶ÎÊıÁ¿
-    int total_num_of_keywords = 23;       // ¹Ø¼ü×Ö¶Î×ÜÊıÁ¿
+    int abnormal_num_of_keywords = 0;     // å¼‚å¸¸å…³é”®å­—æ®µæ•°é‡
+    int total_num_of_keywords = 23;       // å…³é”®å­—æ®µæ€»æ•°é‡
 
-    /* shared_structureÇ¨ÒÆÊı¾İ */
-    bool PE_isvalid = true;               // ¿ÉÄÜÊÇÒ»¸öPEÎÄ¼şÂğ
-    std::string file_extention = ".exe";  // ÎÄ¼şºó×º
+    /* shared_structureè¿ç§»æ•°æ® */
+    bool PE_isvalid = true;               // å¯èƒ½æ˜¯ä¸€ä¸ªPEæ–‡ä»¶å—
+    std::string file_extention = ".exe";  // æ–‡ä»¶åç¼€
 
-    /* Ç¨ÒÆÖĞ */
-    uint32_t section_table_offset = 0;    // ½ÚÇøÔÚÎÄ¼şÖĞµÄÆ«ÒÆ
-    uint32_t clothest_section_offset = 0; // ¿ÉÑ¡Í·ºóµÄ×î½üµÄ½ÚÇøÆ«ÒÆ
-    int detected_section_count = 0;       // Êµ¼Ê¼ì²â³öµÄ½ÚÇøÊıÁ¿
+    /* è¿ç§»ä¸­ */
+    uint32_t section_table_offset = 0;    // èŠ‚åŒºåœ¨æ–‡ä»¶ä¸­çš„åç§»
+    uint32_t clothest_section_offset = 0; // å¯é€‰å¤´åçš„æœ€è¿‘çš„èŠ‚åŒºåç§»
+    int detected_section_count = 0;       // å®é™…æ£€æµ‹å‡ºçš„èŠ‚åŒºæ•°é‡
 };
 
-/* PEÎÄ¼şÔ­Ê¼Êı¾İ½á¹¹ */
+/* PEæ–‡ä»¶åŸå§‹æ•°æ®ç»“æ„ */
 #pragma pack(push, 1)
 struct DOSHeader {
-    uint16_t e_magic;    // "MZ" Ä§Êõ×Ö (0x5A4D)
-    uint16_t e_cblp;     // ×îºóÒ³×Ö½ÚÊı
-    uint16_t e_cp;       // ÎÄ¼şÒ³Êı
-    uint16_t e_crlc;     // ÖØ¶¨Î»Êı
-    uint16_t e_cparhdr;  // Í·²¿¶ÎÊı
-    uint16_t e_minalloc; // ×îĞ¡¶îÍâ¶Î
-    uint16_t e_maxalloc; // ×î´ó¶îÍâ¶Î
-    uint16_t e_ss;       // ³õÊ¼SSÖµ
-    uint16_t e_sp;       // ³õÊ¼SPÖµ
-    uint16_t e_csum;     // Ğ£ÑéºÍ
-    uint16_t e_ip;       // ³õÊ¼IPÖµ
-    uint16_t e_cs;       // ³õÊ¼CSÖµ
-    uint16_t e_lfarlc;   // ÖØ¶¨Î»±íÆ«ÒÆ
-    uint16_t e_ovno;     // ¸²¸ÇºÅ
-    uint16_t e_res[4];   // ±£Áô×Ö
-    uint16_t e_oemid;    // OEM±êÊ¶·û
-    uint16_t e_oeminfo;  // OEMĞÅÏ¢
-    uint16_t e_res2[10]; // ±£Áô×Ö
-    uint32_t e_lfanew;   // PEÍ·Æ«ÒÆµØÖ·
+    uint16_t e_magic;    // "MZ" é­”æœ¯å­— (0x5A4D)
+    uint16_t e_cblp;     // æœ€åé¡µå­—èŠ‚æ•°
+    uint16_t e_cp;       // æ–‡ä»¶é¡µæ•°
+    uint16_t e_crlc;     // é‡å®šä½æ•°
+    uint16_t e_cparhdr;  // å¤´éƒ¨æ®µæ•°
+    uint16_t e_minalloc; // æœ€å°é¢å¤–æ®µ
+    uint16_t e_maxalloc; // æœ€å¤§é¢å¤–æ®µ
+    uint16_t e_ss;       // åˆå§‹SSå€¼
+    uint16_t e_sp;       // åˆå§‹SPå€¼
+    uint16_t e_csum;     // æ ¡éªŒå’Œ
+    uint16_t e_ip;       // åˆå§‹IPå€¼
+    uint16_t e_cs;       // åˆå§‹CSå€¼
+    uint16_t e_lfarlc;   // é‡å®šä½è¡¨åç§»
+    uint16_t e_ovno;     // è¦†ç›–å·
+    uint16_t e_res[4];   // ä¿ç•™å­—
+    uint16_t e_oemid;    // OEMæ ‡è¯†ç¬¦
+    uint16_t e_oeminfo;  // OEMä¿¡æ¯
+    uint16_t e_res2[10]; // ä¿ç•™å­—
+    uint32_t e_lfanew;   // PEå¤´åç§»åœ°å€
 };
 
 struct FileHeader {
-	uint32_t Signature;            // "PE\0\0" Ä§Êõ×Ö (0x00004550)
-    uint16_t Machine;              // Ä¿±êCPU¼Ü¹¹
-    uint16_t NumberOfSections;     // ½ÚÇøÊıÁ¿
-    uint32_t TimedateStamp;        // ±àÒëÊ±¼ä´Á
-    uint32_t PointerToSymbolTable; // ·ûºÅ±íÆ«ÒÆ
-    uint32_t NumberOfSymbols;      // ·ûºÅÊıÁ¿
-    uint16_t SizeOfOptionalHeader; // ¿ÉÑ¡Í·´óĞ¡
-    uint16_t Characteristics;      // ÎÄ¼şÊôĞÔ
+	uint32_t Signature;            // "PE\0\0" é­”æœ¯å­— (0x00004550)
+    uint16_t Machine;              // ç›®æ ‡CPUæ¶æ„
+    uint16_t NumberOfSections;     // èŠ‚åŒºæ•°é‡
+    uint32_t TimedateStamp;        // ç¼–è¯‘æ—¶é—´æˆ³
+    uint32_t PointerToSymbolTable; // ç¬¦å·è¡¨åç§»
+    uint32_t NumberOfSymbols;      // ç¬¦å·æ•°é‡
+    uint16_t SizeOfOptionalHeader; // å¯é€‰å¤´å¤§å°
+    uint16_t Characteristics;      // æ–‡ä»¶å±æ€§
 };
 
 struct DataDirectory {
-    uint32_t VirtualAddress; // Êı¾İµÄ RVA
-    uint32_t Size;           // Êı¾İµÄ´óĞ¡
+    uint32_t VirtualAddress; // æ•°æ®çš„ RVA
+    uint32_t Size;           // æ•°æ®çš„å¤§å°
 };
 
 struct OptionalHeader32 {
-    uint16_t Magic;                       // ±êÊ¶£º0x10B=32Î»
-    uint8_t MajorLinkerVersion;           // Á´½ÓÆ÷Ö÷°æ±¾ºÅ
-    uint8_t MinorLinkerVersion;           // Á´½ÓÆ÷´Î°æ±¾ºÅ
-    uint32_t SizeOfCode;                  // ËùÓĞ´úÂë¶ÎµÄ×Ü´óĞ¡
-    uint32_t SizeOfInitializedData;       // ÒÑ³õÊ¼»¯Êı¾İµÄ×Ü´óĞ¡
-    uint32_t SizeOfUninitializedData;     // Î´³õÊ¼»¯Êı¾İ£¨BSS£©µÄ×Ü´óĞ¡
-    uint32_t AddressOfEntryPoint;         // Èë¿ÚµãRVA£¨Ïà¶ÔÓÚImageBase£©
-    uint32_t BaseOfCode;                  // ´úÂë¶ÎµÄÆğÊ¼RVA
-    uint32_t BaseOfData;                  // Êı¾İ¶ÎµÄÆğÊ¼RVA
+    uint16_t Magic;                       // æ ‡è¯†ï¼š0x10B=32ä½
+    uint8_t MajorLinkerVersion;           // é“¾æ¥å™¨ä¸»ç‰ˆæœ¬å·
+    uint8_t MinorLinkerVersion;           // é“¾æ¥å™¨æ¬¡ç‰ˆæœ¬å·
+    uint32_t SizeOfCode;                  // æ‰€æœ‰ä»£ç æ®µçš„æ€»å¤§å°
+    uint32_t SizeOfInitializedData;       // å·²åˆå§‹åŒ–æ•°æ®çš„æ€»å¤§å°
+    uint32_t SizeOfUninitializedData;     // æœªåˆå§‹åŒ–æ•°æ®ï¼ˆBSSï¼‰çš„æ€»å¤§å°
+    uint32_t AddressOfEntryPoint;         // å…¥å£ç‚¹RVAï¼ˆç›¸å¯¹äºImageBaseï¼‰
+    uint32_t BaseOfCode;                  // ä»£ç æ®µçš„èµ·å§‹RVA
+    uint32_t BaseOfData;                  // æ•°æ®æ®µçš„èµ·å§‹RVA
 
-    uint32_t ImageBase;                   // ½ø³ÌÄÚ´æÖĞµÄÓÅÏÈ¼ÓÔØµØÖ·
-    uint32_t SectionAlignment;            // ÄÚ´æÖĞµÄ½ÚÇø¶ÔÆëÁ£¶È
-    uint32_t FileAlignment;               // ÎÄ¼şÖĞµÄ½ÚÇø¶ÔÆëÁ£¶È
-    uint16_t MajorOperatingSystemVersion; // ÒªÇóµÄ×îµÍOSÖ÷°æ±¾
-    uint16_t MinorOperatingSystemVersion; // ÒªÇóµÄ×îµÍOS´Î°æ±¾
-    uint16_t MajorImageVersion;           // Ó³ÏñÖ÷°æ±¾ºÅ
-    uint16_t MinorImageVersion;           // Ó³Ïñ´Î°æ±¾ºÅ
-    uint16_t MajorSubsystemVersion;       // ×ÓÏµÍ³Ö÷°æ±¾
-    uint16_t MinorSubsystemVersion;       // ×ÓÏµÍ³´Î°æ±¾
-    uint32_t Win32VersionValue;           // ±£Áô£¨±ØĞëÎª0£©
-    uint32_t SizeOfImage;                 // Ó³ÏñÔÚÄÚ´æÖĞµÄ×Ü´óĞ¡
-    uint32_t SizeOfHeaders;               // ËùÓĞÍ·²¿µÄ×Ü´óĞ¡£¨¶ÔÆëºó£©
-    uint32_t CheckSum;                    // Ğ£ÑéºÍ
-    uint16_t Subsystem;                   // ×ÓÏµÍ³ÀàĞÍ
-    uint16_t DllCharacteristics;          // DLLÊôĞÔ
-    uint32_t SizeOfStackReserve;          // ³õÊ¼±£ÁôµÄÕ»´óĞ¡
-    uint32_t SizeOfStackCommit;           // ³õÊ¼Ìá½»µÄÕ»´óĞ¡
-    uint32_t SizeOfHeapReserve;           // ³õÊ¼±£ÁôµÄ¶Ñ´óĞ¡
-    uint32_t SizeOfHeapCommit;            // ³õÊ¼Ìá½»µÄ¶Ñ´óĞ¡
-    uint32_t LoaderFlags;                 // ±£Áô£¨ÒÑ·ÏÆú£©
-    uint32_t NumberOfRvaAndSizes;         // Êı¾İÄ¿Â¼ÏîÊı
-    DataDirectory DataDirectory_[16];     // Êı¾İÄ¿Â¼±í
+    uint32_t ImageBase;                   // è¿›ç¨‹å†…å­˜ä¸­çš„ä¼˜å…ˆåŠ è½½åœ°å€
+    uint32_t SectionAlignment;            // å†…å­˜ä¸­çš„èŠ‚åŒºå¯¹é½ç²’åº¦
+    uint32_t FileAlignment;               // æ–‡ä»¶ä¸­çš„èŠ‚åŒºå¯¹é½ç²’åº¦
+    uint16_t MajorOperatingSystemVersion; // è¦æ±‚çš„æœ€ä½OSä¸»ç‰ˆæœ¬
+    uint16_t MinorOperatingSystemVersion; // è¦æ±‚çš„æœ€ä½OSæ¬¡ç‰ˆæœ¬
+    uint16_t MajorImageVersion;           // æ˜ åƒä¸»ç‰ˆæœ¬å·
+    uint16_t MinorImageVersion;           // æ˜ åƒæ¬¡ç‰ˆæœ¬å·
+    uint16_t MajorSubsystemVersion;       // å­ç³»ç»Ÿä¸»ç‰ˆæœ¬
+    uint16_t MinorSubsystemVersion;       // å­ç³»ç»Ÿæ¬¡ç‰ˆæœ¬
+    uint32_t Win32VersionValue;           // ä¿ç•™ï¼ˆå¿…é¡»ä¸º0ï¼‰
+    uint32_t SizeOfImage;                 // æ˜ åƒåœ¨å†…å­˜ä¸­çš„æ€»å¤§å°
+    uint32_t SizeOfHeaders;               // æ‰€æœ‰å¤´éƒ¨çš„æ€»å¤§å°ï¼ˆå¯¹é½åï¼‰
+    uint32_t CheckSum;                    // æ ¡éªŒå’Œ
+    uint16_t Subsystem;                   // å­ç³»ç»Ÿç±»å‹
+    uint16_t DllCharacteristics;          // DLLå±æ€§
+    uint32_t SizeOfStackReserve;          // åˆå§‹ä¿ç•™çš„æ ˆå¤§å°
+    uint32_t SizeOfStackCommit;           // åˆå§‹æäº¤çš„æ ˆå¤§å°
+    uint32_t SizeOfHeapReserve;           // åˆå§‹ä¿ç•™çš„å †å¤§å°
+    uint32_t SizeOfHeapCommit;            // åˆå§‹æäº¤çš„å †å¤§å°
+    uint32_t LoaderFlags;                 // ä¿ç•™ï¼ˆå·²åºŸå¼ƒï¼‰
+    uint32_t NumberOfRvaAndSizes;         // æ•°æ®ç›®å½•é¡¹æ•°
+    DataDirectory DataDirectory_[16];     // æ•°æ®ç›®å½•è¡¨
 };
 
 struct OptionalHeader64 {
-    uint16_t Magic;                       // ±êÊ¶£º0x20B=64Î»
-    uint8_t MajorLinkerVersion;           // Á´½ÓÆ÷Ö÷°æ±¾ºÅ
-    uint8_t MinorLinkerVersion;           // Á´½ÓÆ÷´Î°æ±¾ºÅ
-    uint32_t SizeOfCode;                  // ËùÓĞ´úÂë¶ÎµÄ×Ü´óĞ¡
-    uint32_t SizeOfInitializedData;       // ÒÑ³õÊ¼»¯Êı¾İµÄ×Ü´óĞ¡
-    uint32_t SizeOfUninitializedData;     // Î´³õÊ¼»¯Êı¾İ£¨BSS£©µÄ×Ü´óĞ¡
-    uint32_t AddressOfEntryPoint;         // Èë¿ÚµãRVA£¨Ïà¶ÔÓÚImageBase£©
-    uint32_t BaseOfCode;                  // ´úÂë¶ÎµÄÆğÊ¼RVA
+    uint16_t Magic;                       // æ ‡è¯†ï¼š0x20B=64ä½
+    uint8_t MajorLinkerVersion;           // é“¾æ¥å™¨ä¸»ç‰ˆæœ¬å·
+    uint8_t MinorLinkerVersion;           // é“¾æ¥å™¨æ¬¡ç‰ˆæœ¬å·
+    uint32_t SizeOfCode;                  // æ‰€æœ‰ä»£ç æ®µçš„æ€»å¤§å°
+    uint32_t SizeOfInitializedData;       // å·²åˆå§‹åŒ–æ•°æ®çš„æ€»å¤§å°
+    uint32_t SizeOfUninitializedData;     // æœªåˆå§‹åŒ–æ•°æ®ï¼ˆBSSï¼‰çš„æ€»å¤§å°
+    uint32_t AddressOfEntryPoint;         // å…¥å£ç‚¹RVAï¼ˆç›¸å¯¹äºImageBaseï¼‰
+    uint32_t BaseOfCode;                  // ä»£ç æ®µçš„èµ·å§‹RVA
 
-    uint64_t ImageBase;                   // 64Î»£ºÀ©Õ¹Îª64Î»µØÖ·
-    uint32_t SectionAlignment;            // ÄÚ´æÖĞµÄ½ÚÇø¶ÔÆëÁ£¶È
-    uint32_t FileAlignment;               // ÎÄ¼şÖĞµÄ½ÚÇø¶ÔÆëÁ£¶È
-    uint16_t MajorOperatingSystemVersion; // ÒªÇóµÄ×îµÍOSÖ÷°æ±¾
-    uint16_t MinorOperatingSystemVersion; // ÒªÇóµÄ×îµÍOS´Î°æ±¾
-    uint16_t MajorImageVersion;           // Ó³ÏñÖ÷°æ±¾ºÅ
-    uint16_t MinorImageVersion;           // Ó³Ïñ´Î°æ±¾ºÅ
-    uint16_t MajorSubsystemVersion;       // ×ÓÏµÍ³Ö÷°æ±¾
-    uint16_t MinorSubsystemVersion;       // ×ÓÏµÍ³´Î°æ±¾
-    uint32_t Win32VersionValue;           // ±£Áô£¨±ØĞëÎª0£©
-    uint32_t SizeOfImage;                 // Ó³ÏñÔÚÄÚ´æÖĞµÄ×Ü´óĞ¡
-    uint32_t SizeOfHeaders;               // ËùÓĞÍ·²¿µÄ×Ü´óĞ¡
-    uint32_t CheckSum;                    // Ğ£ÑéºÍ
-    uint16_t Subsystem;                   // ×ÓÏµÍ³ÀàĞÍ
-    uint16_t DllCharacteristics;          // DLLÊôĞÔ
-    uint64_t SizeOfStackReserve;          // 64Î»£ºÀ©Õ¹Îª64Î»
-    uint64_t SizeOfStackCommit;           // 64Î»£ºÀ©Õ¹Îª64Î»
-    uint64_t SizeOfHeapReserve;           // 64Î»£ºÀ©Õ¹Îª64Î»
-    uint64_t SizeOfHeapCommit;            // 64Î»£ºÀ©Õ¹Îª64Î»
-    uint32_t LoaderFlags;                 // ±£Áô£¨ÒÑ·ÏÆú£©
-    uint32_t NumberOfRvaAndSizes;         // Êı¾İÄ¿Â¼ÏîÊı
-    DataDirectory DataDirectory_[16];     // Êı¾İÄ¿Â¼±í
+    uint64_t ImageBase;                   // 64ä½ï¼šæ‰©å±•ä¸º64ä½åœ°å€
+    uint32_t SectionAlignment;            // å†…å­˜ä¸­çš„èŠ‚åŒºå¯¹é½ç²’åº¦
+    uint32_t FileAlignment;               // æ–‡ä»¶ä¸­çš„èŠ‚åŒºå¯¹é½ç²’åº¦
+    uint16_t MajorOperatingSystemVersion; // è¦æ±‚çš„æœ€ä½OSä¸»ç‰ˆæœ¬
+    uint16_t MinorOperatingSystemVersion; // è¦æ±‚çš„æœ€ä½OSæ¬¡ç‰ˆæœ¬
+    uint16_t MajorImageVersion;           // æ˜ åƒä¸»ç‰ˆæœ¬å·
+    uint16_t MinorImageVersion;           // æ˜ åƒæ¬¡ç‰ˆæœ¬å·
+    uint16_t MajorSubsystemVersion;       // å­ç³»ç»Ÿä¸»ç‰ˆæœ¬
+    uint16_t MinorSubsystemVersion;       // å­ç³»ç»Ÿæ¬¡ç‰ˆæœ¬
+    uint32_t Win32VersionValue;           // ä¿ç•™ï¼ˆå¿…é¡»ä¸º0ï¼‰
+    uint32_t SizeOfImage;                 // æ˜ åƒåœ¨å†…å­˜ä¸­çš„æ€»å¤§å°
+    uint32_t SizeOfHeaders;               // æ‰€æœ‰å¤´éƒ¨çš„æ€»å¤§å°
+    uint32_t CheckSum;                    // æ ¡éªŒå’Œ
+    uint16_t Subsystem;                   // å­ç³»ç»Ÿç±»å‹
+    uint16_t DllCharacteristics;          // DLLå±æ€§
+    uint64_t SizeOfStackReserve;          // 64ä½ï¼šæ‰©å±•ä¸º64ä½
+    uint64_t SizeOfStackCommit;           // 64ä½ï¼šæ‰©å±•ä¸º64ä½
+    uint64_t SizeOfHeapReserve;           // 64ä½ï¼šæ‰©å±•ä¸º64ä½
+    uint64_t SizeOfHeapCommit;            // 64ä½ï¼šæ‰©å±•ä¸º64ä½
+    uint32_t LoaderFlags;                 // ä¿ç•™ï¼ˆå·²åºŸå¼ƒï¼‰
+    uint32_t NumberOfRvaAndSizes;         // æ•°æ®ç›®å½•é¡¹æ•°
+    DataDirectory DataDirectory_[16];     // æ•°æ®ç›®å½•è¡¨
 };
 
 struct ROM_OptionalHeader {
-    uint8_t Magic;                    // ±êÊ¶£º0x107=ROM
-    uint16_t MajorLinkerVersion;      // Á´½ÓÆ÷Ö÷°æ±¾ºÅ
-    uint16_t MinorLinkerVersion;      // Á´½ÓÆ÷´Î°æ±¾ºÅ
-    uint32_t SizeOfCode;              // ËùÓĞ´úÂë¶ÎµÄ×Ü´óĞ¡
-    uint32_t SizeOfInitializedData;   // ³õÊ¼»¯Êı¾İµÄ×Ü´óĞ¡
-    uint32_t SizeOfUninitializedData; // Î´³õÊ¼»¯Êı¾İµÄ×Ü´óĞ¡
-    uint32_t AddressOfEntryPoint;     // Èë¿ÚµãµØÖ·
-    uint32_t BaseOfCode;              // ´úÂë¶ÎµÄ»ùÖ·
-    uint32_t BaseOfData;              // Êı¾İ¶ÎµÄ»ùÖ·
+    uint8_t Magic;                    // æ ‡è¯†ï¼š0x107=ROM
+    uint16_t MajorLinkerVersion;      // é“¾æ¥å™¨ä¸»ç‰ˆæœ¬å·
+    uint16_t MinorLinkerVersion;      // é“¾æ¥å™¨æ¬¡ç‰ˆæœ¬å·
+    uint32_t SizeOfCode;              // æ‰€æœ‰ä»£ç æ®µçš„æ€»å¤§å°
+    uint32_t SizeOfInitializedData;   // åˆå§‹åŒ–æ•°æ®çš„æ€»å¤§å°
+    uint32_t SizeOfUninitializedData; // æœªåˆå§‹åŒ–æ•°æ®çš„æ€»å¤§å°
+    uint32_t AddressOfEntryPoint;     // å…¥å£ç‚¹åœ°å€
+    uint32_t BaseOfCode;              // ä»£ç æ®µçš„åŸºå€
+    uint32_t BaseOfData;              // æ•°æ®æ®µçš„åŸºå€
 
-    uint32_t BaseOfBss;               // BSS¶Î»ùÖ·
-    uint32_t GprMask;                 // Í¨ÓÃ¼Ä´æÆ÷ÑÚÂë
-    uint32_t CprMask[4];              // Ğ­´¦ÀíÆ÷¼Ä´æÆ÷ÑÚÂë
-    uint32_t GpValue;                 // È«¾ÖÖ¸ÕëÖµ
+    uint32_t BaseOfBss;               // BSSæ®µåŸºå€
+    uint32_t GprMask;                 // é€šç”¨å¯„å­˜å™¨æ©ç 
+    uint32_t CprMask[4];              // åå¤„ç†å™¨å¯„å­˜å™¨æ©ç 
+    uint32_t GpValue;                 // å…¨å±€æŒ‡é’ˆå€¼
 };
 
 struct SectionHeader {
-    uint8_t  Name[8];              // ½ÚÇøÃû³Æ
-    uint32_t VirtualSize;          // ÄÚ´æÖĞ½ÚÇøÊµ¼Ê´óĞ¡
-    uint32_t VirtualAddress;       // ÄÚ´æÖĞµÄ RVA
-    uint32_t SizeOfRawData;        // ÎÄ¼şÖĞ½ÚÇø´óĞ¡£¨¶ÔÆëºó£©
-    uint32_t PointerToRawData;     // ÎÄ¼şÖĞµÄÆ«ÒÆ
-    uint32_t PointerToRelocations; // ÖØ¶¨Î»±íÆ«ÒÆ
-    uint32_t PointerToLinenumbers; // µ÷ÊÔĞÅÏ¢
-    uint16_t NumberOfRelocations;  // ÖØ¶¨Î»ÏîÊı
-    uint16_t NumberOfLinenumbers;  // µ÷ÊÔĞÅÏ¢
-    uint32_t Characteristics;      // ½ÚÇøÊôĞÔ
+    uint8_t  Name[8];              // èŠ‚åŒºåç§°
+    uint32_t VirtualSize;          // å†…å­˜ä¸­èŠ‚åŒºå®é™…å¤§å°
+    uint32_t VirtualAddress;       // å†…å­˜ä¸­çš„ RVA
+    uint32_t SizeOfRawData;        // æ–‡ä»¶ä¸­èŠ‚åŒºå¤§å°ï¼ˆå¯¹é½åï¼‰
+    uint32_t PointerToRawData;     // æ–‡ä»¶ä¸­çš„åç§»
+    uint32_t PointerToRelocations; // é‡å®šä½è¡¨åç§»
+    uint32_t PointerToLinenumbers; // è°ƒè¯•ä¿¡æ¯
+    uint16_t NumberOfRelocations;  // é‡å®šä½é¡¹æ•°
+    uint16_t NumberOfLinenumbers;  // è°ƒè¯•ä¿¡æ¯
+    uint32_t Characteristics;      // èŠ‚åŒºå±æ€§
 };
 
 struct ImportDescriptor {
-    uint32_t OriginalFirstThunk; // Ö¸Ïò INT£¨Import Name Table£©
-    uint32_t TimeDateStamp;      // Ê±¼ä´Á
-    uint32_t ForwarderChain;     // ×ª·¢Á´Ë÷Òı
-    uint32_t Name;               // Ö¸Ïò DLL Ãû³Æ×Ö·û´®£¨RVA£©
-    uint32_t FirstThunk;         // Ö¸Ïò IAT£¨Import Address Table£©
+    uint32_t OriginalFirstThunk; // æŒ‡å‘ INTï¼ˆImport Name Tableï¼‰
+    uint32_t TimeDateStamp;      // æ—¶é—´æˆ³
+    uint32_t ForwarderChain;     // è½¬å‘é“¾ç´¢å¼•
+    uint32_t Name;               // æŒ‡å‘ DLL åç§°å­—ç¬¦ä¸²ï¼ˆRVAï¼‰
+    uint32_t FirstThunk;         // æŒ‡å‘ IATï¼ˆImport Address Tableï¼‰
 };
 #pragma pack(pop)
 
 class Structuresults {
 public:
-    // »ù´¡ĞÅÏ¢
+    // åŸºç¡€ä¿¡æ¯
     int num_of_scanned_blocks = 6;
     int out_range[20] = { 0 };
     ComprehensiveInfo comprehensive_info;
  
     StructuralInformation structures_attributes;
 
-    // Õï¶ÏÊı¾İ
+    // è¯Šæ–­æ•°æ®
     std::vector<Diaresults> diarelist{};
 
     std::vector<SectionInformation> section_attributes;
 	// int max_number_of_possible_sections = 0;
-	bool m_orderliness = true; // ½ÚÇøÄÚ´æ²¼¾ÖºÍ½ÚÇøÍ·Ë³ĞòÊÇ·ñÒ»ÖÂ£¬ÓĞĞò = true£¬ÎŞĞò = false
-    bool s_orderliness = true; // ½ÚÇøÎÄ¼ş²¼¾ÖºÍ½ÚÇøÍ·Ë³ĞòÊÇ·ñÒ»ÖÂ£¬Í¬ÉÏ
+	bool m_orderliness = true; // èŠ‚åŒºå†…å­˜å¸ƒå±€å’ŒèŠ‚åŒºå¤´é¡ºåºæ˜¯å¦ä¸€è‡´ï¼Œæœ‰åº = trueï¼Œæ— åº = false
+    bool s_orderliness = true; // èŠ‚åŒºæ–‡ä»¶å¸ƒå±€å’ŒèŠ‚åŒºå¤´é¡ºåºæ˜¯å¦ä¸€è‡´ï¼ŒåŒä¸Š
     std::vector<SectionRange> memory_interval_table;
     std::vector<SectionRange> storage_interval_table;
 
-    // Ô­Ê¼ÎÄ¼şÊı¾İ£¨Êı¾İÏÔÊ¾Ê¹ÓÃ£©
+    // åŸå§‹æ–‡ä»¶æ•°æ®ï¼ˆæ•°æ®æ˜¾ç¤ºä½¿ç”¨ï¼‰
     std::vector<OverlapProcessing> overlapping_area;
     std::vector<uint8_t> source_file_data;
 
-    // Ô­Ê¼ÎÄ¼şÓ³ÉäÊı¾İ£¨Êı¾İ´¦ÀíÊ¹ÓÃ£©
+    // åŸå§‹æ–‡ä»¶æ˜ å°„æ•°æ®ï¼ˆæ•°æ®å¤„ç†ä½¿ç”¨ï¼‰
     DOSHeader dosheader{};
     std::vector<uint8_t> dosstub;
     FileHeader fileheader{};
@@ -397,7 +397,7 @@ public:
 
     std::vector<ImportDescriptor> import_descriptor;
 
-    // ±ÀÀ£±¨¸æ£¨ÎÄ¼ş¼ÓÔØÊ§°ÜµÈÔ­ÒòÎ´ÄÜ³É¹¦·ÖÎö£©
+    // å´©æºƒæŠ¥å‘Šï¼ˆæ–‡ä»¶åŠ è½½å¤±è´¥ç­‰åŸå› æœªèƒ½æˆåŠŸåˆ†æï¼‰
     PipelineIssue pipeline_crashreport{};
     void crash_information_set(pipeline_error_category code, const std::string& msg = "", const char* where = nullptr);
 };

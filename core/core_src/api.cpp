@@ -1,4 +1,4 @@
-#include <iostream>
+ï»¿#include <iostream>
 #include <string>
 #include <fstream>
 #include <sstream>
@@ -22,8 +22,8 @@ static std::wstring utf8_to_wide(const std::string& utf8_str) {
 }
 #endif
 
-/* TranslatorÀà - private */
-// ÀàĞÍ×ª»»
+/* Translatorç±» - private */
+// ç±»å‹è½¬æ¢
 std::string Translator::vector_to_hexstring(const std::vector<uint8_t>& input_data) {
     std::stringstream ss;
     ss << std::hex << std::uppercase;
@@ -99,24 +99,24 @@ std::string Translator::generate_file_display(const std::vector<uint8_t>& input_
     return hexadecimal_view;
 }
 
-// µ¥¿é·­Òë
+// å•å—ç¿»è¯‘
 std::string Translator::single_item_degree_translator(Core::Severity severity) {
     std::string degree;
     switch (severity) {
     case Core::Severity::INFO_LOW:
-        degree = "¡¾ĞÅÏ¢¡¿";
+        degree = "ã€ä¿¡æ¯ã€‘";
         break;
     case Core::Severity::SUSPICIOUS:
-        degree = "¡¾¿ÉÒÉ¡¿";
+        degree = "ã€å¯ç–‘ã€‘";
         break;
     case Core::Severity::WARNING_MED:
-        degree = "¡¾¾¯¸æ¡¿";
+        degree = "ã€è­¦å‘Šã€‘";
         break;
     case Core::Severity::ERROR_HIGH:
-        degree = "¡¾´íÎó¡¿";
+        degree = "ã€é”™è¯¯ã€‘";
         break;
     default:
-        degree = "¡¾Î´Öª¡¿";
+        degree = "ã€æœªçŸ¥ã€‘";
         break;
     }
 
@@ -130,9 +130,9 @@ std::string Translator::single_item_translator(Core::Diagnostic single_item) {
     case Core::DiagCategory::ABNORMAL_LENGTH: {
         individual_result += single_item_degree_translator(single_item.severity);
         individual_result += single_item.description;
-        individual_result += "³¤¶ÈÒì³££¬Êµ¼Ê³¤¶È£º";
+        individual_result += "é•¿åº¦å¼‚å¸¸ï¼Œå®é™…é•¿åº¦ï¼š";
         individual_result += uint_to_hex_string(single_item.actual_value);
-        individual_result += "×Ö½Ú";
+        individual_result += "å­—èŠ‚";
         break;
     }
     case Core::DiagCategory::ADDITIONAL_INFORMATION: {
@@ -144,7 +144,7 @@ std::string Translator::single_item_translator(Core::Diagnostic single_item) {
         individual_result += single_item.description;
         individual_result += " -> ";
         individual_result += single_item.field_name;
-        individual_result += "µØÖ·³¬¹ıÎÄ¼ş/ÄÚ´æ·¶Î§£¬Öµ£º";
+        individual_result += "åœ°å€è¶…è¿‡æ–‡ä»¶/å†…å­˜èŒƒå›´ï¼Œå€¼ï¼š";
         individual_result += uint_to_hex_string(single_item.address);
         break;
     }
@@ -153,7 +153,7 @@ std::string Translator::single_item_translator(Core::Diagnostic single_item) {
         individual_result += single_item.description;
         individual_result += " -> ";
         individual_result += single_item.field_name;
-        individual_result += "£º";
+        individual_result += "ï¼š";
         individual_result += single_item.info1;
         break;
     }
@@ -162,7 +162,7 @@ std::string Translator::single_item_translator(Core::Diagnostic single_item) {
         individual_result += single_item.description;
         individual_result += " -> ";
         individual_result += single_item.field_name;
-        individual_result += "ËùÊ¾µØÖ·Òì³££¬Öµ£º";
+        individual_result += "æ‰€ç¤ºåœ°å€å¼‚å¸¸ï¼Œå€¼ï¼š";
         individual_result += uint_to_hex_string(single_item.address);
         break;
     }
@@ -180,7 +180,7 @@ std::string Translator::single_item_translator(Core::Diagnostic single_item) {
         individual_result += single_item.description;
         individual_result += " -> ";
         individual_result += single_item.field_name;
-        individual_result += "×Ö¶ÎÖµÎŞĞ§£¬Êµ¼ÊÖµ£º";
+        individual_result += "å­—æ®µå€¼æ— æ•ˆï¼Œå®é™…å€¼ï¼š";
         individual_result += uint_to_hex_string(single_item.actual_value);
         break;
     }
@@ -195,18 +195,18 @@ std::string Translator::single_item_translator(Core::Diagnostic single_item) {
         individual_result += single_item.description;
         individual_result += " -> ";
         individual_result += single_item.field_name;
-        individual_result += "Óë";
+        individual_result += "ä¸";
         individual_result += single_item.compared_description;
         individual_result += " -> ";
         individual_result += single_item.compared_field_name;
-        individual_result += "£º";
+        individual_result += "ï¼š";
         individual_result += single_item.info1;
         break;
     }
     case Core::DiagCategory::STRUCTURE_MISSING: {
         individual_result += single_item_degree_translator(single_item.severity);
         individual_result += single_item.description;
-        individual_result += "ÇøÓòÈ±Ê§";
+        individual_result += "åŒºåŸŸç¼ºå¤±";
         break;
     }
     case Core::DiagCategory::VALUE_MISMATCH: {
@@ -214,9 +214,9 @@ std::string Translator::single_item_translator(Core::Diagnostic single_item) {
         individual_result += single_item.description;
         individual_result += " -> ";
         individual_result += single_item.field_name;
-        individual_result += "×Ö¶ÎÒì³££¬ÆÚÍû/ãĞÖµ/²Î¿¼Öµ£º";
+        individual_result += "å­—æ®µå¼‚å¸¸ï¼ŒæœŸæœ›/é˜ˆå€¼/å‚è€ƒå€¼ï¼š";
         individual_result += uint_to_hex_string(single_item.expected_value);
-        individual_result += "£¬Êµ¼ÊÖµ£º";
+        individual_result += "ï¼Œå®é™…å€¼ï¼š";
         individual_result += uint_to_hex_string(single_item.actual_value);
     }
     }
@@ -225,7 +225,7 @@ std::string Translator::single_item_translator(Core::Diagnostic single_item) {
 }
 
 std::string Translator::get_sct_address_table() {
-    // ÓÃÓÚ SectionHeader -> Name ×Ö¶Î×ªASCIIÂëÏÔÊ¾ÓÃ
+    // ç”¨äº SectionHeader -> Name å­—æ®µè½¬ASCIIç æ˜¾ç¤ºç”¨
     auto to_ascii_string = [](const uint8_t Name[8]) -> std::string {
         std::string result;
         result.reserve(8);
@@ -239,8 +239,8 @@ std::string Translator::get_sct_address_table() {
         };
 
     std::string table;
-    table += "\n¡¾½ÚÇøÎÄ¼şµØÖ·±í¡¿\n";
-    table += "ĞòºÅ\t|½ÚÇøÃû³Æ\t|ÆğÊ¼Æ«ÒÆ\t|½áÊøÆ«ÒÆ\t|Êı¾İ³¤¶È\t|¶ÔÆë³¤¶È\n";
+    table += "\nã€èŠ‚åŒºæ–‡ä»¶åœ°å€è¡¨ã€‘\n";
+    table += "åºå·\t|èŠ‚åŒºåç§°\t|èµ·å§‹åç§»\t|ç»“æŸåç§»\t|æ•°æ®é•¿åº¦\t|å¯¹é½é•¿åº¦\n";
     for (size_t i = 0; i < data_container.storage_interval_table.size(); i++) {
         table += std::to_string(i+1) + "\t|";
         table += to_ascii_string(data_container.sectionheaders[i].Name) + "    \t|";
@@ -250,10 +250,10 @@ std::string Translator::get_sct_address_table() {
         table += uint_to_hex_string(data_container.storage_interval_table[i].alignment_length);
         table += "\n";
     }
-    table += "×¢£º½áÊøÆ«ÒÆº¬¶ÔÆë\n";
+    table += "æ³¨ï¼šç»“æŸåç§»å«å¯¹é½\n";
 
-    table += "\n¡¾½ÚÇøÄÚ´æµØÖ·±í¡¿\n";
-    table += "ĞòºÅ\t|½ÚÇøÃû³Æ\t|ÆğÊ¼Æ«ÒÆ\t|½áÊøÆ«ÒÆ\t|Êı¾İ³¤¶È\t|¶ÔÆë³¤¶È\n";
+    table += "\nã€èŠ‚åŒºå†…å­˜åœ°å€è¡¨ã€‘\n";
+    table += "åºå·\t|èŠ‚åŒºåç§°\t|èµ·å§‹åç§»\t|ç»“æŸåç§»\t|æ•°æ®é•¿åº¦\t|å¯¹é½é•¿åº¦\n";
     for (size_t i = 0; i < data_container.memory_interval_table.size(); i++) {
         table += std::to_string(i+1) + "\t|";
         table += to_ascii_string(data_container.sectionheaders[i].Name) + "    \t|";
@@ -263,7 +263,7 @@ std::string Translator::get_sct_address_table() {
         table += uint_to_hex_string(data_container.memory_interval_table[i].alignment_length);
         table += "\n";
     }
-    table += "×¢£º½áÊøÆ«ÒÆº¬¶ÔÆë\n";
+    table += "æ³¨ï¼šç»“æŸåç§»å«å¯¹é½\n";
 
     return table;
 }
@@ -271,8 +271,8 @@ std::string Translator::get_sct_address_table() {
 std::string Translator::get_import_descriptor_table() {
     std::string table;
 
-	table += "\n¡¾IMAGE_IMPORT_DESCRIPTOR¡¿\n";
-	table += "ĞòºÅ\t|OriginalFirstThunk\t|Name\t|FirstThunk\n";
+	table += "\nã€IMAGE_IMPORT_DESCRIPTORã€‘\n";
+	table += "åºå·\t|OriginalFirstThunk\t|Name\t|FirstThunk\n";
     for(size_t i = 0; i < data_container.import_descriptor.size(); i++) {
         table += std::to_string(i+1) + "\t|";
         table += uint_to_hex_string(data_container.import_descriptor[i].OriginalFirstThunk) + "\t|";
@@ -286,11 +286,11 @@ std::string Translator::get_import_descriptor_table() {
 
 std::string Translator::get_INT_table() {
     std::string table;
-	bool is_32bit = (data_container.comprehensive_info.file_identification == "32Î»");
-	bool is_64bit = (data_container.comprehensive_info.file_identification == "64Î»");
+	bool is_32bit = (data_container.comprehensive_info.file_identification == "32ä½");
+	bool is_64bit = (data_container.comprehensive_info.file_identification == "64ä½");
 
-    table += "\n¡¾INT±í¡¿\n";
-	table += "ĞòºÅ\t|INTÖµ\n";
+    table += "\nã€INTè¡¨ã€‘\n";
+	table += "åºå·\t|INTå€¼\n";
     if (is_32bit) {
         for (size_t i = 0; i < recheck_container.in_module_info32.size(); i++) {
             table += std::to_string(i+1) + "\t|";
@@ -323,13 +323,13 @@ std::string Translator::get_import_module_name(){
     return table;
 }
 
-// ÕûºÏ·­Òë
+// æ•´åˆç¿»è¯‘
 std::string Translator::basic_file_info_translator() {
     std::string basic_info;
-    basic_info += "¡¾»ù´¡É¨ÃèĞÅÏ¢¡¿\n\n";
-    basic_info += ("Ä£Ê½£º" + data_container.comprehensive_info.file_identification + "\n"); // 32Î»»ò64Î»
-    basic_info += ("¼Ü¹¹£º" + data_container.comprehensive_info.architecture + "\n");
-    basic_info += ("ÎÄ¼ş´óĞ¡£º" + uint_to_dec_string(data_container.comprehensive_info.file_size_copy) + "×Ö½Ú\n");
+    basic_info += "ã€åŸºç¡€æ‰«æä¿¡æ¯ã€‘\n\n";
+    basic_info += ("æ¨¡å¼ï¼š" + data_container.comprehensive_info.file_identification + "\n"); // 32ä½æˆ–64ä½
+    basic_info += ("æ¶æ„ï¼š" + data_container.comprehensive_info.architecture + "\n");
+    basic_info += ("æ–‡ä»¶å¤§å°ï¼š" + uint_to_dec_string(data_container.comprehensive_info.file_size_copy) + "å­—èŠ‚\n");
 
     return basic_info;
 }
@@ -346,10 +346,10 @@ std::string Translator::aggregate_info_translator(){
 std::string Translator::detailed_file_info_translator() {
     std::string detailed_info;
 
-    detailed_info += "\n¡¾ÏêÏ¸ĞÅÏ¢¡¿\n";
+    detailed_info += "\nã€è¯¦ç»†ä¿¡æ¯ã€‘\n";
     if (data_container.num_of_scanned_blocks >= 1) {
         for (size_t i = 0; (i < data_container.diarelist.size()) && (i < data_container.num_of_scanned_blocks); i++) {
-            // µ¼Èë±í´òÓ¡ÕÛµş´¦Àí
+            // å¯¼å…¥è¡¨æ‰“å°æŠ˜å å¤„ç†
             if (data_container.diarelist[i].component_name == "IMAGE_IMPORT_DESCRIPTOR" &&
             !data_container.diarelist[i].additional_information.empty()) {
                 for (size_t temp = 0; temp < data_container.diarelist[i].additional_information.size(); temp++) {
@@ -359,7 +359,7 @@ std::string Translator::detailed_file_info_translator() {
                 }
                 break;
             }
-            // Õı³£´¦Àí
+            // æ­£å¸¸å¤„ç†
             for (size_t j = 0; j < data_container.diarelist[i].information_list.size(); j++) {
                 detailed_info += single_item_translator(data_container.diarelist[i].information_list[j]);
                 detailed_info += "\n";
@@ -367,13 +367,13 @@ std::string Translator::detailed_file_info_translator() {
         }
     }
     else {
-        detailed_info += " £¡ É¨Ãè³ö´íÁË£¬ÎŞ·¨»ñÈ¡Êä³ö·¶Î§¡£";
+        detailed_info += " ï¼ æ‰«æå‡ºé”™äº†ï¼Œæ— æ³•è·å–è¾“å‡ºèŒƒå›´ã€‚";
     }
     
     return detailed_info;
 }
 
-// Ğ´ÎÄ¼ş
+// å†™æ–‡ä»¶
 bool Translator::string_to_file_append(const std::string& export_filepath_utf8, const std::string& input_data) {
     auto output_file = open_ofstream(export_filepath_utf8, std::ios::app | std::ios::binary);
     if (!output_file.is_open()) {
@@ -384,7 +384,7 @@ bool Translator::string_to_file_append(const std::string& export_filepath_utf8, 
     return true;
 }
 
-/* TranslatorÀà - public */
+/* Translatorç±» - public */
 bool Translator::hexadecimal_document_export(const std::string& export_filepath) {
     size_t file_size = data_container.comprehensive_info.file_size_copy;
     size_t offset = 0;
@@ -428,12 +428,12 @@ void Translator::set_read_callback(std::function<bool(std::vector<uint8_t>&, siz
     read_callback = callback;
 }
 
-/* FundamentalAnalysisÀà - public */
+/* FundamentalAnalysisç±» - public */
 bool FundamentalAnalysis::readfile(const std::string file_path) {
-#ifdef _WIN32 // WindowsÆ½Ì¨£ºÊ¹ÓÃ¿í×Ö·û°æ±¾
+#ifdef _WIN32 // Windowså¹³å°ï¼šä½¿ç”¨å®½å­—ç¬¦ç‰ˆæœ¬
     std::wstring wpath = utf8_to_wide(file_path);
     myfile_.open(wpath.c_str(), std::ios::binary);
-#else         // Linux/MacÆ½Ì¨£ºÖ±½ÓÊ¹ÓÃUTF-8Â·¾¶
+#else         // Linux/Macå¹³å°ï¼šç›´æ¥ä½¿ç”¨UTF-8è·¯å¾„
     myfile_.open(file_path.c_str(), std::ios::binary);
 #endif
     if (!myfile_.is_open()) {
@@ -444,7 +444,7 @@ bool FundamentalAnalysis::readfile(const std::string file_path) {
     myfile_.seekg(0, std::ios::beg);
     myfile_loaded_ = true;
 
-    /* ÁÙÊ±·½°¸ */
+    /* ä¸´æ—¶æ–¹æ¡ˆ */
     data_manager.data_container.source_file_data.resize(2048);
     myfile_.read(reinterpret_cast<char*>(data_manager.data_container.source_file_data.data()), 2048);
 
@@ -454,9 +454,9 @@ bool FundamentalAnalysis::readfile(const std::string file_path) {
 bool FundamentalAnalysis::check_little_endian() {
     uint32_t test = 0x12345678;
     if (*(uint8_t*)&test != 0x78) {
-		return false; // ·ÇĞ¡¶ËĞò
+		return false; // éå°ç«¯åº
     }
-	return true;      // Ğ¡¶ËĞò
+	return true;      // å°ç«¯åº
 }
 
 FundamentalAnalysis::analysis_status FundamentalAnalysis::analysis_file(const std::string input_filepath) {
@@ -465,14 +465,14 @@ FundamentalAnalysis::analysis_status FundamentalAnalysis::analysis_file(const st
 	}
 
     bool previous_execution_result = readfile(input_filepath);
-    uint8_t execution_steps = 0; // ¼ÇÂ¼Ö´ĞĞµ½¶àÉÙ¸ö²½Öè£¬²»¹Ü³É¹¦»¹ÊÇÊ§°Ü
+    uint8_t execution_steps = 0; // è®°å½•æ‰§è¡Œåˆ°å¤šå°‘ä¸ªæ­¥éª¤ï¼Œä¸ç®¡æˆåŠŸè¿˜æ˜¯å¤±è´¥
 
     try {
-        PEanalyzer target(myfile_); // ´´½¨»ù´¡°æ·ÖÎö¶ÔÏó
+        PEanalyzer target(myfile_); // åˆ›å»ºåŸºç¡€ç‰ˆåˆ†æå¯¹è±¡
 
-        /* Á÷Ë®Ïß */
+        /* æµæ°´çº¿ */
         if (previous_execution_result) {
-            // ³õÊ¼»¯¹¤×÷
+            // åˆå§‹åŒ–å·¥ä½œ
             data_manager.data_container.comprehensive_info.file_size_copy = target.file_size;
             if (target.file_size < 64) {
                 target.small_file_processor(data_manager.data_container);
@@ -508,9 +508,9 @@ FundamentalAnalysis::analysis_status FundamentalAnalysis::analysis_file(const st
         return analysis_status::ANALYZER_INIT_FAILED;
     }
 
-    /* Á÷Ë®ÏßºóÖÃ´¦Àí */
+    /* æµæ°´çº¿åç½®å¤„ç† */
     if (previous_execution_result) {
-        /* ÔÚÕâµ÷ÎÄ¼şÖÃĞÅ¶È¼ì²âº¯Êı */
+        /* åœ¨è¿™è°ƒæ–‡ä»¶ç½®ä¿¡åº¦æ£€æµ‹å‡½æ•° */
         return analysis_status::SUCCESS;
     }
     else {
@@ -524,7 +524,7 @@ FundamentalAnalysis::analysis_status FundamentalAnalysis::analysis_file(const st
             return analysis_status::FILE_ACCESS_DENIED;
         default:
             data_manager.data_container.num_of_scanned_blocks = execution_steps;
-            /* ÔÚÕâµ÷ÎÄ¼şÖÃĞÅ¶È¼ì²âº¯Êı */
+            /* åœ¨è¿™è°ƒæ–‡ä»¶ç½®ä¿¡åº¦æ£€æµ‹å‡½æ•° */
             return analysis_status::SUCCESS;
         }
     }
@@ -540,7 +540,7 @@ FundamentalAnalysis::analysis_status FundamentalAnalysis::recheck_file(const std
         return FundamentalAnalysis::analysis_status::PROCESS_ERROR;
     }
 
-    ReInspector enhanced_target(myfile_); // ´´½¨ÔöÇ¿°æ·ÖÎö¶ÔÏó
+    ReInspector enhanced_target(myfile_); // åˆ›å»ºå¢å¼ºç‰ˆåˆ†æå¯¹è±¡
     if (config.detailed_header_analysis) {
         ;
     }

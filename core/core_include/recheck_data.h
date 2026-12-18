@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <vector>
 #include <string>
 #include <limits>
@@ -7,39 +7,39 @@
 
 #include "database.h"
 
-/* Ç°ÖÃÉùÃ÷ */
+/* å‰ç½®å£°æ˜ */
 // struct Diaresults;
 
 /*
  * ============================================================================
- *  ¸´É¸Êı¾İ¶¨ÒåÄ£°å - ÀàĞÍËÙ²é
+ *  å¤ç­›æ•°æ®å®šä¹‰æ¨¡æ¿ - ç±»å‹é€ŸæŸ¥
  * ============================================================================
  * 
- *  STRUCTS£¨½á¹¹Ìå£©
- *  - RangeItem                 ÕûÊı·¶Î§Ïî£¬±íÊ¾Ò»¸öÕûÊı·¶Î§»òµ¥¸öÕûÊı£¬ÓÃÓÚµ¼Èë±íµØÖ·¼ò»¯¶ÁÈ¡£¬ÒªÇóTÎªuintÀàĞÍ
- *  - ImportModuleInfo32        32Î» IMAGE_IMPORT_DESCRIPTOR Ö¸ÏòµÄNameºÍINTÊı¾İ
- *  - ImportModuleInfo64        64Î» IMAGE_IMPORT_DESCRIPTOR Ö¸ÏòµÄNameºÍINTÊı¾İ
+ *  STRUCTSï¼ˆç»“æ„ä½“ï¼‰
+ *  - RangeItem                 æ•´æ•°èŒƒå›´é¡¹ï¼Œè¡¨ç¤ºä¸€ä¸ªæ•´æ•°èŒƒå›´æˆ–å•ä¸ªæ•´æ•°ï¼Œç”¨äºå¯¼å…¥è¡¨åœ°å€ç®€åŒ–è¯»å–ï¼Œè¦æ±‚Tä¸ºuintç±»å‹
+ *  - ImportModuleInfo32        32ä½ IMAGE_IMPORT_DESCRIPTOR æŒ‡å‘çš„Nameå’ŒINTæ•°æ®
+ *  - ImportModuleInfo64        64ä½ IMAGE_IMPORT_DESCRIPTOR æŒ‡å‘çš„Nameå’ŒINTæ•°æ®
  * 
- *  CLASSES£¨Àà£©
- *  - SecondaryRecord           Ô­StructuresultsÀàÔöÇ¿°æ±¾
+ *  CLASSESï¼ˆç±»ï¼‰
+ *  - SecondaryRecord           åŸStructuresultsç±»å¢å¼ºç‰ˆæœ¬
  *
- *  MEMBERS - SecondaryRecord ºËĞÄ³ÉÔ±
- *  - rec_diaresults[]          µ¥¸ö½á¹¹¸´Õï¶Ï½á¹û
- *  - in_module_info32[]        32Î»µ¼ÈëÄ£¿éĞÅÏ¢
- *  - in_module_info64[]        64Î»µ¼ÈëÄ£¿éĞÅÏ¢
+ *  MEMBERS - SecondaryRecord æ ¸å¿ƒæˆå‘˜
+ *  - rec_diaresults[]          å•ä¸ªç»“æ„å¤è¯Šæ–­ç»“æœ
+ *  - in_module_info32[]        32ä½å¯¼å…¥æ¨¡å—ä¿¡æ¯
+ *  - in_module_info64[]        64ä½å¯¼å…¥æ¨¡å—ä¿¡æ¯
  * 
- *  FUNCTIONS£¨º¯Êı£©
- *  - cluster_int_pad()         ÕûÊı¾ÛÀàËã·¨£¬²ÎÊıÖĞcluster_granularityÎªÁ£¶È´óĞ¡£¬range_paddingÎª½áÎ²Ìî³ä³¤¶È
- *  - cluster_int_pad_const()   ÕûÊı¾ÛÀàËã·¨£¨³£Á¿°æ±¾£©£¬²ÎÊıÖĞcluster_granularityÎªÁ£¶È´óĞ¡£¬range_paddingÎª½áÎ²Ìî³ä³¤¶È
+ *  FUNCTIONSï¼ˆå‡½æ•°ï¼‰
+ *  - cluster_int_pad()         æ•´æ•°èšç±»ç®—æ³•ï¼Œå‚æ•°ä¸­cluster_granularityä¸ºç²’åº¦å¤§å°ï¼Œrange_paddingä¸ºç»“å°¾å¡«å……é•¿åº¦
+ *  - cluster_int_pad_const()   æ•´æ•°èšç±»ç®—æ³•ï¼ˆå¸¸é‡ç‰ˆæœ¬ï¼‰ï¼Œå‚æ•°ä¸­cluster_granularityä¸ºç²’åº¦å¤§å°ï¼Œrange_paddingä¸ºç»“å°¾å¡«å……é•¿åº¦
  * 
  * ============================================================================
  */
 
 template<typename T>
 struct RangeItem {
-	T begin;        // ·¶Î§ÆğÊ¼Öµ£¨µÈÓÚÊµ¼ÊÊı¾İ×îĞ¡Öµ£©
-	T end;          // ·¶Î§½áÊøÖµ£¨µÈÓÚÊµ¼ÊÊı¾İ×î´óÖµ + pad£©
-	bool is_range;  // ÊÇ·ñÎª·¶Î§£¨true±íÊ¾·¶Î§£¬false±íÊ¾µ¥µã£©
+	T begin;        // èŒƒå›´èµ·å§‹å€¼ï¼ˆç­‰äºå®é™…æ•°æ®æœ€å°å€¼ï¼‰
+	T end;          // èŒƒå›´ç»“æŸå€¼ï¼ˆç­‰äºå®é™…æ•°æ®æœ€å¤§å€¼ + padï¼‰
+	bool is_range;  // æ˜¯å¦ä¸ºèŒƒå›´ï¼ˆtrueè¡¨ç¤ºèŒƒå›´ï¼Œfalseè¡¨ç¤ºå•ç‚¹ï¼‰
 
 	RangeItem(T val) : begin(val), end(val), is_range(false) {}
 	RangeItem(T b, T e, bool range) : begin(b), end(e), is_range(range) {}
@@ -80,8 +80,8 @@ std::vector<RangeItem<T>> cluster_int_pad(std::vector<T>& data, T cluster_granul
 
     result.reserve(data.size());
 
-    T cluster_min = data[0];  // µ±Ç°¾ÛÀàµÄÊµ¼Ê×îĞ¡Öµ
-    T cluster_max = data[0];  // µ±Ç°¾ÛÀàµÄÊµ¼Ê×î´óÖµ
+    T cluster_min = data[0];  // å½“å‰èšç±»çš„å®é™…æœ€å°å€¼
+    T cluster_max = data[0];  // å½“å‰èšç±»çš„å®é™…æœ€å¤§å€¼
     for (size_t i = 1; i < data.size(); ++i) {
         T diff = data[i] - data[i - 1];
 
@@ -90,10 +90,10 @@ std::vector<RangeItem<T>> cluster_int_pad(std::vector<T>& data, T cluster_granul
         }
         else {
             if (cluster_min == cluster_max) {
-                result.emplace_back(cluster_min); // µ¥µã
+                result.emplace_back(cluster_min); // å•ç‚¹
             }
             else {
-                T range_end = cluster_max;        // ·¶Î§£ºbegin=Êµ¼Ê×îĞ¡Öµ£¬end=Êµ¼Ê×î´óÖµ+padding
+                T range_end = cluster_max;        // èŒƒå›´ï¼šbegin=å®é™…æœ€å°å€¼ï¼Œend=å®é™…æœ€å¤§å€¼+padding
                 if (range_end > (std::numeric_limits<T>::max)() - range_padding) {
                     range_end = (std::numeric_limits<T>::max)();
                 }

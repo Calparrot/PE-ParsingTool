@@ -1,4 +1,4 @@
-#include <fstream>
+ï»¿#include <fstream>
 #include <cstdint>
 #include <sstream>
 #include <cstring>
@@ -6,114 +6,114 @@
 
 #include "database.h"
 
-constexpr int BUFFER_SIZE = 5600;                      // ¸´ÓÃ»º³åÇø´óĞ¡
-constexpr int REASONABLE_MAX_SECTIONS = 128;           // Ö§³ÖµÄ×î´ó½ÚÇøÊıÁ¿
-constexpr int REASONABLE_MAX_IMPORT_DESCRIPTORS = 100; // Ö§³ÖµÄ×î´óµ¼ÈëÃèÊö·ûÊıÁ¿
+constexpr int BUFFER_SIZE = 5600;                      // å¤ç”¨ç¼“å†²åŒºå¤§å°
+constexpr int REASONABLE_MAX_SECTIONS = 128;           // æ”¯æŒçš„æœ€å¤§èŠ‚åŒºæ•°é‡
+constexpr int REASONABLE_MAX_IMPORT_DESCRIPTORS = 100; // æ”¯æŒçš„æœ€å¤§å¯¼å…¥æè¿°ç¬¦æ•°é‡
 
 /*
  * ============================================================================
- *  - interval_relation_judgment()	Á½¸öÇø¼äµÄ¹ØÏµÅĞ¶Ïº¯Êı
- *  - interval_insertion_sort()		´¦ÀíÇø¼äµÄ²åÈëÅÅĞòº¯Êı
- *  - interval_hole_scan()			Çø¼äÈ±¿ÚÉ¨Ãèº¯Êı£¨ÒªÇó´«Èë²ÎÊıÒÑÅÅĞò£©
+ *  - interval_relation_judgment()	ä¸¤ä¸ªåŒºé—´çš„å…³ç³»åˆ¤æ–­å‡½æ•°
+ *  - interval_insertion_sort()		å¤„ç†åŒºé—´çš„æ’å…¥æ’åºå‡½æ•°
+ *  - interval_hole_scan()			åŒºé—´ç¼ºå£æ‰«æå‡½æ•°ï¼ˆè¦æ±‚ä¼ å…¥å‚æ•°å·²æ’åºï¼‰
  * 
  * ============================================================================
  */
 
-/* ¹¤¾ßº¯Êı */
+/* å·¥å…·å‡½æ•° */
 static int interval_relation_judgment(uint64_t f_begin, uint64_t f_end, uint64_t a_begin, uint64_t a_end) { 
-	// frontºÍafterµÄÊ¼Ä©Öµ
-	// f_begin-Ç°Çø¼äÆğÊ¼µØÖ·  f_end-Ç°Çø¼ä½áÊøµØÖ·  a_begin-ºóÇø¼äÆğÊ¼µØÖ·  a_end-ºóÇø¼ä½áÊøµØÖ·
-	// ËùÓĞÇø¼äµÄbeginºÍendÖµÈ¡ÖµÎª£¬[begin, end)£¬¼´Çø¼ä½áÊøÖµÆäÊµ²»°üº¬endÖµ
-	// Ê¹ÓÃÊ±µ±Ç°Çø¼äÊÇºóÒ»¸öÇø¼ä£¬±éÀú±È½ÏÒÔµ±Ç°Çø¼äÎª×¼£¬Ñ­»·¼ì²âÒÑ¼ì²ì¹ıµÄ±ÈËüĞ¡µÄÇø¼ä
+	// frontå’Œafterçš„å§‹æœ«å€¼
+	// f_begin-å‰åŒºé—´èµ·å§‹åœ°å€  f_end-å‰åŒºé—´ç»“æŸåœ°å€  a_begin-ååŒºé—´èµ·å§‹åœ°å€  a_end-ååŒºé—´ç»“æŸåœ°å€
+	// æ‰€æœ‰åŒºé—´çš„beginå’Œendå€¼å–å€¼ä¸ºï¼Œ[begin, end)ï¼Œå³åŒºé—´ç»“æŸå€¼å…¶å®ä¸åŒ…å«endå€¼
+	// ä½¿ç”¨æ—¶å½“å‰åŒºé—´æ˜¯åä¸€ä¸ªåŒºé—´ï¼Œéå†æ¯”è¾ƒä»¥å½“å‰åŒºé—´ä¸ºå‡†ï¼Œå¾ªç¯æ£€æµ‹å·²æ£€å¯Ÿè¿‡çš„æ¯”å®ƒå°çš„åŒºé—´
 	if (a_begin > a_end) {
-		return -1; // µ±Ç°Çø¼äÎŞĞ§
+		return -1; // å½“å‰åŒºé—´æ— æ•ˆ
 	}
 	if (f_begin < a_begin && f_end == a_begin && 
 		f_begin < a_end && f_end < a_end) {
-		return 1; // Õı³£Çø¼ä
+		return 1; // æ­£å¸¸åŒºé—´
 	}
 	else if (f_begin < a_begin && f_end > a_begin && 
 		f_begin < a_end && f_end < a_end) {
-		return 2; // ÖØµş
+		return 2; // é‡å 
 	}
 	else if (f_begin == a_begin && f_end > a_begin && 
 		f_begin < a_end && f_end == a_end){
-		return 2; // ÖØµş
+		return 2; // é‡å 
 	}
 	else if (f_begin < a_begin && f_end > a_begin && 
 		f_begin < a_end && f_end == a_end) {
-		return 2; // ÖØµş
+		return 2; // é‡å 
 	}
 	else if (f_begin == a_begin && f_end > a_begin && 
 		f_begin < a_end && f_end >a_end) {
-		return 2; // ÖØµş
+		return 2; // é‡å 
 	}
 	else if (f_begin < a_begin && f_end < a_begin && 
 		f_begin < a_end && f_end < a_end) {
-		return 3; // ¿Õ¶´
+		return 3; // ç©ºæ´
 	}
 	else if (f_begin > a_begin && f_end > a_begin && 
 		f_begin == a_end && f_end > a_end){
-		return 4; // ÂÒĞò
+		return 4; // ä¹±åº
 	}
 	else if (f_begin > a_begin && f_end > a_begin && f_begin < a_end) {
-		return 5; // ÖØµş + ÂÒĞò
+		return 5; // é‡å  + ä¹±åº
 	}
 	else if (f_begin > a_begin && f_end > a_begin && 
 		f_begin > a_end && f_end > a_end) {
-		return 6; // ÂÒĞò¿Õ¶´
+		return 6; // ä¹±åºç©ºæ´
 	}
 	else {
-		// ÌØÊâÇé¿ö´¦Àí
+		// ç‰¹æ®Šæƒ…å†µå¤„ç†
 		if (f_begin == f_end && a_begin != a_end) {
 			if (f_begin == a_begin - 1) {
-				return 1; // Õı³£
+				return 1; // æ­£å¸¸
 			}
 			else if (f_begin >= a_begin && f_begin < a_end) {
-				return 2; // ÖØµş
+				return 2; // é‡å 
 			}
 			else if (f_begin < a_begin - 1) {
-				return 3; // ¿Õ¶´
+				return 3; // ç©ºæ´
 			}
 			else if (f_begin >= a_end) {
-				return 4; // ÂÒĞò
+				return 4; // ä¹±åº
 			}
 		}
 		else if (f_begin != f_end && a_begin == a_end) {
 			if (a_begin == f_end) {
-				return 1; // Õı³£
+				return 1; // æ­£å¸¸
 			}
 			else if (a_begin >= f_begin && a_begin < f_end) {
-				return 2; // ÖØµş
+				return 2; // é‡å 
 			}
 			else if (a_begin > f_end) {
-				return 3; // ¿Õ¶´
+				return 3; // ç©ºæ´
 			}
 			else if (a_begin < f_begin) {
-				return 4; // ÂÒĞò
+				return 4; // ä¹±åº
 			}
 		}
 		else if(f_begin == f_end && a_begin == a_end) {
 			if (f_begin + 1 == a_begin) {
-				return 1; // Õı³£
+				return 1; // æ­£å¸¸
 			}
 			else if (f_begin == a_begin) {
-				return 2; // ÖØµş
+				return 2; // é‡å 
 			}
 			else if (f_begin + 1 < a_begin) {
-				return 3; // ¿Õ¶´
+				return 3; // ç©ºæ´
 			}
 			else if (f_begin >= a_begin + 1) {
-				return 4; // ÂÒĞò
+				return 4; // ä¹±åº
 			}
 		}
-		return 0; // Î´Öª×´Ì¬
+		return 0; // æœªçŸ¥çŠ¶æ€
 	}
 }
 
 static void interval_insertion_sort(std::vector<SectionRange>& input_vector) {
-	// input_vector-¼ÇÂ¼½ÚÇøÆğÊ¼µØÖ·µÄÊı×é£¬
-	// Êµ¼ÊÊ¹ÓÃÎªStructuresults.memory_interval_table»òStructuresults.storage_interval_table
+	// input_vector-è®°å½•èŠ‚åŒºèµ·å§‹åœ°å€çš„æ•°ç»„ï¼Œ
+	// å®é™…ä½¿ç”¨ä¸ºStructuresults.memory_interval_tableæˆ–Structuresults.storage_interval_table
 	size_t n = input_vector.size();
 	for (size_t i = 1; i < n; i++) {
 		SectionRange current = input_vector[i];
@@ -141,8 +141,8 @@ static void interval_insertion_sort(std::vector<SectionRange>& input_vector) {
 }
 
 static bool interval_hole_scan(const std::vector<SectionRange>& input_vector) {
-	// input_vector-¼ÇÂ¼½ÚÇøÆğÊ¼µØÖ·µÄÊı×é£¬
-	// Êµ¼ÊÊ¹ÓÃÎª Structuresults.memory_interval_table »ò Structuresults.storage_interval_table
+	// input_vector-è®°å½•èŠ‚åŒºèµ·å§‹åœ°å€çš„æ•°ç»„ï¼Œ
+	// å®é™…ä½¿ç”¨ä¸º Structuresults.memory_interval_table æˆ– Structuresults.storage_interval_table
 	for(size_t i = 0; i < input_vector.size() - 1; i++) {
 		if (input_vector[i].begin < input_vector[i + 1].begin && 
 		input_vector[i].end + 0x01 < input_vector[i + 1].begin) {
@@ -152,16 +152,16 @@ static bool interval_hole_scan(const std::vector<SectionRange>& input_vector) {
 	return true;
 }
 
-/* PEanalyzerÀà - private */
+/* PEanalyzerç±» - private */
 void PEanalyzer::clear_buffer() {
 	for (int i = 0; i < 256; i++) {
 		mulbuffer_[i] = 0;
 	}
 }
 
-// FileHeader ·ÖÎöÓÃ¸¨Öúº¯Êı
+// FileHeader åˆ†æç”¨è¾…åŠ©å‡½æ•°
 std::string PEanalyzer::field_interpretation(uint16_t input_machine) {
-	// input_machine-FileHeader ÖĞµÄ machineÖµ
+	// input_machine-FileHeader ä¸­çš„ machineå€¼
 	switch (input_machine) {
 	case 0x014C: return "Intel 386 (32-bit x86)";
 	case 0x01C0: return "ARM LE";
@@ -193,7 +193,7 @@ std::string PEanalyzer::field_interpretation(uint16_t input_machine) {
 	}
 }
 
-// OptionalHeader ·ÖÎöÓÃ¸¨Öúº¯Êı
+// OptionalHeader åˆ†æç”¨è¾…åŠ©å‡½æ•°
 void PEanalyzer::magic_check(uint16_t input_magic, Diaresults& input_result, int& length) {
 	switch (input_magic) {
 	case 0x20B:
@@ -274,7 +274,7 @@ void PEanalyzer::magic_check(uint16_t input_magic, Diaresults& input_result, int
 }
 
 void PEanalyzer::magic_joint_check(Diaresults& input_result, const Structuresults& data_container) {
-	// machine ×Ö¶ÎÓë magic ×Ö¶ÎµÄÁªºÏÑéÖ¤ÒÑÔÚ magic_check() ÖĞÊµÏÖ
+	// machine å­—æ®µä¸ magic å­—æ®µçš„è”åˆéªŒè¯å·²åœ¨ magic_check() ä¸­å®ç°
 	switch (shared_structure_.bitness) {
 	case 32:
 		// FileHeader -> Characteristics[8] IMAGE_FILE_32BIT_MACHINE
@@ -312,12 +312,12 @@ void PEanalyzer::magic_joint_check(Diaresults& input_result, const Structuresult
 }
 
 void PEanalyzer::magic_joint_judge() {
-	/* Ôİ¶¨ÇøÓò£¬ÊµÏÖmagic×Ö¶Î´íÎóÊ±µÄÔ¤ÑéÖ¤ºÍ·´ÍÆ */
-	/* °üÀ¨ÒÔÏÂ×Ö¶Î£ºmachine¡¢sizeofoptionalheader¡¢datadirectory¡¢imageBase¡¢sectionalignment¡¢filealignment¡¢subsystem¡¢characteristics¡¢addressofentrypoint */
-	/* °üÀ¨µÄÑéÖ¤·½Ê½£ºÔ½½çÑéÖ¤¡¢½Ú¹éÊôÑéÖ¤¡¢¶ÔÆëÑéÖ¤¡¢±àÒëÆ÷Ä£Ê½Æ¥ÅäµÈ */
+	/* æš‚å®šåŒºåŸŸï¼Œå®ç°magicå­—æ®µé”™è¯¯æ—¶çš„é¢„éªŒè¯å’Œåæ¨ */
+	/* åŒ…æ‹¬ä»¥ä¸‹å­—æ®µï¼šmachineã€sizeofoptionalheaderã€datadirectoryã€imageBaseã€sectionalignmentã€filealignmentã€subsystemã€characteristicsã€addressofentrypoint */
+	/* åŒ…æ‹¬çš„éªŒè¯æ–¹å¼ï¼šè¶Šç•ŒéªŒè¯ã€èŠ‚å½’å±éªŒè¯ã€å¯¹é½éªŒè¯ã€ç¼–è¯‘å™¨æ¨¡å¼åŒ¹é…ç­‰ */
 }
 
-// SectionHeader ·ÖÎöÓÃ¸¨Öúº¯Êı 
+// SectionHeader åˆ†æç”¨è¾…åŠ©å‡½æ•° 
 void PEanalyzer::section_characteristic_judge(uint32_t input_characteristic, Structuresults& data_container) {
 	if (data_container.section_attributes.empty()) {
 		return;
@@ -334,10 +334,10 @@ void PEanalyzer::section_characteristic_judge(uint32_t input_characteristic, Str
 void PEanalyzer::section_characteristic_check(uint32_t input_characteristic, Diaresults& inputresult, size_t num, Structuresults& data_container) {
 	std::string msg = "";
 	uint64_t characteristics_offset = 
-		static_cast<uint64_t>(inputresult.file_offset) + 0x28 + static_cast<uint64_t>(num) * 40 + 36; // Characteristics×Ö¶ÎÆ«ÒÆ£¬ÆäÖĞnumÖµ±»ÏŞÖÆÔÚ128ÄÚ£¬²»»áµ¼ÖÂÒç³ö
+		static_cast<uint64_t>(inputresult.file_offset) + 0x28 + static_cast<uint64_t>(num) * 40 + 36; // Characteristicså­—æ®µåç§»ï¼Œå…¶ä¸­numå€¼è¢«é™åˆ¶åœ¨128å†…ï¼Œä¸ä¼šå¯¼è‡´æº¢å‡º
 	// mem_execute_ + mem_write_
 	if (data_container.section_attributes[num].mem_execute && data_container.section_attributes[num].mem_write) {
-		// Òì³££º½ÚÇøÊôĞÔ¿É¶Á + ¿ÉĞ´£¬´æÔÚ°²È«·çÏÕ
+		// å¼‚å¸¸ï¼šèŠ‚åŒºå±æ€§å¯è¯» + å¯å†™ï¼Œå­˜åœ¨å®‰å…¨é£é™©
 		msg = "The attribute is readable and writable, posing a security risk.";
 		inputresult.information_list.push_back(
 			indexed_issue(
@@ -351,7 +351,7 @@ void PEanalyzer::section_characteristic_check(uint32_t input_characteristic, Dia
 	}
 	// mem_shared_ + cnt_uninitialized_data_
 	if (data_container.section_attributes[num].mem_shared && data_container.section_attributes[num].cnt_uninitialized_data) {
-		// ¿ÉÒÉ£º½ÚÇø´æÔÚ¹²ÏíÁãÊı¾İ£¬×¢ÒâÌØÊâ´¦Àí
+		// å¯ç–‘ï¼šèŠ‚åŒºå­˜åœ¨å…±äº«é›¶æ•°æ®ï¼Œæ³¨æ„ç‰¹æ®Šå¤„ç†
 		msg = "The attribute is shared and contains uninitialized data, which may require special handling.";
 		inputresult.information_list.push_back(
 			indexed_issue(
@@ -365,7 +365,7 @@ void PEanalyzer::section_characteristic_check(uint32_t input_characteristic, Dia
 	}
 	// mem_write_ + !mem_read_
 	if (data_container.section_attributes[num].mem_write && !data_container.section_attributes[num].mem_read) {
-		// Òì³££º½ÚÇøÊôĞÔ¿ÉÖ´ĞĞ + ²»¿É¶Á£¬ÎŞ·¨Õı³£Ö´ĞĞ
+		// å¼‚å¸¸ï¼šèŠ‚åŒºå±æ€§å¯æ‰§è¡Œ + ä¸å¯è¯»ï¼Œæ— æ³•æ­£å¸¸æ‰§è¡Œ
 		msg = "Attribute executable but not readable, cannot execute normally";
 		inputresult.information_list.push_back(
 			indexed_issue(
@@ -379,7 +379,7 @@ void PEanalyzer::section_characteristic_check(uint32_t input_characteristic, Dia
 	}
 	// mem_execute_ + !mem_read_
 	if (data_container.section_attributes[num].mem_execute && !data_container.section_attributes[num].mem_read) {
-		// ¿ÉÒÉ£º½ÚÇøÊôĞÔÖ»Ğ´ÄÚ´æ£¬·Ç³£¼ûÇé¿ö¡£
+		// å¯ç–‘ï¼šèŠ‚åŒºå±æ€§åªå†™å†…å­˜ï¼Œéå¸¸è§æƒ…å†µã€‚
 		msg = "The attribute is write-only memory, which is uncommon";
 		inputresult.information_list.push_back(
 			indexed_issue(
@@ -393,7 +393,7 @@ void PEanalyzer::section_characteristic_check(uint32_t input_characteristic, Dia
 	}
 	// !mem_read_ + !mem_write_ + !mem_execute_
 	if (!data_container.section_attributes[num].mem_execute && !data_container.section_attributes[num].mem_read && !data_container.section_attributes[num].mem_write) {
-		// Òì³££º½ÚÇøÊôĞÔ²»¿ÉÖ´ĞĞ + ²»¿É¶Á + ²»¿ÉĞ´£¬ÎŞ·¨Õı³£·ÃÎÊ
+		// å¼‚å¸¸ï¼šèŠ‚åŒºå±æ€§ä¸å¯æ‰§è¡Œ + ä¸å¯è¯» + ä¸å¯å†™ï¼Œæ— æ³•æ­£å¸¸è®¿é—®
 		msg = "The property is not executable, not readable, not writable, and cannot be accessed normally";
 		inputresult.information_list.push_back(
 			indexed_issue(
@@ -407,7 +407,7 @@ void PEanalyzer::section_characteristic_check(uint32_t input_characteristic, Dia
 	}
 	// 6. cnt_code_ + cnt_uninitialized_data_
 	if (data_container.section_attributes[num].cnt_code && data_container.section_attributes[num].cnt_uninitialized_data) {
-		// Òì³££ºÊôĞÔ°üº¬¿ÉÖ´ĞĞ´úÂëÓÖ°üº¬Î´³õÊ¼»¯Êı¾İ£¬Ã¬¶ÜÊôĞÔÎŞ·¨Õı³£·ÃÎÊ
+		// å¼‚å¸¸ï¼šå±æ€§åŒ…å«å¯æ‰§è¡Œä»£ç åˆåŒ…å«æœªåˆå§‹åŒ–æ•°æ®ï¼ŒçŸ›ç›¾å±æ€§æ— æ³•æ­£å¸¸è®¿é—®
 		msg = "Contains both executable code and uninitialised data";
 		inputresult.information_list.push_back(
 			indexed_issue(
@@ -421,7 +421,7 @@ void PEanalyzer::section_characteristic_check(uint32_t input_characteristic, Dia
 	}
 	// 7. cnt_initialized_data_ + cnt_uninitialized_data_
 	if (data_container.section_attributes[num].cnt_initialized_data && data_container.section_attributes[num].cnt_uninitialized_data) {
-		// Òì³££ºÊôĞÔ°üº¬ÒÑ³õÊ¼»¯Êı¾İÓÖ°üº¬Î´³õÊ¼»¯Êı¾İ£¬Ã¬¶ÜÊôĞÔÎŞ·¨Õı³£·ÃÎÊ
+		// å¼‚å¸¸ï¼šå±æ€§åŒ…å«å·²åˆå§‹åŒ–æ•°æ®åˆåŒ…å«æœªåˆå§‹åŒ–æ•°æ®ï¼ŒçŸ›ç›¾å±æ€§æ— æ³•æ­£å¸¸è®¿é—®
 		msg = "Contains both initialised and uninitialised data";
 		inputresult.information_list.push_back(
 			indexed_issue(
@@ -441,7 +441,7 @@ int PEanalyzer::section_name_match(const uint8_t input_name[8]) {
 		int id;
 	};
 
-	// ÆäÊµ×îºóÄÇ¸ö±ÈÈç8469¾ÍÊÇÃ¿¸öÇé¿öµÄÇ°ÃæÁ½¸ö×ÖÄ¸µÄASCIIÖµ
+	// å…¶å®æœ€åé‚£ä¸ªæ¯”å¦‚8469å°±æ˜¯æ¯ä¸ªæƒ…å†µçš„å‰é¢ä¸¤ä¸ªå­—æ¯çš„ASCIIå€¼
 	static constexpr NameCompare SECTION_TABLE[] = {
 		{{0x2E, 0x74, 0x65, 0x78, 0x74, 0x00, 0x00, 0x00}, 8469},    // .text
 		{{0x2E, 0x63, 0x6F, 0x64, 0x65, 0x00, 0x00, 0x00}, 6779},    // .code
@@ -473,13 +473,13 @@ int PEanalyzer::section_name_match(const uint8_t input_name[8]) {
 
 void PEanalyzer::section_name_check(const uint8_t input_name[8], const uint32_t input_characteristic, Diaresults& inputresult, size_t num, Structuresults& data_container) {
 	/*
-	[0] bool mem_execute_;               // ÄÚ´æ¿ÉÖ´ĞĞ
-    [1] bool mem_read_;                  // ÄÚ´æ¿É¶Á
-    [2] bool mem_write_;                 // ÄÚ´æ¿ÉĞ´
-    [3] bool mem_shared_;                // ÄÚ´æ¹²Ïí
-    [4] bool cnt_code_;                  // °üº¬¿ÉÖ´ĞĞ´úÂë 
-    [5] bool cnt_initialized_data_;      // °üº¬ÒÑ³õÊ¼»¯Êı¾İ
-    [6] bool cnt_uninitialized_data_;    // Áã³õÊ¼»¯
+	[0] bool mem_execute_;               // å†…å­˜å¯æ‰§è¡Œ
+    [1] bool mem_read_;                  // å†…å­˜å¯è¯»
+    [2] bool mem_write_;                 // å†…å­˜å¯å†™
+    [3] bool mem_shared_;                // å†…å­˜å…±äº«
+    [4] bool cnt_code_;                  // åŒ…å«å¯æ‰§è¡Œä»£ç  
+    [5] bool cnt_initialized_data_;      // åŒ…å«å·²åˆå§‹åŒ–æ•°æ®
+    [6] bool cnt_uninitialized_data_;    // é›¶åˆå§‹åŒ–
 	*/
 	bool judgement_set[7] = {0};
 	bool actual_val[7] = {};
@@ -561,7 +561,7 @@ void PEanalyzer::section_name_check(const uint8_t input_name[8], const uint32_t 
 		if (input_characteristic != 0x40000040) { is_attribute_common = false; }
 	}
 	else {
-		// ¿ÉÒÉ£º½ÚÇøÃû³Æ·Ç³£¼û±àÒëÆ÷Éú³É£¬ÎŞ·¨ÅĞ¶ÏÆäÊôĞÔºÏ·¨ĞÔ£¬×¢Òâ·ÖÎö½á¹ûµÄ¿É¿¿ĞÔ¡£
+		// å¯ç–‘ï¼šèŠ‚åŒºåç§°éå¸¸è§ç¼–è¯‘å™¨ç”Ÿæˆï¼Œæ— æ³•åˆ¤æ–­å…¶å±æ€§åˆæ³•æ€§ï¼Œæ³¨æ„åˆ†æç»“æœçš„å¯é æ€§ã€‚
 		inputresult.information_list.push_back(
 			detailed_information(
 				Core::Severity::SUSPICIOUS,
@@ -583,7 +583,7 @@ void PEanalyzer::section_name_check(const uint8_t input_name[8], const uint32_t 
 	actual_val[6] = data_container.section_attributes[num].cnt_uninitialized_data;
 
 	if (memcmp(judgement_set, actual_val, 7)) {
-		// ¿ÉÒÉ£º½ÚÇøÃû³ÆÓëÆäÆÚÍûµÄÈ¨ÏŞ²»Æ¥Åä£¬¿ÉÄÜ´æÔÚÎ±×°µÄ½ÚÇø£¬×¢Òâ·ÖÎö½á¹ûµÄ¿É¿¿ĞÔ¡£
+		// å¯ç–‘ï¼šèŠ‚åŒºåç§°ä¸å…¶æœŸæœ›çš„æƒé™ä¸åŒ¹é…ï¼Œå¯èƒ½å­˜åœ¨ä¼ªè£…çš„èŠ‚åŒºï¼Œæ³¨æ„åˆ†æç»“æœçš„å¯é æ€§ã€‚
 		inputresult.information_list.push_back(
 			detailed_information(
 				Core::Severity::SUSPICIOUS,
@@ -595,7 +595,7 @@ void PEanalyzer::section_name_check(const uint8_t input_name[8], const uint32_t 
 		);
 	}
 	if (!is_attribute_common) {
-		// ¿ÉÒÉ£º½ÚÇøÃû³ÆÓëÆäÆÚÍûµÄÈ¨ÏŞ²»Æ¥Åä£¬¿ÉÄÜ´æÔÚÎ±×°µÄ½ÚÇø£¬×¢Òâ·ÖÎö½á¹ûµÄ¿É¿¿ĞÔ¡£
+		// å¯ç–‘ï¼šèŠ‚åŒºåç§°ä¸å…¶æœŸæœ›çš„æƒé™ä¸åŒ¹é…ï¼Œå¯èƒ½å­˜åœ¨ä¼ªè£…çš„èŠ‚åŒºï¼Œæ³¨æ„åˆ†æç»“æœçš„å¯é æ€§ã€‚
 		inputresult.information_list.push_back(
 			detailed_information(
 				Core::Severity::SUSPICIOUS,
@@ -611,7 +611,7 @@ void PEanalyzer::section_name_check(const uint8_t input_name[8], const uint32_t 
 	}
 }
 
-/* PEanalyzer Àà - public */
+/* PEanalyzer ç±» - public */
 bool PEanalyzer::small_file_processor(Structuresults& data_container) {
 	if (file_size >= 64) {
 		data_container.crash_information_set(
@@ -678,7 +678,7 @@ bool PEanalyzer::dosheader_analysis(Structuresults& data_container) {
 
 	std::memcpy(&data_container.dosheader, mulbuffer_, sizeof(DOSHeader));
 	shared_structure_.peheader_offset = mulbuffer_[60] | (mulbuffer_[61] << 8) | (mulbuffer_[62] << 16) | (mulbuffer_[63] << 24);
-	// Òì³££º²»ºÏ·¨µÄMZÇ©Ãû
+	// å¼‚å¸¸ï¼šä¸åˆæ³•çš„MZç­¾å
 	if (mulbuffer_[0] != 'M' || mulbuffer_[1] != 'Z') {
 		data_container.dosheader.e_magic = (mulbuffer_[0] << 8) | mulbuffer_[1];
 		data_container.structures_attributes.dos_header_normal = false;
@@ -717,8 +717,8 @@ bool PEanalyzer::dosheader_analysis(Structuresults& data_container) {
 bool PEanalyzer::dosstub_analysis(Structuresults& data_container) {
 	clear_buffer();
 	Diaresults result;
-	uint8_t reading_mode = 0; /* ¶ÁÈ¡·½Ê½ 0-Õı³£¶ÁÈ¡£¬1-·Ö¶Î¶ÁÈ¡£¬2-²»¶ÁÈ¡ */
-	uint8_t information_processing_mode = 1; /* ĞÅÏ¢´¦Àí·½Ê½ 1-ĞèÒªÒì³£ 0-²»ĞèÒªÒì³£ */
+	uint8_t reading_mode = 0; /* è¯»å–æ–¹å¼ 0-æ­£å¸¸è¯»å–ï¼Œ1-åˆ†æ®µè¯»å–ï¼Œ2-ä¸è¯»å– */
+	uint8_t information_processing_mode = 1; /* ä¿¡æ¯å¤„ç†æ–¹å¼ 1-éœ€è¦å¼‚å¸¸ 0-ä¸éœ€è¦å¼‚å¸¸ */
 
 	pedata_.clear();
 	pedata_.seekg(64, std::ios::beg);
@@ -765,11 +765,11 @@ bool PEanalyzer::dosstub_analysis(Structuresults& data_container) {
 		result.issuspicious = true;
 	}
 	
-	// ¶ÁÈ¡·½Ê½´¦Àí
+	// è¯»å–æ–¹å¼å¤„ç†
 	int num_of_bytes_read = BUFFER_SIZE;
 	int num_of_bytes_remaining = count - BUFFER_SIZE;
 	switch (reading_mode) {
-	case 0:  // Õı³£¶ÁÈ¡
+	case 0:  // æ­£å¸¸è¯»å–
 		pedata_.read(reinterpret_cast<char*>(mulbuffer_), count);
 		if (pedata_.gcount() != count) {
 			data_container.crash_information_set(
@@ -784,7 +784,7 @@ bool PEanalyzer::dosstub_analysis(Structuresults& data_container) {
 			data_container.dosstub.push_back(mulbuffer_[i]);
 		}
 		break;
-	case 1:  // ·Ö¶Î¶ÁÈ¡
+	case 1:  // åˆ†æ®µè¯»å–
 		while (num_of_bytes_read > 0) {
 			pedata_.read(reinterpret_cast<char*>(mulbuffer_), num_of_bytes_read);
 			if (pedata_.gcount() != count) {
@@ -803,7 +803,7 @@ bool PEanalyzer::dosstub_analysis(Structuresults& data_container) {
 			data_container.dosstub.push_back(mulbuffer_[i]);
 		}
 		break;
-	case 2:  // ²»¶ÁÈ¡
+	case 2:  // ä¸è¯»å–
 		pedata_.clear();
 		pedata_.seekg(static_cast<std::streamoff>(64) + count, std::ios::beg);
 		if (!pedata_) {
@@ -816,7 +816,7 @@ bool PEanalyzer::dosstub_analysis(Structuresults& data_container) {
 			return false;
 		}
 		break;
-	default: // Òì³£
+	default: // å¼‚å¸¸
 		data_container.crash_information_set(
 			pipeline_error_category::LOGIC_ERROR,
 			"An unknown parameter appeared.",
@@ -826,7 +826,7 @@ bool PEanalyzer::dosstub_analysis(Structuresults& data_container) {
 		return false;
 	}
 	
-	// ĞÅÏ¢´¦Àí
+	// ä¿¡æ¯å¤„ç†
 	switch (information_processing_mode) {
 	case 0:
 		data_container.diarelist.push_back(result);
@@ -903,13 +903,13 @@ bool PEanalyzer::file_header_analysis(Structuresults& data_container) {
 
 	result.component_name = "IMAGE_FILE_HEADER";
 	result.file_offset = shared_structure_.peheader_offset;
-	result.data_size = 24; // ÕâÀï³¤¶È¼ÓÉÏÁËPEÇ©ÃûµÄ4×Ö½Ú
+	result.data_size = 24; // è¿™é‡Œé•¿åº¦åŠ ä¸Šäº†PEç­¾åçš„4å­—èŠ‚
 
 	read_offset_ += 24;
 
 	std::memcpy(&data_container.fileheader, mulbuffer_, sizeof(FileHeader));
 
-	// Òì³££º²»ºÏ·¨µÄPEÇ©Ãû
+	// å¼‚å¸¸ï¼šä¸åˆæ³•çš„PEç­¾å
 	if (mulbuffer_[0] != 'P' || mulbuffer_[1] != 'E' || mulbuffer_[2] != '\0' || mulbuffer_[3] != '\0') {
 		data_container.fileheader.Signature = (mulbuffer_[0] << 24) | (mulbuffer_[1] << 16) | (mulbuffer_[2] << 8) | mulbuffer_[3];
 		result.isvalid = false;
@@ -924,8 +924,8 @@ bool PEanalyzer::file_header_analysis(Structuresults& data_container) {
 		);
 	}
 	
-	/* Æ«ÒÆ¼ì²é */
-	// Òì³££ºFile HeaderÆ«ÒÆÒì³££¬ÆÚÍûÆ«ÒÆÖµ´óÓÚ0x40
+	/* åç§»æ£€æŸ¥ */
+	// å¼‚å¸¸ï¼šFile Headeråç§»å¼‚å¸¸ï¼ŒæœŸæœ›åç§»å€¼å¤§äº0x40
 	if (shared_structure_.peheader_offset < 0x40) {
 		data_container.structures_attributes.file_header_normal = false;
 		result.information_list.push_back(
@@ -937,8 +937,8 @@ bool PEanalyzer::file_header_analysis(Structuresults& data_container) {
 		result.information_list.back().info2 = "File Header's offset is overlapping.";
 	}
 	
-	/* ¼Ü¹¹×Ö¶Î¼ì²é */
-	// Òì³££ºmachine×Ö¶ÎÎª0
+	/* æ¶æ„å­—æ®µæ£€æŸ¥ */
+	// å¼‚å¸¸ï¼šmachineå­—æ®µä¸º0
 	if (data_container.fileheader.Machine == 0x0000) {
 		data_container.structures_attributes.file_header_normal = false;
 		result.information_list.push_back(
@@ -953,7 +953,7 @@ bool PEanalyzer::file_header_analysis(Structuresults& data_container) {
 	else {
 		std::string msg = field_interpretation(data_container.fileheader.Machine);
 		data_container.comprehensive_info.architecture = msg;
-		// ÆÕÍ¨ĞÅÏ¢£ºmachineÖµ¿ÉÓë³£¼ûÖµÆ¥Åä£¬¾ßÌå¼ûfield_interpretation()º¯Êı
+		// æ™®é€šä¿¡æ¯ï¼šmachineå€¼å¯ä¸å¸¸è§å€¼åŒ¹é…ï¼Œå…·ä½“è§field_interpretation()å‡½æ•°
 		if (msg != "Unknown") {
 			result.information_list.push_back(
 				detailed_information(
@@ -963,7 +963,7 @@ bool PEanalyzer::file_header_analysis(Structuresults& data_container) {
 				)
 			);
 		}
-		// ¿ÉÒÉ£ºmachine·Ç³£¼ûÖµ
+		// å¯ç–‘ï¼šmachineéå¸¸è§å€¼
 		else {
 			result.information_list.push_back(
 				invalid_value(
@@ -977,8 +977,8 @@ bool PEanalyzer::file_header_analysis(Structuresults& data_container) {
 		}
 	}
 	
-	/* ½ÚÇøÊıÁ¿×Ö¶Î¼ì²é£¬Êµ¼ÊÊıÁ¿¼ì²éµÄ¶ÔÕÕÊÖ¶ÎÔÚº¯Êı section_headers_analisis() ÖĞ */
-	// Òì³££ºnumberofsectionsÖµÎª0£¬¼´Âß¼­½ÚÇøÊıÁ¿Îª0
+	/* èŠ‚åŒºæ•°é‡å­—æ®µæ£€æŸ¥ï¼Œå®é™…æ•°é‡æ£€æŸ¥çš„å¯¹ç…§æ‰‹æ®µåœ¨å‡½æ•° section_headers_analisis() ä¸­ */
+	// å¼‚å¸¸ï¼šnumberofsectionså€¼ä¸º0ï¼Œå³é€»è¾‘èŠ‚åŒºæ•°é‡ä¸º0
 	if (data_container.fileheader.NumberOfSections == 0) {
 		data_container.structures_attributes.file_header_normal = false;
 		result.information_list.push_back(
@@ -989,7 +989,7 @@ bool PEanalyzer::file_header_analysis(Structuresults& data_container) {
 			)
 		);
 	}
-	// ¿ÉÒÉ£ºnumberofsectionsÖµ¹ı´ó
+	// å¯ç–‘ï¼šnumberofsectionså€¼è¿‡å¤§
 	else if (data_container.fileheader.NumberOfSections > 96) {
 		data_container.structures_attributes.file_header_normal = false;
 		result.information_list.push_back(
@@ -1001,8 +1001,8 @@ bool PEanalyzer::file_header_analysis(Structuresults& data_container) {
 		);
 	}
 
-	/* sizeofoptionalheader×Ö¶Î¼ì²é */
-	// Òì³££ºsizeofoptionalheader·Ç³£¼û±ê×¼Öµ
+	/* sizeofoptionalheaderå­—æ®µæ£€æŸ¥ */
+	// å¼‚å¸¸ï¼šsizeofoptionalheaderéå¸¸è§æ ‡å‡†å€¼
 	if (data_container.fileheader.SizeOfOptionalHeader != 0xF0 && data_container.fileheader.SizeOfOptionalHeader != 0xE0) {
 		data_container.structures_attributes.file_header_normal = false;
 		result.information_list.push_back(
@@ -1025,7 +1025,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 	int headerlength = data_container.fileheader.SizeOfOptionalHeader;
 
 	shared_structure_.magic = (mulbuffer_[read_offset_] << 8) | mulbuffer_[read_offset_ + 1];
-	/* ¼Ü¹¹È·¶¨¡¢magic×Ö¶ÎÑéÖ¤ */
+	/* æ¶æ„ç¡®å®šã€magicå­—æ®µéªŒè¯ */
 	PEanalyzer::magic_check(shared_structure_.magic, result, headerlength);
 	result.component_name = "IMAGE_OPTIONAL_HEADER";
 	result.file_offset = shared_structure_.peheader_offset + 24;
@@ -1033,8 +1033,8 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 
 	data_container.structures_attributes.head_end_address = result.file_offset + result.data_size;
 
-	/* ·ÖÀàÌî³ä¡¢imagebaseÖµÅĞ¶Ï */
-	// 32Î»
+	/* åˆ†ç±»å¡«å……ã€imagebaseå€¼åˆ¤æ–­ */
+	// 32ä½
 	if (shared_structure_.bitness == 32) { 
 		if (read_offset_ >= 0 && read_offset_ < BUFFER_SIZE) {
 			std::memcpy(&data_container.optionalheader32,
@@ -1057,9 +1057,9 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 
 		shared_structure_.size_of_headers = data_container.optionalheader32.SizeOfHeaders;
 
-		data_container.comprehensive_info.file_identification = "32Î»";
+		data_container.comprehensive_info.file_identification = "32ä½";
 
-		// Òì³££ºimagebase×Ö¶ÎÎª0
+		// å¼‚å¸¸ï¼šimagebaseå­—æ®µä¸º0
 		if (shared_structure_.imagebase32 == 0) {
 			shared_structure_.image_base_isvalid = EleCorrectness::not_valid;
 			data_container.structures_attributes.optional_header_normal = false;
@@ -1072,7 +1072,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 				)
 			);
 		}
-		// Òì³££ºimagebaseÔ¤ÉèµØÖ·³¬¹ı32Î»¿Õ¼äµØÖ·ÉÏÏŞ
+		// å¼‚å¸¸ï¼šimagebaseé¢„è®¾åœ°å€è¶…è¿‡32ä½ç©ºé—´åœ°å€ä¸Šé™
 		else if (shared_structure_.imagebase32 >= 0xFFFFFFFF) {
 			shared_structure_.image_base_isvalid = EleCorrectness::not_valid;
 			data_container.structures_attributes.optional_header_normal = false;
@@ -1084,7 +1084,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 			);
 		}
 	}
-	// 64Î»
+	// 64ä½
 	else if (shared_structure_.bitness == 64) { 
 		if (read_offset_ >= 0 && read_offset_ < BUFFER_SIZE) {
 			std::memcpy(&data_container.optionalheader64,
@@ -1107,9 +1107,9 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 
 		shared_structure_.size_of_headers = data_container.optionalheader64.SizeOfHeaders;
 
-		data_container.comprehensive_info.file_identification = "64Î»";
+		data_container.comprehensive_info.file_identification = "64ä½";
 
-		// Òì³££ºimagebaseÔ¤ÉèµØÖ·³¬¹ı64Î»µØÖ·ÉÏÏŞ
+		// å¼‚å¸¸ï¼šimagebaseé¢„è®¾åœ°å€è¶…è¿‡64ä½åœ°å€ä¸Šé™
 		if (shared_structure_.imagebase64 <= 0x100000 || 
 		shared_structure_.imagebase64 >= 0x7FFF00000000) {
 			shared_structure_.image_base_isvalid = EleCorrectness::not_valid;
@@ -1148,11 +1148,11 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 		shared_structure_.size_of_uninitialized_data = data_container.optionalheaderrom.SizeOfUninitializedData;
 
 		data_container.comprehensive_info.file_identification = "ROM";
-		/* Ôİ¶¨ÇøÓò£¬ROM¼Ü¹¹µÄ×Ö¶Î´¦Àí */
+		/* æš‚å®šåŒºåŸŸï¼ŒROMæ¶æ„çš„å­—æ®µå¤„ç† */
 	}
 	else {
-		/* Ôİ¶¨ÇøÓò£¬ÊµÏÖmagic×Ö¶Î¼ì²éÊ§°ÜÊ±µÄ´¦Àí£¬´óÖÂ°üÀ¨magic×Ö¶Î·´ÍÆºÍÔ¤´¦Àí */
-		/* ¿ÉÄÜ¹ØÁªµÄ²¿·ÖÌØÊâº¯ÊıºÍ±äÁ¿£ºjoint_judge_magic()£¬shared_structure_.advbitness_£¬shared_structure_.bitness_ */
+		/* æš‚å®šåŒºåŸŸï¼Œå®ç°magicå­—æ®µæ£€æŸ¥å¤±è´¥æ—¶çš„å¤„ç†ï¼Œå¤§è‡´åŒ…æ‹¬magicå­—æ®µåæ¨å’Œé¢„å¤„ç† */
+		/* å¯èƒ½å…³è”çš„éƒ¨åˆ†ç‰¹æ®Šå‡½æ•°å’Œå˜é‡ï¼šjoint_judge_magic()ï¼Œshared_structure_.advbitness_ï¼Œshared_structure_.bitness_ */
 		shared_structure_.bitness = 0;
 		data_container.crash_information_set(
 			pipeline_error_category::UNKNOWN_ERROR,
@@ -1163,15 +1163,15 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 		return false;
 	}
 
-	/* x32¡¢x64¼Ü¹¹Ê£Óà×Ö¶Î´¦Àí */
+	/* x32ã€x64æ¶æ„å‰©ä½™å­—æ®µå¤„ç† */
 	if (shared_structure_.bitness == 32 || shared_structure_.bitness == 64) {
-		/* magic×Ö¶ÎÒ»ÖÂĞÔ¼ìÑé */
+		/* magicå­—æ®µä¸€è‡´æ€§æ£€éªŒ */
 		if (shared_structure_.magic_isvalid == EleCorrectness::valid) {
 			magic_joint_check(result, data_container);
 		}
 
-		/* file_alignmentÖµ¼ìÑé */
-		// ¿ÉÒÉ£ºfilealignment·Ç³£¼ûÖµ0x200
+		/* file_alignmentå€¼æ£€éªŒ */
+		// å¯ç–‘ï¼šfilealignmentéå¸¸è§å€¼0x200
 		if (shared_structure_.file_alignment != 0x200) {
 			if (shared_structure_.file_alignment != 0 &&
 			((shared_structure_.file_alignment & (shared_structure_.file_alignment - 1)) == 0)) {
@@ -1185,7 +1185,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 					)
 				);
 			}
-			// Òì³££ºfilealignment·ÇºÏ·¨Öµ
+			// å¼‚å¸¸ï¼šfilealignmentéåˆæ³•å€¼
 			else {
 				shared_structure_.file_alignment_isvalid = EleCorrectness::not_valid;
 				data_container.structures_attributes.optional_header_normal = false;
@@ -1200,8 +1200,8 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 			}
 		}
 
-		/* section_alignmentÖµ¼ìÑé */
-		// ¿ÉÒÉ£ºsectionalignment·Ç³£¼ûÖµ0x1000
+		/* section_alignmentå€¼æ£€éªŒ */
+		// å¯ç–‘ï¼šsectionalignmentéå¸¸è§å€¼0x1000
 		if (shared_structure_.section_alignment != 0x1000) {
 			if (shared_structure_.section_alignment != 0 && 
 			((shared_structure_.section_alignment & (shared_structure_.section_alignment - 1)) == 0)) {
@@ -1215,7 +1215,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 					)
 				);
 			}
-			// Òì³££ºsectionalignment·ÇºÏ·¨Öµ
+			// å¼‚å¸¸ï¼šsectionalignmentéåˆæ³•å€¼
 			else {
 				shared_structure_.section_alignment_isvalid = EleCorrectness::not_valid;
 				data_container.structures_attributes.optional_header_normal = false;
@@ -1230,10 +1230,10 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 			}
 		}
 
-		/* file_alignment¡¢section_alignmentÁªºÏ¼ìÑé */
+		/* file_alignmentã€section_alignmentè”åˆæ£€éªŒ */
 		if (shared_structure_.file_alignment_isvalid == EleCorrectness::valid && 
 		shared_structure_.section_alignment_isvalid == EleCorrectness::valid) {
-			// Òì³££ºsectionalignment < filealignment£¬²»·ûºÏ¹æ·¶ÒªÇó
+			// å¼‚å¸¸ï¼šsectionalignment < filealignmentï¼Œä¸ç¬¦åˆè§„èŒƒè¦æ±‚
 			if (shared_structure_.section_alignment < shared_structure_.file_alignment) {
 				shared_structure_.file_alignment_isvalid = EleCorrectness::not_valid;
 				shared_structure_.section_alignment_isvalid = EleCorrectness::not_valid;
@@ -1248,7 +1248,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 					)
 				);
 			}
-			// ¿ÉÒÉ£º¶ÔÆëÁ£¶È¹ıÓÚÕûÆë
+			// å¯ç–‘ï¼šå¯¹é½ç²’åº¦è¿‡äºæ•´é½
 			else if (shared_structure_.section_alignment == shared_structure_.file_alignment) {
 				data_container.structures_attributes.optional_header_normal = false;
 				result.information_list.push_back(
@@ -1266,8 +1266,8 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 			shared_structure_.section_alignment_isvalid = EleCorrectness::uncertain;
 		}
 
-		/* address_of_entrypointÖµ¼ìÑé */
-		// Òì³££ºaddressofentrypointÖµÎª0
+		/* address_of_entrypointå€¼æ£€éªŒ */
+		// å¼‚å¸¸ï¼šaddressofentrypointå€¼ä¸º0
 		if (shared_structure_.address_of_entrypoint == 0) {
 			shared_structure_.address_of_entrypoint_isvalid = EleCorrectness::not_valid;
 			data_container.structures_attributes.optional_header_normal = false;
@@ -1280,15 +1280,15 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 				)
 			);
 		}
-		/*½Ú¶ÔÆëÑéÖ¤ĞèÒª½áºÏfileºÍsectionalignment¼ÆËã
-		½ÚÇøÑéÖ¤ĞèÒªÖªµÀ½ÚÇø¾ßÌåÎ»ÖÃ£¬µØÖ·¼ÆËãĞèÒª½áºÏimagebase£¬´Ë´¦ÔİÊ±²»ÑéÖ¤*/
+		/*èŠ‚å¯¹é½éªŒè¯éœ€è¦ç»“åˆfileå’Œsectionalignmentè®¡ç®—
+		èŠ‚åŒºéªŒè¯éœ€è¦çŸ¥é“èŠ‚åŒºå…·ä½“ä½ç½®ï¼Œåœ°å€è®¡ç®—éœ€è¦ç»“åˆimagebaseï¼Œæ­¤å¤„æš‚æ—¶ä¸éªŒè¯*/
 
-		/* size_of_imageÖµ¼ìÑé */
+		/* size_of_imageå€¼æ£€éªŒ */
 		if (shared_structure_.section_alignment_isvalid == EleCorrectness::not_valid) {
 			data_container.structures_attributes.optional_header_normal = false;
 			shared_structure_.size_of_image_isvalid = EleCorrectness::uncertain;
 		}
-		// Òì³££ºsizeofimageÖµ·Çsectionalignment±¶Êı
+		// å¼‚å¸¸ï¼šsizeofimageå€¼ésectionalignmentå€æ•°
 		else if (shared_structure_.section_alignment != 0 
 			&& shared_structure_.size_of_image % shared_structure_.section_alignment != 0 ) {
 			shared_structure_.size_of_image_isvalid = EleCorrectness::not_valid;
@@ -1303,8 +1303,8 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 			);
 		}
 
-		/* address_of_entrypoint¡¢size_of_imageÁªºÏ¼ìÑé */
-		// Òì³££ºaddressofentrypointËùÊ¾µØÖ·³¬¹ıÄÚ´æ´óĞ¡
+		/* address_of_entrypointã€size_of_imageè”åˆæ£€éªŒ */
+		// å¼‚å¸¸ï¼šaddressofentrypointæ‰€ç¤ºåœ°å€è¶…è¿‡å†…å­˜å¤§å°
 		if (shared_structure_.address_of_entrypoint >= shared_structure_.size_of_image && shared_structure_.size_of_image_isvalid == EleCorrectness::valid) {
 			shared_structure_.address_of_entrypoint_isvalid = EleCorrectness::not_valid;
 			data_container.structures_attributes.optional_header_normal = false;
@@ -1315,13 +1315,13 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 				)
 			);
 		}
-		/* Ôİ¶¨ÇøÓò£ºaddressofentrypointÖ¸ÏòµÄ½ÚÇøÑéÖ¤ */
-		/* addressofentrypointÖ¸ÏòµÄ½ÚÇøÊôĞÔºÏ·¨ĞÔÑéÖ¤ */
-		/* AddressOfEntryPoint + ImageBaseÑéÖ¤Èë¿ÚµãµÄ¾ø¶ÔÄÚ´æµØÖ·ÊÇ·ñÓĞĞ§¡£µÈ£¬*/
-		/* Ôİ¶¨ÇøÓò£ºÒÔÉÏ×Ö¶Î·ÖÎöÒÔ¼°£¬³¤¶È¼ÆËã£¬ÒÔ¼°£¬ÑÓ³Ùµ¼Èë·ÖÎö */
+		/* æš‚å®šåŒºåŸŸï¼šaddressofentrypointæŒ‡å‘çš„èŠ‚åŒºéªŒè¯ */
+		/* addressofentrypointæŒ‡å‘çš„èŠ‚åŒºå±æ€§åˆæ³•æ€§éªŒè¯ */
+		/* AddressOfEntryPoint + ImageBaseéªŒè¯å…¥å£ç‚¹çš„ç»å¯¹å†…å­˜åœ°å€æ˜¯å¦æœ‰æ•ˆã€‚ç­‰ï¼Œ*/
+		/* æš‚å®šåŒºåŸŸï¼šä»¥ä¸Šå­—æ®µåˆ†æä»¥åŠï¼Œé•¿åº¦è®¡ç®—ï¼Œä»¥åŠï¼Œå»¶è¿Ÿå¯¼å…¥åˆ†æ */
 
-		/* dataderectory[5]Öµ¼ìÑé */
-		// ÆÕÍ¨ĞÅÏ¢£ºÎŞÏÔÊ½ÖØ¶¨Î»±í
+		/* dataderectory[5]å€¼æ£€éªŒ */
+		// æ™®é€šä¿¡æ¯ï¼šæ— æ˜¾å¼é‡å®šä½è¡¨
 		if (shared_structure_.relocation_table_RVA == 0) {
 			data_container.structures_attributes.optional_header_normal = false;
 			result.information_list.push_back(
@@ -1332,7 +1332,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 				)
 			);
 		}
-		// Òì³££ºdataderectory[5]->sizeÓëRVAÖµ²»Æ¥Åä
+		// å¼‚å¸¸ï¼šdataderectory[5]->sizeä¸RVAå€¼ä¸åŒ¹é…
 		else {
 			if (shared_structure_.relocation_table_size == 0) {
 				data_container.structures_attributes.optional_header_normal = false;
@@ -1345,7 +1345,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 					)
 				);
 			}
-			// Òì³££ºdataderectory[5]->virtualaddressËùÊ¾µØÖ·³¬¹ıÄÚ´æ´óĞ¡
+			// å¼‚å¸¸ï¼šdataderectory[5]->virtualaddressæ‰€ç¤ºåœ°å€è¶…è¿‡å†…å­˜å¤§å°
 			if (shared_structure_.relocation_table_RVA < 0x1000 ||
 				shared_structure_.relocation_table_RVA > 0x7FFFFFFF) {
 				data_container.structures_attributes.optional_header_normal = false;
@@ -1357,7 +1357,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 				);
 			}
 		}
-		// ¿ÉÒÉ£ºdataderectory[5]->virtualaddressÎ´°´ËÄ×Ö½Ú¶ÔÆë
+		// å¯ç–‘ï¼šdataderectory[5]->virtualaddressæœªæŒ‰å››å­—èŠ‚å¯¹é½
 		if ((shared_structure_.relocation_table_RVA & 0x3) != 0) {
 			data_container.structures_attributes.optional_header_normal = false;
 			result.information_list.push_back(
@@ -1369,8 +1369,8 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 			);
 		}
 
-		/* dataderectory[9]Öµ¼ìÑé */
-		// ÆÕÍ¨ĞÅÏ¢£ºÎŞÏÔÊ¾TLS±í
+		/* dataderectory[9]å€¼æ£€éªŒ */
+		// æ™®é€šä¿¡æ¯ï¼šæ— æ˜¾ç¤ºTLSè¡¨
 		if (shared_structure_.tls_table_RVA == 0) {
 			result.information_list.push_back(
 				detailed_information(
@@ -1380,7 +1380,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 				)
 			);
 		}
-		// Òì³££ºdataderectory[9]->sizeÓëRVAÖµ²»Ò»ÖÂ
+		// å¼‚å¸¸ï¼šdataderectory[9]->sizeä¸RVAå€¼ä¸ä¸€è‡´
 		else {
 			if (shared_structure_.tls_table_size == 0) {
 				data_container.structures_attributes.optional_header_normal = false;
@@ -1394,7 +1394,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 					)
 				);
 			}
-			// Òì³££ºdataderectory[9]->virtualaddressËùÊ¾µØÖ·³¬¹ıÄÚ´æ´óĞ¡
+			// å¼‚å¸¸ï¼šdataderectory[9]->virtualaddressæ‰€ç¤ºåœ°å€è¶…è¿‡å†…å­˜å¤§å°
 			if (shared_structure_.tls_table_RVA < 0x1000 || 
 			shared_structure_.tls_table_RVA > 0x7FFFFFFF) {
 				data_container.structures_attributes.optional_header_normal = false;
@@ -1407,7 +1407,7 @@ bool PEanalyzer::optional_header_analysis(Structuresults& data_container) {
 				);
 			}
 		}
-		// ¿ÉÒÉ£ºdataderectory[9]->virtualaddressÎ´°´ËÄ×Ö½Ú¶ÔÆë
+		// å¯ç–‘ï¼šdataderectory[9]->virtualaddressæœªæŒ‰å››å­—èŠ‚å¯¹é½
 		if ((shared_structure_.tls_table_RVA & 0x3) != 0) {
 			data_container.structures_attributes.optional_header_normal = false;
 			result.information_list.push_back(
@@ -1433,11 +1433,11 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 	data_container.structures_attributes.head_end_address = result.file_offset;
 	data_container.structures_attributes.section_start_address = result.file_offset;
 	
-	size_t read_offset_copy = read_offset_; // ¸´ÓÃ»º³åÇøÆ«ÒÆ±¸·İ
-	int section_error_status_code = 0;      // ²Î¿¼ database.cpp -> is_this_section_valid() º¯ÊıµÄ·µ»ØÖµ¶¨Òå
+	size_t read_offset_copy = read_offset_; // å¤ç”¨ç¼“å†²åŒºåç§»å¤‡ä»½
+	int section_error_status_code = 0;      // å‚è€ƒ database.cpp -> is_this_section_valid() å‡½æ•°çš„è¿”å›å€¼å®šä¹‰
 	bool range_sum = true;
 
-	/* µÚÒ»²ã´óÑ­»· »ùÓÚ¿íËÉÌõ¼şÊ×´ÎÉ¨Ãè½ÚÇøÊıÁ¿£¨shared_structure_.detected_section_count_£© */ 
+	/* ç¬¬ä¸€å±‚å¤§å¾ªç¯ åŸºäºå®½æ¾æ¡ä»¶é¦–æ¬¡æ‰«æèŠ‚åŒºæ•°é‡ï¼ˆshared_structure_.detected_section_count_ï¼‰ */ 
 	for (int i = 0; i < REASONABLE_MAX_SECTIONS; i++) {
 		SectionHeader current_section = {};
 
@@ -1447,7 +1447,7 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 				sizeof(SectionHeader));
 		}
 		else {
-			// ÁÙÊ±·ÖÎö»º³åÇø¶ÁÈ¡¸´ÓÃ»º³åÇøÊ±Æ«ÒÆÒì³£¡£
+			// ä¸´æ—¶åˆ†æç¼“å†²åŒºè¯»å–å¤ç”¨ç¼“å†²åŒºæ—¶åç§»å¼‚å¸¸ã€‚
 			data_container.crash_information_set(
 				pipeline_error_category::OFFSET_OUT_OF_RANGE,
 				"Analysis buffer offset out of range on shared buffer read.",
@@ -1468,13 +1468,13 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 		break;
 	}
 
-	/* µÚÒ»²ã´óÑ­»·½áÊøºó´¦Àí */
-	// ½ÚÇøÒòÇ°Ãæ×Ö¶Î´íÎó¶øµ¼ÖÂÎŞ·¨É¨Ãè£¬´Ë´¦Ö±½ÓÖĞÖ¹·ÖÎö½ÚÇøÍ·²¿·Ö£¬½öÊä³öÖÁ¿ÉÑ¡Í··ÖÎö½á¹û
+	/* ç¬¬ä¸€å±‚å¤§å¾ªç¯ç»“æŸåå¤„ç† */
+	// èŠ‚åŒºå› å‰é¢å­—æ®µé”™è¯¯è€Œå¯¼è‡´æ— æ³•æ‰«æï¼Œæ­¤å¤„ç›´æ¥ä¸­æ­¢åˆ†æèŠ‚åŒºå¤´éƒ¨åˆ†ï¼Œä»…è¾“å‡ºè‡³å¯é€‰å¤´åˆ†æç»“æœ
 	if (data_container.num_of_scanned_blocks < 5) {
 		return true;
 	}
 
-	// ÊıÁ¿Ã¬¶ÜÅĞ¶ÏÓëÖØÖÃ
+	// æ•°é‡çŸ›ç›¾åˆ¤æ–­ä¸é‡ç½®
 	bool has_contradiction = true;
 	int max_num = shared_structure_.detected_section_count;
 	int theoretical_max_sections = (shared_structure_.size_of_headers - (result.file_offset)) / 40;
@@ -1482,21 +1482,21 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 	shared_structure_.detected_section_count <= theoretical_max_sections) {
 		has_contradiction = false;
 	}
-	// Èç¹ûÊÇÒòÎªÉ¨Ãèµ½È«Áã½ÚÇøÍ·¶øÍ£Ö¹É¨ÃèµÄ£¬¿ÉÈÏÎªÊÇÉ¨ÃèÕı³£½áÊø£¬²»½øĞĞÊıÁ¿ÖØÖÃ
+	// å¦‚æœæ˜¯å› ä¸ºæ‰«æåˆ°å…¨é›¶èŠ‚åŒºå¤´è€Œåœæ­¢æ‰«æçš„ï¼Œå¯è®¤ä¸ºæ˜¯æ‰«ææ­£å¸¸ç»“æŸï¼Œä¸è¿›è¡Œæ•°é‡é‡ç½®
 	if (section_error_status_code != 6 && has_contradiction) {
 		if (theoretical_max_sections > max_num) { max_num = theoretical_max_sections; }
 		if (data_container.fileheader.NumberOfSections > max_num) { max_num = data_container.fileheader.NumberOfSections; }
 	}
-	// ÅÅ³ı¶ñÒâ¹¹ÔìµÄµÚÒ»¸ö½ÚÇøÈ«0µ¼ÖÂÉ¨ÃèÆ÷±ÀÀ£Çé¿ö
+	// æ’é™¤æ¶æ„æ„é€ çš„ç¬¬ä¸€ä¸ªèŠ‚åŒºå…¨0å¯¼è‡´æ‰«æå™¨å´©æºƒæƒ…å†µ
 	if (section_error_status_code == 6 && max_num == 0) {
 		max_num = data_container.fileheader.NumberOfSections != 0 ? data_container.fileheader.NumberOfSections : theoretical_max_sections;
 	}
 
-	/* µÚ¶ş²ã´óÑ­»· »ùÓÚÑÏ¸ñÌõ¼şÖØ¸´É¨Ãè½øĞĞÒì³£·ÖÎö */
-	read_offset_ = read_offset_copy; // ÖØÖÃ¸´ÓÃ»º³åÇøÖ¸Õë
+	/* ç¬¬äºŒå±‚å¤§å¾ªç¯ åŸºäºä¸¥æ ¼æ¡ä»¶é‡å¤æ‰«æè¿›è¡Œå¼‚å¸¸åˆ†æ */
+	read_offset_ = read_offset_copy; // é‡ç½®å¤ç”¨ç¼“å†²åŒºæŒ‡é’ˆ
 	for (size_t j = 0; j < max_num; j++) {
 		if (j == REASONABLE_MAX_SECTIONS) {
-			// ¼ì²âµ½¿ÉÄÜµÄ½ÚÇøÍ·ÊıÁ¿¹ı¶à£¬¹¤¾ß½«½ö·ÖÎöÖÁÇ°128¸ö½ÚÇøÍ·¡£
+			// æ£€æµ‹åˆ°å¯èƒ½çš„èŠ‚åŒºå¤´æ•°é‡è¿‡å¤šï¼Œå·¥å…·å°†ä»…åˆ†æè‡³å‰128ä¸ªèŠ‚åŒºå¤´ã€‚
 			result.additional_information.push_back("Detected excessive number of section headers; analysis limited to first 128 sections.");
 			// data_container.max_number_of_possible_sections = j;
 			data_container.out_range[4] = j;
@@ -1510,7 +1510,7 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 				sizeof(SectionHeader));
 		}
 		else {
-			// ÁÙÊ±·ÖÎö»º³åÇø¶ÁÈ¡¸´ÓÃ»º³åÇøÊ±Æ«ÒÆÒì³£¡£
+			// ä¸´æ—¶åˆ†æç¼“å†²åŒºè¯»å–å¤ç”¨ç¼“å†²åŒºæ—¶åç§»å¼‚å¸¸ã€‚
 			data_container.crash_information_set(
 				pipeline_error_category::OFFSET_OUT_OF_RANGE,
 				"Analysis buffer offset out of range on shared buffer read.",
@@ -1521,7 +1521,7 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 			return false;
 		}
 
-		/* Î±½ÚÇø¹ıÂË */
+		/* ä¼ªèŠ‚åŒºè¿‡æ»¤ */
 		if (current_section.VirtualSize == 0 && current_section.SizeOfRawData == 0 && current_section.PointerToRawData == 0) {
 			read_offset_ += sizeof(SectionHeader);
 			continue;
@@ -1530,15 +1530,15 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 		data_container.sectionheaders.push_back(current_section);
 
 		SectionInformation section_information_element;
-		data_container.section_attributes.push_back(section_information_element); // ´´½¨¼ÇÂ¼½ÚÇøÊôĞÔµÄ½á¹¹Ìå
-		section_characteristic_judge(current_section.Characteristics, data_container); // ¸ù¾İcharacteristicÅĞ¶Ï½ÚÇøÕ¹ÏÖµÄÊµ¼ÊÊôĞÔ²¢´æÈë½á¹¹Ìå
-		section_name_check(current_section.Name, current_section.Characteristics, result, j, data_container); // ¼ì²âName×Ö¶Î£¬Èç¹ûÎª³£¼ûÖµÔò±ê¼Ç¿ÉÄÜÊôĞÔ£¬²¢ÓëÉÏÊöÊôĞÔÅĞ¶Ï½á¹ûÁªºÏÅĞ¶Ï
-		// Èç¹ûName·Ç³£¼ûÖµ£¬ÔòÅĞ¶Ïcharacteristic±¾ÉíÊôĞÔ×éºÏÊÇ·ñÓĞÎÊÌâ
+		data_container.section_attributes.push_back(section_information_element); // åˆ›å»ºè®°å½•èŠ‚åŒºå±æ€§çš„ç»“æ„ä½“
+		section_characteristic_judge(current_section.Characteristics, data_container); // æ ¹æ®characteristicåˆ¤æ–­èŠ‚åŒºå±•ç°çš„å®é™…å±æ€§å¹¶å­˜å…¥ç»“æ„ä½“
+		section_name_check(current_section.Name, current_section.Characteristics, result, j, data_container); // æ£€æµ‹Nameå­—æ®µï¼Œå¦‚æœä¸ºå¸¸è§å€¼åˆ™æ ‡è®°å¯èƒ½å±æ€§ï¼Œå¹¶ä¸ä¸Šè¿°å±æ€§åˆ¤æ–­ç»“æœè”åˆåˆ¤æ–­
+		// å¦‚æœNameéå¸¸è§å€¼ï¼Œåˆ™åˆ¤æ–­characteristicæœ¬èº«å±æ€§ç»„åˆæ˜¯å¦æœ‰é—®é¢˜
 		if (!data_container.section_attributes[j].known_combination) {
 			section_characteristic_check(current_section.Characteristics, result, j, data_container);
 		}
 
-		// ÄÚ´æµØÖ·Çø¼ä¼ÇÂ¼
+		// å†…å­˜åœ°å€åŒºé—´è®°å½•
 		uint32_t t_imagebase;
 		switch (shared_structure_.bitness) {
 		case 32:
@@ -1551,12 +1551,12 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 			try {
 				t_imagebase = shared_structure_.imagebase32 == 0 ? shared_structure_.imagebase64 : shared_structure_.imagebase32;
 				if (t_imagebase == 0) {
-					// SharedStructure->bitnessÖµ³ö´í£¬ÎŞ·¨¶ÁÈ¡Æ«ÒÆÖµ¡£
+					// SharedStructure->bitnesså€¼å‡ºé”™ï¼Œæ— æ³•è¯»å–åç§»å€¼ã€‚
 					throw std::runtime_error("SharedStructure->bitness :value error, unable to read offset value.");
 				}
 			}
 			catch (std::runtime_error& e) {
-				/* Ôİ¶¨´¦Àí£¬ĞèÒªĞŞ¸Ä£¬²»Ó¦¸ÃÊÇoutputrange£¬½¨ÒéĞÂÔö±äÁ¿¼ÇÂ¼ºÏÀí½ÚÇøÊä³öÊıÁ¿ */
+				/* æš‚å®šå¤„ç†ï¼Œéœ€è¦ä¿®æ”¹ï¼Œä¸åº”è¯¥æ˜¯outputrangeï¼Œå»ºè®®æ–°å¢å˜é‡è®°å½•åˆç†èŠ‚åŒºè¾“å‡ºæ•°é‡ */
 				data_container.num_of_scanned_blocks = 4;
 				data_container.out_range[4] = j - 1 >= 0 ? j - 1 : 0;
 				return true;
@@ -1589,26 +1589,26 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 
 		std::string msg1, msg2;
 
-		// ÄÚ´æÇø¼äÂÒĞò¡¢ÖØµş¡¢¿Õ¶´¼ì²é
+		// å†…å­˜åŒºé—´ä¹±åºã€é‡å ã€ç©ºæ´æ£€æŸ¥
 		for (size_t j1 = 0; j1 < j; j1++) {
-			// ÄÚ´æ·Ö²¼ÖØµş+ÂÒĞòÉ¨Ãè
+			// å†…å­˜åˆ†å¸ƒé‡å +ä¹±åºæ‰«æ
 			int judgment_code = interval_relation_judgment(data_container.memory_interval_table[j1].begin, data_container.memory_interval_table[j1].end,
 				data_container.memory_interval_table[j].begin, data_container.memory_interval_table[j].end);
 			try {
 				if (judgment_code == 0) {
-					/*msg1 = "É¨ÃèÖÁsectionheader[" + std::to_string(j) + "]´¦ÀíÄÚ´æÇø¼äÇé¿öÊ±³öÏÖ²»ºÏÀí¼ÆËã·¶Î§»ò³öÏÖÎ´ÖªÇø¼ä×´Ì¬¡£";*/
+					/*msg1 = "æ‰«æè‡³sectionheader[" + std::to_string(j) + "]å¤„ç†å†…å­˜åŒºé—´æƒ…å†µæ—¶å‡ºç°ä¸åˆç†è®¡ç®—èŒƒå›´æˆ–å‡ºç°æœªçŸ¥åŒºé—´çŠ¶æ€ã€‚";*/
 					msg1 = "Scanning sectionheader[" + std::to_string(j) + "] for memory interval relation detected unreasonable calculation range or unknown interval status.";
 					throw std::runtime_error(msg1);
 				}
 			}
 			catch (std::runtime_error) {
-				/* Ôİ¶¨´¦Àí 
+				/* æš‚å®šå¤„ç† 
 				data_container.num_of_scanned_blocks_ = 4;*/
 				range_sum = false;
 				break;
 			}
 			if (judgment_code == -1) {
-				// ¾¯¸æ£ºÇø¼ä[j]µØÖ·¼ÆËã³öÏÖ¸ºÊı£¬´æÔÚ²»ºÏÀí¼ÆËã·¶Î§
+				// è­¦å‘Šï¼šåŒºé—´[j]åœ°å€è®¡ç®—å‡ºç°è´Ÿæ•°ï¼Œå­˜åœ¨ä¸åˆç†è®¡ç®—èŒƒå›´
 				result.information_list.push_back(
 					indexed_issue(
 						Core::Severity::SUSPICIOUS, "Section Header", j,
@@ -1617,8 +1617,8 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 					)
 				);
 			}
-			if (judgment_code == 2 || judgment_code == 5) { // ÓĞÖØµşÏÖÏó
-				// ¿ÉÒÉ£ºÇø¼ä[j]ËùÊ¾µÄÓ³ÉäÇø¼äÓë[j1]ËùÊ¾½ÚÇøÖØµş
+			if (judgment_code == 2 || judgment_code == 5) { // æœ‰é‡å ç°è±¡
+				// å¯ç–‘ï¼šåŒºé—´[j]æ‰€ç¤ºçš„æ˜ å°„åŒºé—´ä¸[j1]æ‰€ç¤ºèŠ‚åŒºé‡å 
 				msg1 = "There is overlap with the section area shown in [" + std::to_string(j1) + "] in the memory.";
 				result.information_list.push_back(
 					indexed_issue(
@@ -1628,8 +1628,8 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 					)
 				);
 			}
-			if (judgment_code == 4 || judgment_code == 6) { // ÓĞÂÒĞòÏÖÏó£¬ÂÒĞò¶¨ÒåÖ¸½ÚÇøºÍ½ÚÇøÍ·Ë³Ğò²»Ò»ÖÂ
-				// ¿ÉÒÉ£ºÇø¼ä[j]ËùÊ¾µÄÓ³ÉäÇø¼äÓë[j1]ËùÊ¾½ÚÇøÂÒĞò
+			if (judgment_code == 4 || judgment_code == 6) { // æœ‰ä¹±åºç°è±¡ï¼Œä¹±åºå®šä¹‰æŒ‡èŠ‚åŒºå’ŒèŠ‚åŒºå¤´é¡ºåºä¸ä¸€è‡´
+				// å¯ç–‘ï¼šåŒºé—´[j]æ‰€ç¤ºçš„æ˜ å°„åŒºé—´ä¸[j1]æ‰€ç¤ºèŠ‚åŒºä¹±åº
 				msg1 = "The section area shown in [" + std::to_string(j1) + "] is out of order in the memory.";
 				result.information_list.push_back(
 					indexed_issue(
@@ -1644,12 +1644,12 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 		if (data_container.num_of_scanned_blocks < 5) {
 			break;
 		}
-		// ÄÚ´æÇø¼äÅÅĞò
+		// å†…å­˜åŒºé—´æ’åº
 		if (max_num == j + 1 && !data_container.m_orderliness) {
 			interval_insertion_sort(data_container.memory_interval_table);
 		}
 		if (max_num == j + 1 && !interval_hole_scan(data_container.memory_interval_table)) {
-			// ¿ÉÒÉ£ºsectionheaderËùÊ¾½ÚÇøÔÚÄÚ´æÓ³ÉäÖĞ´æÔÚ¿Õ¶´ÏÖÏó
+			// å¯ç–‘ï¼šsectionheaderæ‰€ç¤ºèŠ‚åŒºåœ¨å†…å­˜æ˜ å°„ä¸­å­˜åœ¨ç©ºæ´ç°è±¡
 			result.information_list.push_back(
 				regular_issue(
 					Core::Severity::SUSPICIOUS, "Section Header",
@@ -1658,26 +1658,26 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 				)
 			);
 		}
-		// Íâ´æÇø¼äÂÒĞò¡¢ÖØµş¡¢¿Õ¶´¼ì²é
+		// å¤–å­˜åŒºé—´ä¹±åºã€é‡å ã€ç©ºæ´æ£€æŸ¥
 		for (size_t j2 = 0; j2 < j; j2++) {
-			// Íâ´æ·Ö²¼ÖØµş+ÂÒĞòÉ¨Ãè
+			// å¤–å­˜åˆ†å¸ƒé‡å +ä¹±åºæ‰«æ
 			int judgment_code = interval_relation_judgment(data_container.storage_interval_table[j2].begin, data_container.storage_interval_table[j2].end,
 				data_container.storage_interval_table[j].begin, data_container.storage_interval_table[j].end);
 			try {
 				if (judgment_code == 0) {
-					/* É¨ÃèÖÁsectionheader[j]´¦ÀíÄÚ´æÇø¼äÇé¿öÊ±³öÏÖ²»ºÏÀí¼ÆËã·¶Î§»ò³öÏÖÎ´ÖªÇø¼ä×´Ì¬¡£ */
+					/* æ‰«æè‡³sectionheader[j]å¤„ç†å†…å­˜åŒºé—´æƒ…å†µæ—¶å‡ºç°ä¸åˆç†è®¡ç®—èŒƒå›´æˆ–å‡ºç°æœªçŸ¥åŒºé—´çŠ¶æ€ã€‚ */
 					msg1 = "When scanning to sectionheader[" + std::to_string(j) + "] when processing the memory interval, an unreasonable calculation range or an unknown interval status appears.";
 					throw std::runtime_error(msg1);
 				}
 			}
 			catch (std::runtime_error) {
-				/* Ôİ¶¨´¦Àí 
+				/* æš‚å®šå¤„ç† 
 				data_container.num_of_scanned_blocks_ = 4;*/
 				range_sum = false;
 				break;
 			}
 			if (judgment_code == -1) {
-				// ¾¯¸æ£ºÇø¼ä[j]µØÖ·¼ÆËã³öÏÖ¸ºÊı£¬´æÔÚ²»ºÏÀí¼ÆËã·¶Î§
+				// è­¦å‘Šï¼šåŒºé—´[j]åœ°å€è®¡ç®—å‡ºç°è´Ÿæ•°ï¼Œå­˜åœ¨ä¸åˆç†è®¡ç®—èŒƒå›´
 				result.information_list.push_back(
 					indexed_issue(
 						Core::Severity::SUSPICIOUS, "Section Header", j,
@@ -1686,8 +1686,8 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 					)
 				);
 			}
-			if (judgment_code == 2 || judgment_code == 5) { // ÓĞÖØµşÏÖÏó
-				// ¿ÉÒÉ£ºÇø¼ä[j]ËùÊ¾µÄÍâ´æÇø¼äÓë[j2]ËùÊ¾½ÚÇøÖØµş
+			if (judgment_code == 2 || judgment_code == 5) { // æœ‰é‡å ç°è±¡
+				// å¯ç–‘ï¼šåŒºé—´[j]æ‰€ç¤ºçš„å¤–å­˜åŒºé—´ä¸[j2]æ‰€ç¤ºèŠ‚åŒºé‡å 
 				result.information_list.push_back(
 					indexed_issue(
 						Core::Severity::SUSPICIOUS, "Section Header", j,
@@ -1696,8 +1696,8 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 					)
 				);
 			}
-			if (judgment_code == 4 || judgment_code == 6) { // ÓĞÂÒĞòÏÖÏó
-				// ¿ÉÒÉ£ºÇø¼ä[j]ËùÊ¾µÄÍâ´æÇø¼äÓë[j2]ËùÊ¾½ÚÇøÂÒĞò
+			if (judgment_code == 4 || judgment_code == 6) { // æœ‰ä¹±åºç°è±¡
+				// å¯ç–‘ï¼šåŒºé—´[j]æ‰€ç¤ºçš„å¤–å­˜åŒºé—´ä¸[j2]æ‰€ç¤ºèŠ‚åŒºä¹±åº
 				result.information_list.push_back(
 					indexed_issue(
 						Core::Severity::SUSPICIOUS, "Section Header", j,
@@ -1715,7 +1715,7 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 			interval_insertion_sort(data_container.storage_interval_table);
 		}
 		if (max_num == j + 1 && !interval_hole_scan(data_container.storage_interval_table)) {
-			// ¿ÉÒÉ£ºsectionheaderËùÊ¾½ÚÇøÔÚÎÄ¼şÖĞ´æÔÚ¿Õ¶´ÏÖÏó
+			// å¯ç–‘ï¼šsectionheaderæ‰€ç¤ºèŠ‚åŒºåœ¨æ–‡ä»¶ä¸­å­˜åœ¨ç©ºæ´ç°è±¡
 			result.information_list.push_back(
 				regular_issue(
 					Core::Severity::SUSPICIOUS, "Section Header",
@@ -1725,9 +1725,9 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 			);
 		}
 
-		// Õï¶ÏÒì³£ÇøÓò£¨ÖÕÖ¹Ìõ¼ş£©
-		// µØÖ·ÎÊÌâºÍ×Ö¶ÎµÄ»ìºÏÎÊÌâ
-		// ÔÚ·Ç .bss¡¢.rdata ½Ú³öÏÖ VirtualSize ´óÓÚ SizeOfRawData ÏÖÏó
+		// è¯Šæ–­å¼‚å¸¸åŒºåŸŸï¼ˆç»ˆæ­¢æ¡ä»¶ï¼‰
+		// åœ°å€é—®é¢˜å’Œå­—æ®µçš„æ··åˆé—®é¢˜
+		// åœ¨é .bssã€.rdata èŠ‚å‡ºç° VirtualSize å¤§äº SizeOfRawData ç°è±¡
 		if (current_section.VirtualSize > current_section.SizeOfRawData &&
 			!(data_container.section_attributes[j].known_combination &&
 				(section_name_match(current_section.Name) == 6683 || section_name_match(current_section.Name) == 8268
@@ -1735,7 +1735,7 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 				)
 			) 
 		{
-			// ÇÒÁ½Õß²îÖµ´óÓÚ 4KB£¬±ê¼ÇÎª¿ÉÒÉ
+			// ä¸”ä¸¤è€…å·®å€¼å¤§äº 4KBï¼Œæ ‡è®°ä¸ºå¯ç–‘
 			if (current_section.VirtualSize - current_section.SizeOfRawData > 4096) {
 				result.information_list.push_back(
 					relationship_issue(
@@ -1747,7 +1747,7 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 					)
 				);
 			}
-			// ³¬³öÄÚ´æÒ³¶ÔÆë·¶Î§£¬´æÔÚÄÚ´æÎ´³õÊ¼»¯ÇøÓò
+			// è¶…å‡ºå†…å­˜é¡µå¯¹é½èŒƒå›´ï¼Œå­˜åœ¨å†…å­˜æœªåˆå§‹åŒ–åŒºåŸŸ
 			if (m_section_range.size > s_section_range.size) {
 				result.information_list.push_back(
 					detailed_information(
@@ -1758,17 +1758,17 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 				);
 			}
 		}
-		// VirtualSize Îª0µ« VirtualAddress ÓëÆäËû½ÚÖØµş
+		// VirtualSize ä¸º0ä½† VirtualAddress ä¸å…¶ä»–èŠ‚é‡å 
 		
-		// VirtualSize Óë SizeOfRawData ¾ùÎª0ÇÒ½ÚÇøÊôĞÔ°üº¬¿ÉÖ´ĞĞ/¿ÉĞ´
-		// ½ÚÇøÖØµş£¨VirtualAddress ¼ÆËãºó·¶Î§ÖØµş£©
-		//  VirtualAddress=0 ÇÒ·ÇµÚÒ»¸ö½ÚÇø
-		//SizeOfRawData=0 µ« VirtualSize>0 ÇÒ½ÚÇøÊôĞÔÒì³£
-		// SizeOfRawData Óë VirtualSize ¾ùÎª0
-		// ½ÚÇøÊı¾İÖØµş£¨PointerToRawData + SizeOfRawData ÖØµş£©
-		// ½ÚÇø¼äÎÄ¼şÊı¾İÖØµş
-		// PointerToRawData = 0£¨·ÇÌØÊâÇé¿ö£©
-		// Ö¸ÏòÎÄ¼şÄ©Î²Ö®ºó£¨µ«SizeOfRawData=0£©
+		// VirtualSize ä¸ SizeOfRawData å‡ä¸º0ä¸”èŠ‚åŒºå±æ€§åŒ…å«å¯æ‰§è¡Œ/å¯å†™
+		// èŠ‚åŒºé‡å ï¼ˆVirtualAddress è®¡ç®—åèŒƒå›´é‡å ï¼‰
+		//  VirtualAddress=0 ä¸”éç¬¬ä¸€ä¸ªèŠ‚åŒº
+		//SizeOfRawData=0 ä½† VirtualSize>0 ä¸”èŠ‚åŒºå±æ€§å¼‚å¸¸
+		// SizeOfRawData ä¸ VirtualSize å‡ä¸º0
+		// èŠ‚åŒºæ•°æ®é‡å ï¼ˆPointerToRawData + SizeOfRawData é‡å ï¼‰
+		// èŠ‚åŒºé—´æ–‡ä»¶æ•°æ®é‡å 
+		// PointerToRawData = 0ï¼ˆéç‰¹æ®Šæƒ…å†µï¼‰
+		// æŒ‡å‘æ–‡ä»¶æœ«å°¾ä¹‹åï¼ˆä½†SizeOfRawData=0ï¼‰
 
 		read_offset_ += sizeof(SectionHeader);
 		if (range_sum) {
@@ -1780,15 +1780,15 @@ bool PEanalyzer::section_headers_analysis(Structuresults& data_container) {
 	return true;
 }
 
-// µ¼Èë±í£¬data_container.out_range_[5]¡¢data_container.diarelist[5]
+// å¯¼å…¥è¡¨ï¼Œdata_container.out_range_[5]ã€data_container.diarelist[5]
 bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 	clear_buffer();
 	Diaresults result;
 
 	result.component_name = "IMAGE_IMPORT_DESCRIPTOR";
 
-	/* Ç°ÖÃ¹¤×÷£¬dataderectory[1]Öµ¼ìÑé */
-	// ¿ÉÒÉ£ºµ¼Èë±íÈ±Ê§
+	/* å‰ç½®å·¥ä½œï¼Œdataderectory[1]å€¼æ£€éªŒ */
+	// å¯ç–‘ï¼šå¯¼å…¥è¡¨ç¼ºå¤±
 	if (shared_structure_.import_table_RVA == 0) {
 		result.information_list.push_back(
 			detailed_information(
@@ -1799,7 +1799,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 		);
 		data_container.structures_attributes.import_descriptor_found = false;
 	}
-	// ¾¯¸æ£ºdataderectory[1]sizeÖµÎª0£¬µ«´æÔÚµ¼Èë±í
+	// è­¦å‘Šï¼šdataderectory[1]sizeå€¼ä¸º0ï¼Œä½†å­˜åœ¨å¯¼å…¥è¡¨
 	else {
 		if (shared_structure_.import_table_size == 0) {
 			result.information_list.push_back(
@@ -1813,7 +1813,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 			data_container.structures_attributes.optional_header_normal = false;
 		}
 
-		// ¾¯¸æ£ºdataderectory[1]->virtualaddressËùÊ¾µØÖ·³¬³öÄÚ´æ´óĞ¡
+		// è­¦å‘Šï¼šdataderectory[1]->virtualaddressæ‰€ç¤ºåœ°å€è¶…å‡ºå†…å­˜å¤§å°
 		if (shared_structure_.import_table_RVA < 0x1000 ||
 			shared_structure_.import_table_RVA > 0x7FFFFFFF) {
 			result.information_list.push_back(
@@ -1826,7 +1826,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 			data_container.structures_attributes.import_descriptor_found = false;
 		}
 
-		// ¿ÉÒÉ£ºdataderectory[1]->virtualaddressÎ´°´ËÄ×Ö½Ú¶ÔÆë
+		// å¯ç–‘ï¼šdataderectory[1]->virtualaddressæœªæŒ‰å››å­—èŠ‚å¯¹é½
 		if ((shared_structure_.import_table_RVA & 0x3) != 0) {
 			result.information_list.push_back(
 				detailed_information(
@@ -1839,8 +1839,8 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 		}
 	}
 
-	size_t qst_count = 0; // ÓĞ¼ÇÂ¼µÄÌõÄ¿ÊıÁ¿
-	// ¼ÆËãIMAGE_IMPORT_DESCRIPTORÆğÊ¼µØÖ·ÔÚÄÄ¸ö½Ú±í
+	size_t qst_count = 0; // æœ‰è®°å½•çš„æ¡ç›®æ•°é‡
+	// è®¡ç®—IMAGE_IMPORT_DESCRIPTORèµ·å§‹åœ°å€åœ¨å“ªä¸ªèŠ‚è¡¨
 	if (data_container.structures_attributes.import_descriptor_found) {
 		unsigned int index = 0;
 		bool found = false;
@@ -1861,7 +1861,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 			return true;
 		}
 
-		// Ìî³äÊı¾İ
+		// å¡«å……æ•°æ®
 		unsigned int descriptor_address =
 			shared_structure_.import_table_RVA -
 			data_container.sectionheaders[index].VirtualAddress +
@@ -1872,7 +1872,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 			pedata_.seekg(descriptor_address);
 			if (!pedata_) {
 				data_container.crash_information_set(
-					// ÎÄ¼şÁ÷Òì³££¬ÎÄ¼şÖ¸ÕëÒÆ¶¯Ê§°Ü£¬¿ÉÄÜÎÄ¼şÎ´ÕıÈ·´ò¿ª»òÒÑËğ»µ¡£
+					// æ–‡ä»¶æµå¼‚å¸¸ï¼Œæ–‡ä»¶æŒ‡é’ˆç§»åŠ¨å¤±è´¥ï¼Œå¯èƒ½æ–‡ä»¶æœªæ­£ç¡®æ‰“å¼€æˆ–å·²æŸåã€‚
 					pipeline_error_category::FILE_SEEK_FAILED,
 					"IMAGE_IMPORT_DESCRIPTOR: File stream exception, failed to move file pointer, \nthe file may not have been opened correctly or is corrupted."
 				);
@@ -1883,7 +1883,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 			pedata_.read(reinterpret_cast<char*>(mulbuffer_), read_bytes);
 			if (pedata_.gcount() != read_bytes) {
 				data_container.crash_information_set(
-					// ÎÄ¼şÁ÷¶ÁÈ¡Êı¾İµ½ÄÚ´æ»º³åÇøÊ§°Ü¡£
+					// æ–‡ä»¶æµè¯»å–æ•°æ®åˆ°å†…å­˜ç¼“å†²åŒºå¤±è´¥ã€‚
 					pipeline_error_category::FILE_READ_FAILED,
 					"IMAGE_IMPORT_DESCRIPTOR: Failed to read data from the file stream into the memory buffer."
 				);
@@ -1896,7 +1896,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 		data_container.structures_attributes.import_descriptor_start_address = descriptor_address;
 
 		size_t des_offset = 0;
-		size_t count = 0;     // É¨ÃèµÄµ¼Èë±íÏîÊı
+		size_t count = 0;     // æ‰«æçš„å¯¼å…¥è¡¨é¡¹æ•°
 		while (des_offset + sizeof(ImportDescriptor) <= read_bytes && 
 		data_container.import_descriptor.size() < REASONABLE_MAX_IMPORT_DESCRIPTORS){
 			ImportDescriptor current_descriptor;
@@ -1904,7 +1904,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 				mulbuffer_ + des_offset,
 				sizeof(ImportDescriptor));
 
-			// ½áÊø±êÖ¾
+			// ç»“æŸæ ‡å¿—
 			if (current_descriptor.FirstThunk == 0 &&
 				current_descriptor.ForwarderChain == 0 &&
 				current_descriptor.Name == 0 &&
@@ -1913,7 +1913,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 				break;
 			}
 
-			// ¾¯¸æ£ºName²»ÄÜÎª 0£¨Ã¿¸ö DLL ±ØĞëÓĞÃû×Ö£©
+			// è­¦å‘Šï¼šNameä¸èƒ½ä¸º 0ï¼ˆæ¯ä¸ª DLL å¿…é¡»æœ‰åå­—ï¼‰
 			if (current_descriptor.Name == 0) {
 				qst_count++;
 				result.information_list.push_back(
@@ -1924,7 +1924,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 					)
 				);
 			}
-			// Name±ØĞëÂäÔÚÄ³¸ö½ÚµÄ·¶Î§ÄÚ
+			// Nameå¿…é¡»è½åœ¨æŸä¸ªèŠ‚çš„èŒƒå›´å†…
 			if (current_descriptor.Name < data_container.structures_attributes.section_start_address ||
 			current_descriptor.Name >= data_container.structures_attributes.section_end_address) {
 				qst_count++;
@@ -1936,7 +1936,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 					)
 				);
 			}
-			// FirstThunkºÍOriginalFirstThunkÖÁÉÙÒ»¸ö·ÇÁã
+			// FirstThunkå’ŒOriginalFirstThunkè‡³å°‘ä¸€ä¸ªéé›¶
 			if (current_descriptor.FirstThunk == 0 || current_descriptor.OriginalFirstThunk == 0) {
 				if (current_descriptor.FirstThunk == 0 && current_descriptor.OriginalFirstThunk == 0) {
 					qst_count++;
@@ -1950,7 +1950,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 				}
 			}
 			else {
-				// Èç¹ûÁ½¸ö¶¼·ÇÁã£¬Í¨³£Ö¸Ïò²»Í¬Î»ÖÃ
+				// å¦‚æœä¸¤ä¸ªéƒ½éé›¶ï¼Œé€šå¸¸æŒ‡å‘ä¸åŒä½ç½®
 				if (current_descriptor.FirstThunk == current_descriptor.OriginalFirstThunk) {
 					qst_count++;
 					result.information_list.push_back(
@@ -1962,7 +1962,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 					);
 				}
 			}
-			// FirstThunk±ØĞëÂäÔÚÄ³¸ö½ÚµÄ·¶Î§ÄÚ
+			// FirstThunkå¿…é¡»è½åœ¨æŸä¸ªèŠ‚çš„èŒƒå›´å†…
 			if (current_descriptor.FirstThunk < data_container.structures_attributes.section_start_address ||
 			current_descriptor.FirstThunk >= data_container.structures_attributes.section_end_address) {
 				qst_count++;
@@ -1974,7 +1974,7 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 					)
 				);
 			}
-			// OriginalFirstThunk±ØĞëÂäÔÚÄ³¸ö½ÚµÄ·¶Î§ÄÚ
+			// OriginalFirstThunkå¿…é¡»è½åœ¨æŸä¸ªèŠ‚çš„èŒƒå›´å†…
 			if (current_descriptor.OriginalFirstThunk < data_container.structures_attributes.section_start_address ||
 			current_descriptor.OriginalFirstThunk >= data_container.structures_attributes.section_end_address) {
 				qst_count++;
@@ -1986,9 +1986,9 @@ bool PEanalyzer::import_descriptor_seeker(Structuresults& data_container) {
 					)
 				);
 			}
-			// Í¨³£Ó¦¸ÃÖ¸Ïò¿É¶Á½Ú£¨.rdata, .idata£©
+			// é€šå¸¸åº”è¯¥æŒ‡å‘å¯è¯»èŠ‚ï¼ˆ.rdata, .idataï¼‰
 			
-			// Thunk Êı×éÍ¨³£ÊÇ 4 ×Ö½Ú¶ÔÆë
+			// Thunk æ•°ç»„é€šå¸¸æ˜¯ 4 å­—èŠ‚å¯¹é½
 			if(current_descriptor.FirstThunk % 4 != 0 || current_descriptor.OriginalFirstThunk % 4 != 0) {
 				qst_count++;
 				result.information_list.push_back(

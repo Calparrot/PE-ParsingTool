@@ -1,4 +1,4 @@
-#ifndef UNICODE
+ï»¿#ifndef UNICODE
 #define UNICODE
 #endif 
 
@@ -10,7 +10,7 @@
 #include "database.h"
 #include "translator.h"
 
-/* ¹¤¾ßº¯Êı */
+/* å·¥å…·å‡½æ•° */
 std::wstring vector_to_hexstring(const std::vector<uint8_t>& data) {
     std::wstringstream wss;
     wss << std::hex << std::uppercase;
@@ -46,19 +46,19 @@ std::wstring degree_judgement(Core::Severity severity) {
 	std::wstring degree;
     switch (severity) {
     case Core::Severity::INFO_LOW:
-        degree = L"¡¾ĞÅÏ¢¡¿";
+        degree = L"ã€ä¿¡æ¯ã€‘";
         break;
     case Core::Severity::SUSPICIOUS:
-        degree = L"¡¾¿ÉÒÉ¡¿";
+        degree = L"ã€å¯ç–‘ã€‘";
         break;
     case Core::Severity::WARNING_MED:
-        degree = L"¡¾¾¯¸æ¡¿";
+        degree = L"ã€è­¦å‘Šã€‘";
         break;
     case Core::Severity::ERROR_HIGH:
-        degree = L"¡¾´íÎó¡¿";
+        degree = L"ã€é”™è¯¯ã€‘";
         break;
     default:
-        degree = L"¡¾Î´Öª¡¿";
+        degree = L"ã€æœªçŸ¥ã€‘";
         break;
 	}
 
@@ -81,7 +81,7 @@ std::wstring string_to_wstring(const std::string& str, UINT code_page) {
     return wstr;
 }
 
-/* ·­Òëº¯Êı */
+/* ç¿»è¯‘å‡½æ•° */
 std::wstring generate_file_display(const Structuresults& data_container) {
 	std::wstring source_file_information;
     std::wstring raw_data;
@@ -90,7 +90,7 @@ std::wstring generate_file_display(const Structuresults& data_container) {
     int temporary_address = 0;
     size_t j = 0;
 
-    // ÁÙÊ±·½°¸£¬½öÏÔÊ¾ÎÄ¼şÇ°1024×Ö½Ú£¬±ÜÃâ¿Ø¼şÎŞ·¨´¦Àí¹ı´óÊı¾İµ¼ÖÂ±ÀÀ£
+    // ä¸´æ—¶æ–¹æ¡ˆï¼Œä»…æ˜¾ç¤ºæ–‡ä»¶å‰1024å­—èŠ‚ï¼Œé¿å…æ§ä»¶æ— æ³•å¤„ç†è¿‡å¤§æ•°æ®å¯¼è‡´å´©æºƒ
     std::vector<uint8_t> test_data;
     if (data_container.source_file_data.size() > 1024) {
         test_data.assign(data_container.source_file_data.begin(),
@@ -144,9 +144,9 @@ std::wstring result_translator(Core::Diagnostic structured_results) {
     case Core::DiagCategory::ABNORMAL_LENGTH: {
 		individual_result += degree_judgement(structured_results.severity);
 		individual_result += string_to_wstring(structured_results.description);
-		individual_result += L"³¤¶ÈÒì³££¬Êµ¼Ê³¤¶È£º";
+		individual_result += L"é•¿åº¦å¼‚å¸¸ï¼Œå®é™…é•¿åº¦ï¼š";
         individual_result += std::to_wstring(structured_results.actual_value);
-		individual_result += L"×Ö½Ú";
+		individual_result += L"å­—èŠ‚";
         break;
     }
     case Core::DiagCategory::ADDITIONAL_INFORMATION: {
@@ -158,7 +158,7 @@ std::wstring result_translator(Core::Diagnostic structured_results) {
 		individual_result += string_to_wstring(structured_results.description);
 		individual_result += L" -> ";
 		individual_result += string_to_wstring(structured_results.field_name);
-		individual_result += L"µØÖ·³¬¹ıÎÄ¼ş/ÄÚ´æ·¶Î§£¬Öµ£º";
+		individual_result += L"åœ°å€è¶…è¿‡æ–‡ä»¶/å†…å­˜èŒƒå›´ï¼Œå€¼ï¼š";
 		individual_result += uint_to_hex_wstring(structured_results.address);
         break;
     }
@@ -167,7 +167,7 @@ std::wstring result_translator(Core::Diagnostic structured_results) {
 		individual_result += string_to_wstring(structured_results.description);
 		individual_result += L" -> ";
 		individual_result += string_to_wstring(structured_results.field_name);
-		individual_result += L"£º";
+		individual_result += L"ï¼š";
 		individual_result += string_to_wstring(structured_results.info1);
         break;
     }
@@ -176,7 +176,7 @@ std::wstring result_translator(Core::Diagnostic structured_results) {
 		individual_result += string_to_wstring(structured_results.description);
 		individual_result += L" -> ";
 		individual_result += string_to_wstring(structured_results.field_name);
-		individual_result += L"ËùÊ¾µØÖ·Òì³££¬Öµ£º";
+		individual_result += L"æ‰€ç¤ºåœ°å€å¼‚å¸¸ï¼Œå€¼ï¼š";
 		individual_result += uint_to_hex_wstring(structured_results.address);
         break;
     }
@@ -194,7 +194,7 @@ std::wstring result_translator(Core::Diagnostic structured_results) {
 		individual_result += string_to_wstring(structured_results.description);
 		individual_result += L" -> ";
 		individual_result += string_to_wstring(structured_results.field_name);
-		individual_result += L"×Ö¶ÎÖµÎŞĞ§£¬Êµ¼ÊÖµ£º";
+		individual_result += L"å­—æ®µå€¼æ— æ•ˆï¼Œå®é™…å€¼ï¼š";
 		individual_result += uint_to_hex_wstring(structured_results.actual_value);
         break;
     }
@@ -209,18 +209,18 @@ std::wstring result_translator(Core::Diagnostic structured_results) {
 		individual_result += string_to_wstring(structured_results.description);
 		individual_result += L" -> ";
 		individual_result += string_to_wstring(structured_results.field_name);
-		individual_result += L"Óë";
+		individual_result += L"ä¸";
 		individual_result += string_to_wstring(structured_results.compared_description);
 		individual_result += L" -> ";
 		individual_result += string_to_wstring(structured_results.compared_field_name);
-		individual_result += L"£º";
+		individual_result += L"ï¼š";
 		individual_result += string_to_wstring(structured_results.info1);
         break;
     }
     case Core::DiagCategory::STRUCTURE_MISSING: {
 		individual_result += degree_judgement(structured_results.severity);
 		individual_result += string_to_wstring(structured_results.description);
-		individual_result += L"ÇøÓòÈ±Ê§";
+		individual_result += L"åŒºåŸŸç¼ºå¤±";
         break;
     }
     case Core::DiagCategory::VALUE_MISMATCH: {
@@ -228,11 +228,11 @@ std::wstring result_translator(Core::Diagnostic structured_results) {
         individual_result += string_to_wstring(structured_results.description);
         individual_result += L" -> ";
         individual_result += string_to_wstring(structured_results.field_name);
-        individual_result += L"×Ö¶ÎÒì³££¬ÆÚÍû/ãĞÖµ/²Î¿¼Öµ£º";
+        individual_result += L"å­—æ®µå¼‚å¸¸ï¼ŒæœŸæœ›/é˜ˆå€¼/å‚è€ƒå€¼ï¼š";
         std::wstringstream wss;
         wss << std::hex << std::setw(16) << std::setfill(L'0') << structured_results.expected_value;
         individual_result += wss.str();
-        individual_result += L"£¬Êµ¼ÊÖµ£º";
+        individual_result += L"ï¼Œå®é™…å€¼ï¼š";
         wss << std::hex << std::setw(16) << std::setfill(L'0') << structured_results.actual_value;
         individual_result += wss.str();
     }
@@ -253,7 +253,7 @@ std::wstring scan_summary(const Structuresults& data_container) {
         }
     }
     else {
-        scan_results += L"ÎŞ·¨»ñÈ¡Êä³ö·¶Î§¡£";
+        scan_results += L"æ— æ³•è·å–è¾“å‡ºèŒƒå›´ã€‚";
     }
 
     return scan_results;
@@ -261,8 +261,8 @@ std::wstring scan_summary(const Structuresults& data_container) {
 
 std::wstring sctheader_summary(const Structuresults& data_container) {
     std::wstring sheader_results;
-	sheader_results += L"¡¾½ÚÇøÎÄ¼şµØÖ·±í¡¿\r\n";
-    sheader_results += L"ĞòºÅ |ÆğÊ¼Æ«ÒÆ |½áÊøÆ«ÒÆ£¨º¬¶ÔÆë£© |Êı¾İ³¤¶È |¶ÔÆë³¤¶È\r\n";
+	sheader_results += L"ã€èŠ‚åŒºæ–‡ä»¶åœ°å€è¡¨ã€‘\r\n";
+    sheader_results += L"åºå· |èµ·å§‹åç§» |ç»“æŸåç§»ï¼ˆå«å¯¹é½ï¼‰ |æ•°æ®é•¿åº¦ |å¯¹é½é•¿åº¦\r\n";
     for (size_t i = 0; i < data_container.storage_interval_table.size(); i++) {
         sheader_results += std::to_wstring(i + 1);
         sheader_results += L"     |";
@@ -276,8 +276,8 @@ std::wstring sctheader_summary(const Structuresults& data_container) {
         sheader_results += L"\r\n";
 	}
 
-	sheader_results += L"\r\n¡¾½ÚÇøÄÚ´æµØÖ·±í¡¿\r\n";
-    sheader_results += L"ĞòºÅ |ÆğÊ¼µØÖ· |½áÊøµØÖ·£¨º¬¶ÔÆë£© |Êı¾İ³¤¶È |¶ÔÆë³¤¶È \r\n";
+	sheader_results += L"\r\nã€èŠ‚åŒºå†…å­˜åœ°å€è¡¨ã€‘\r\n";
+    sheader_results += L"åºå· |èµ·å§‹åœ°å€ |ç»“æŸåœ°å€ï¼ˆå«å¯¹é½ï¼‰ |æ•°æ®é•¿åº¦ |å¯¹é½é•¿åº¦ \r\n";
     for (size_t i = 0; i < data_container.memory_interval_table.size(); i++) {
         sheader_results += std::to_wstring(i + 1);
         sheader_results += L"     |";
@@ -296,30 +296,30 @@ std::wstring sctheader_summary(const Structuresults& data_container) {
 
 std::wstring structure_display(const Structuresults& data_container, int select) {
     if (select < 1 || select > data_container.num_of_scanned_blocks) {
-		return L"Êä³ö·¶Î§Ö¸¶¨ÓĞÎó£¬ÎŞ·¨¶ÁÈ¡ĞÅÏ¢¡£";
+		return L"è¾“å‡ºèŒƒå›´æŒ‡å®šæœ‰è¯¯ï¼Œæ— æ³•è¯»å–ä¿¡æ¯ã€‚";
     }
 
 	std::wstring s_sum;
 
-    s_sum += L"¡¾½á¹¹»ù±¾ĞÅÏ¢¡¿\r\n";
+    s_sum += L"ã€ç»“æ„åŸºæœ¬ä¿¡æ¯ã€‘\r\n";
 
-    s_sum += L"½á¹¹Ãû³Æ  |";
+    s_sum += L"ç»“æ„åç§°  |";
     if(!data_container.diarelist[select - 1].component_name.empty()) {
         s_sum += string_to_wstring(data_container.diarelist[select - 1].component_name);
     }
-    s_sum += L"\r\nÆğÊ¼Æ«ÒÆ  |";
+    s_sum += L"\r\nèµ·å§‹åç§»  |";
     s_sum += uint_to_hex_wstring(data_container.diarelist[select - 1].file_offset);
-	s_sum += L"\r\nÊı¾İ³¤¶È  |";
+	s_sum += L"\r\næ•°æ®é•¿åº¦  |";
     s_sum += std::to_wstring(data_container.diarelist[select - 1].data_size);
-	s_sum += L"×Ö½Ú";
+	s_sum += L"å­—èŠ‚";
 
-    s_sum += L"\r\n\r\n¡¾×Ö¶ÎÒì³£ĞÅÏ¢¡¿\r\n";
+    s_sum += L"\r\n\r\nã€å­—æ®µå¼‚å¸¸ä¿¡æ¯ã€‘\r\n";
 
     if (data_container.diarelist[select - 1].information_list.size() == 0) {
-		s_sum += L"Ã»ÓĞÔÚ¸Ã½á¹¹ÖĞ·¢ÏÖÒì³££¡";
+		s_sum += L"æ²¡æœ‰åœ¨è¯¥ç»“æ„ä¸­å‘ç°å¼‚å¸¸ï¼";
     }
     else {
-        s_sum += L"×Ö¶ÎÃû³Æ    |×Ö¶ÎÖµ     |Æ«ÒÆ      |´æÔÚÒì³£|Òì³£ĞÅÏ¢    \r\n";
+        s_sum += L"å­—æ®µåç§°    |å­—æ®µå€¼     |åç§»      |å­˜åœ¨å¼‚å¸¸|å¼‚å¸¸ä¿¡æ¯    \r\n";
         for (size_t i = 0; i < data_container.diarelist[select - 1].information_list.size(); i++) {
             s_sum += string_to_wstring(data_container.diarelist[select - 1].information_list[i].field_name);
             s_sum += L"  |";

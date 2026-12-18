@@ -1,10 +1,10 @@
-#include <sstream>
+ï»¿#include <sstream>
 #include <string>
 
 #include "diagnostic_codes.h"
 
-// ´´½¨×Ö¶ÎÏà¹ØµÄÕï¶Ï£¬ÖØÔØVALUE_MISMATCH
-// ¡¾{severity}¡¿{description} -> {field_name}×Ö¶ÎÒì³££¬ÆÚÍû/ãĞÖµ/²Î¿¼Öµ£º{expected}£¬Êµ¼ÊÖµ£º{actual}
+// åˆ›å»ºå­—æ®µç›¸å…³çš„è¯Šæ–­ï¼Œé‡è½½VALUE_MISMATCH
+// ã€{severity}ã€‘{description} -> {field_name}å­—æ®µå¼‚å¸¸ï¼ŒæœŸæœ›/é˜ˆå€¼/å‚è€ƒå€¼ï¼š{expected}ï¼Œå®é™…å€¼ï¼š{actual}
 Core::Diagnostic value_mismatch(
 	Core::Severity severity, const std::string& field, const std::string& description,
     uint32_t expected, uint32_t actual, uint64_t offset
@@ -21,8 +21,8 @@ Core::Diagnostic value_mismatch(
     return d;
 }
 
-// ´´½¨×Ö¶ÎÏà¹ØµÄÕï¶Ï£¬ÖØÔØINVALID_VALUE
-// ¡¾{severity}¡¿{description} -> {field_name}×Ö¶ÎÖµÎŞĞ§£¬Êµ¼ÊÖµ£º{actual}
+// åˆ›å»ºå­—æ®µç›¸å…³çš„è¯Šæ–­ï¼Œé‡è½½INVALID_VALUE
+// ã€{severity}ã€‘{description} -> {field_name}å­—æ®µå€¼æ— æ•ˆï¼Œå®é™…å€¼ï¼š{actual}
 Core::Diagnostic invalid_value(
     Core::Severity severity, const std::string& field, const std::string& description,
     uint32_t actual, uint64_t offset, bool is_signature
@@ -38,8 +38,8 @@ Core::Diagnostic invalid_value(
     return d;
 }
 
-// ´´½¨µØÖ·Ïà¹ØµÄÕï¶Ï
-// ¡¾{severity}¡¿{description} -> {field_name}ËùÊ¾µØÖ·Òì³££¬Öµ£º0x{address}
+// åˆ›å»ºåœ°å€ç›¸å…³çš„è¯Šæ–­
+// ã€{severity}ã€‘{description} -> {field_name}æ‰€ç¤ºåœ°å€å¼‚å¸¸ï¼Œå€¼ï¼š0x{address}
 Core::Diagnostic excursion_anomaly(
     Core::Severity severity, const std::string& field, 
     const std::string& description, uint64_t address
@@ -54,8 +54,8 @@ Core::Diagnostic excursion_anomaly(
     return d;
 }
     
-// ´´½¨µØÖ·Ïà¹ØµÄÕï¶Ï
-// ¡¾{severity}¡¿{description} -> {field_name}µØÖ·³¬¹ıÎÄ¼ş/ÄÚ´æ·¶Î§£¬Öµ£º0x{address}
+// åˆ›å»ºåœ°å€ç›¸å…³çš„è¯Šæ–­
+// ã€{severity}ã€‘{description} -> {field_name}åœ°å€è¶…è¿‡æ–‡ä»¶/å†…å­˜èŒƒå›´ï¼Œå€¼ï¼š0x{address}
 Core::Diagnostic address_out_of_range(
     Core::Severity severity, const std::string& field,
     const std::string& description, uint64_t address
@@ -70,8 +70,8 @@ Core::Diagnostic address_out_of_range(
     return d;
 }
 
-// ´´½¨½á¹¹Ïà¹ØµÄÕï¶Ï
-// ¡¾{severity}¡¿{description}³¤¶ÈÒì³££¬Êµ¼Ê³¤¶È£º{actual}×Ö½Ú
+// åˆ›å»ºç»“æ„ç›¸å…³çš„è¯Šæ–­
+// ã€{severity}ã€‘{description}é•¿åº¦å¼‚å¸¸ï¼Œå®é™…é•¿åº¦ï¼š{actual}å­—èŠ‚
 Core::Diagnostic abnormal_length(
     Core::Severity severity, const std::string& description,
     uint32_t actual, uint64_t offset
@@ -86,8 +86,8 @@ Core::Diagnostic abnormal_length(
     return d;
 }
 
-// ´´½¨½á¹¹Ïà¹ØµÄÕï¶Ï
-// ¡¾{severity}¡¿{description}ÇøÓòÈ±Ê§
+// åˆ›å»ºç»“æ„ç›¸å…³çš„è¯Šæ–­
+// ã€{severity}ã€‘{description}åŒºåŸŸç¼ºå¤±
 Core::Diagnostic structure_missing(
     Core::Severity severity, const std::string& description
 ) {
@@ -99,8 +99,8 @@ Core::Diagnostic structure_missing(
     return d;
 }
 
-// ´´½¨×Ö¶ÎĞÅÏ¢Ïà¹ØµÄÕï¶Ï
-// ¡¾{severity}¡¿{description} -> {field_name}£º{info1}
+// åˆ›å»ºå­—æ®µä¿¡æ¯ç›¸å…³çš„è¯Šæ–­
+// ã€{severity}ã€‘{description} -> {field_name}ï¼š{info1}
 Core::Diagnostic detailed_information(
     Core::Severity severity, const std::string& field, const std::string& description,
     const std::string& info1, uint64_t offset
@@ -116,8 +116,8 @@ Core::Diagnostic detailed_information(
     return d;
 }
 
-// ´´½¨½á¹¹µØÖ·Ïà¹ØµÄÕï¶Ï
-// ¡¾{severity}¡¿{description}{info1}
+// åˆ›å»ºç»“æ„åœ°å€ç›¸å…³çš„è¯Šæ–­
+// ã€{severity}ã€‘{description}{info1}
 Core::Diagnostic regular_issue(
     Core::Severity severity, const std::string& description,
     const std::string& info1, uint64_t offset
@@ -132,8 +132,8 @@ Core::Diagnostic regular_issue(
     return d;
 }
 
-// ´´½¨½á¹¹µØÖ·Ïà¹ØµÄÕï¶Ï
-// ¡¾{severity}¡¿{description}[{index}]{info1}
+// åˆ›å»ºç»“æ„åœ°å€ç›¸å…³çš„è¯Šæ–­
+// ã€{severity}ã€‘{description}[{index}]{info1}
 Core::Diagnostic indexed_issue(
     Core::Severity severity, const std::string& description,
     size_t index, const std::string& info1, uint64_t offset
@@ -149,8 +149,8 @@ Core::Diagnostic indexed_issue(
     return d;
 }
 
-// ´´½¨¹ØÏµÏà¹ØµÄÕï¶Ï
-// ¡¾{severity}¡¿{description} -> {field_name}Óë{compared_description} -> {compared_field_name}£º{info1}
+// åˆ›å»ºå…³ç³»ç›¸å…³çš„è¯Šæ–­
+// ã€{severity}ã€‘{description} -> {field_name}ä¸{compared_description} -> {compared_field_name}ï¼š{info1}
 Core::Diagnostic relationship_issue(
     Core::Severity severity, const std::string& field, const std::string& description,
     const std::string& compared_field, const std::string& compared_description,
@@ -169,7 +169,7 @@ Core::Diagnostic relationship_issue(
     return d;
 }
 
-// ´´½¨¶îÍâĞÅÏ¢Ïà¹ØµÄÕï¶Ï
+// åˆ›å»ºé¢å¤–ä¿¡æ¯ç›¸å…³çš„è¯Šæ–­
 // {info2}
 Core::Diagnostic additional_information( const std::string& info2, uint64_t offset){
     Core::Diagnostic d;

@@ -1,4 +1,4 @@
-#include <string>
+ï»¿#include <string>
 #include <vector>
 #include <cstdint>
 #include <algorithm>
@@ -9,30 +9,30 @@
 
 /*
  * ============================================================================
- *  - FirstThunkPoint			FirstThunkµØÖ·½á¹¹Ìå£¬°üº¬Ä£¿éË÷ÒıºÍINT»òname×Ö·û´®µØÖ·
- *  - file_offset_calculate()	²»Í¬½Ú RVA ×ª RAW£¬ÊäÈëÎª RVA Êı×é£¬Êä³öÔ­µØ¸²¸ÇÎª RAW Êı×é
- *  - INT_division()			NTÊı×é»®·Öº¯Êı£¨ÕÒµ½½áÎ²²¢·µ»ØÊı×éÔªËØ¸öÊı£¬²»°üº¬½áÎ²È«0Êı×é£©·µ»ØÖµ0Îª²éÕÒÊ§°Ü£¬·µ»ØÖµ1ËµÃ÷±»»º³åÇø½Ø¶Ï
- *  - name_division()			Ä£¿éÃû»®·Öº¯Êı£¨ÕÒµ½½áÎ²²¢·µ»Ø×Ö·û´®£¬²»°üº¬½áÎ²'\0'£©·µ»ØÖµ""Îª²éÕÒÊ§°Ü
- *  - fill_thunk_data()		    Ìî³äÄ£¿éµÄINTÊı¾İ
+ *  - FirstThunkPoint			FirstThunkåœ°å€ç»“æ„ä½“ï¼ŒåŒ…å«æ¨¡å—ç´¢å¼•å’ŒINTæˆ–nameå­—ç¬¦ä¸²åœ°å€
+ *  - file_offset_calculate()	ä¸åŒèŠ‚ RVA è½¬ RAWï¼Œè¾“å…¥ä¸º RVA æ•°ç»„ï¼Œè¾“å‡ºåŸåœ°è¦†ç›–ä¸º RAW æ•°ç»„
+ *  - INT_division()			NTæ•°ç»„åˆ’åˆ†å‡½æ•°ï¼ˆæ‰¾åˆ°ç»“å°¾å¹¶è¿”å›æ•°ç»„å…ƒç´ ä¸ªæ•°ï¼Œä¸åŒ…å«ç»“å°¾å…¨0æ•°ç»„ï¼‰è¿”å›å€¼0ä¸ºæŸ¥æ‰¾å¤±è´¥ï¼Œè¿”å›å€¼1è¯´æ˜è¢«ç¼“å†²åŒºæˆªæ–­
+ *  - name_division()			æ¨¡å—ååˆ’åˆ†å‡½æ•°ï¼ˆæ‰¾åˆ°ç»“å°¾å¹¶è¿”å›å­—ç¬¦ä¸²ï¼Œä¸åŒ…å«ç»“å°¾'\0'ï¼‰è¿”å›å€¼""ä¸ºæŸ¥æ‰¾å¤±è´¥
+ *  - fill_thunk_data()		    å¡«å……æ¨¡å—çš„INTæ•°æ®
  * 
  * ============================================================================
  */
 
 struct FirstThunkPoint {
-	size_t module_idx; // Ã¿¸öÄ£¿éµÄË÷Òı
-	uint32_t addr;     // Ã¿¸öÄ£¿éµÄINT»òname×Ö·û´®µØÖ·
+	size_t module_idx; // æ¯ä¸ªæ¨¡å—çš„ç´¢å¼•
+	uint32_t addr;     // æ¯ä¸ªæ¨¡å—çš„INTæˆ–nameå­—ç¬¦ä¸²åœ°å€
 };
 
-/* ¹¤¾ßº¯Êı */
+/* å·¥å…·å‡½æ•° */
 static void file_offset_calculate(std::vector<FirstThunkPoint>& point, Structuresults& data_container){
 	if (point.empty()) {
 		return;
 	}
-	int cached_section_index = -1; // »º´æÉÏÒ»´ÎÃüÖĞµÄ½ÚË÷Òı
-	int idx = 0;                   // ÕıÔÚ×ª»»µÄ rva ÔÚÊı×éµÄË÷Òı
+	int cached_section_index = -1; // ç¼“å­˜ä¸Šä¸€æ¬¡å‘½ä¸­çš„èŠ‚ç´¢å¼•
+	int idx = 0;                   // æ­£åœ¨è½¬æ¢çš„ rva åœ¨æ•°ç»„çš„ç´¢å¼•
 
 	do {
-		// ÃüÖĞ»º´æ
+		// å‘½ä¸­ç¼“å­˜
 		if (cached_section_index >= 0 &&
 			point[idx].addr >= data_container.memory_interval_table[cached_section_index].begin &&
 			point[idx].addr < data_container.memory_interval_table[cached_section_index].end) {
@@ -42,7 +42,7 @@ static void file_offset_calculate(std::vector<FirstThunkPoint>& point, Structure
 			idx++;
 			continue;
 		}
-		// Î´ÃüÖĞ£¬±éÀú²éÕÒ
+		// æœªå‘½ä¸­ï¼Œéå†æŸ¥æ‰¾
 		int temp = 0;
 		for (; temp < data_container.memory_interval_table.size(); temp++) {
 			auto& range = data_container.memory_interval_table[temp];
@@ -55,7 +55,7 @@ static void file_offset_calculate(std::vector<FirstThunkPoint>& point, Structure
 				break;
 			}
 		}
-		// Ã»ÓĞÕÒµ½Æ¥ÅäµÄ½Ú£¬Ìø¹ı¸ÃµØÖ·
+		// æ²¡æœ‰æ‰¾åˆ°åŒ¹é…çš„èŠ‚ï¼Œè·³è¿‡è¯¥åœ°å€
 		if (temp >= data_container.memory_interval_table.size()) {
 			idx++;
 		}
@@ -127,7 +127,7 @@ static void fill_thunk_data(SecondaryRecord &container, size_t index,
 	}
 }
 
-/* ReInspectorÀà - public */
+/* ReInspectorç±» - public */
 bool ReInspector::dosheader_recheck(Structuresults& data_container) {
 	return true;
 }
@@ -149,21 +149,21 @@ bool ReInspector::section_headers_recheck(Structuresults& data_container) {
 }
 
 bool ReInspector::INT_extract(SecondaryRecord recheck_container, std::ifstream& recheck_pedata_, Structuresults& data_container) {
-	bool is_32bit = (data_container.comprehensive_info.file_identification == "32Î»");
-	bool is_64bit = (data_container.comprehensive_info.file_identification == "64Î»");
+	bool is_32bit = (data_container.comprehensive_info.file_identification == "32ä½");
+	bool is_64bit = (data_container.comprehensive_info.file_identification == "64ä½");
 	if (!is_32bit && !is_64bit) {
 		return false;
 	}
 	
-	const size_t buffer_size = 8192;               // »º³åÇø´óĞ¡
-	uint8_t buffer[buffer_size] = { 0 };           // 8KB »º³åÇø
+	const size_t buffer_size = 8192;               // ç¼“å†²åŒºå¤§å°
+	uint8_t buffer[buffer_size] = { 0 };           // 8KB ç¼“å†²åŒº
 
-	std::vector<FirstThunkPoint> first_thunk_addr; // ´øIMAGE_IMPORT_DESCRIPTORË³ĞòË÷Òı±ê¼ÇµÄOriginalFirstThunkÔ­Ê¼Êı¾İ
+	std::vector<FirstThunkPoint> first_thunk_addr; // å¸¦IMAGE_IMPORT_DESCRIPTORé¡ºåºç´¢å¼•æ ‡è®°çš„OriginalFirstThunkåŸå§‹æ•°æ®
 	first_thunk_addr.reserve(data_container.import_descriptor.size());
-	std::vector<uint32_t> t_first_thunk_addr;      // ²»´øË÷Òı±ê¼ÇµÄOriginalFirstThunk×ªRAWÊı¾İ
+	std::vector<uint32_t> t_first_thunk_addr;      // ä¸å¸¦ç´¢å¼•æ ‡è®°çš„OriginalFirstThunkè½¬RAWæ•°æ®
 	t_first_thunk_addr.reserve(data_container.import_descriptor.size());
 
-	// ÓÃÔ­Ê¼RVAÊı¾İÌî³ä first_thunk_addr
+	// ç”¨åŸå§‹RVAæ•°æ®å¡«å…… first_thunk_addr
 	for (size_t i = 0; i < data_container.import_descriptor.size(); i++) {
 		FirstThunkPoint temp_thunk_point = {};
 		temp_thunk_point.module_idx = i;
@@ -171,29 +171,29 @@ bool ReInspector::INT_extract(SecondaryRecord recheck_container, std::ifstream& 
 		first_thunk_addr.push_back(temp_thunk_point);
 	}
 
-	// first_thunk_addr ÄÚ RVA ×ª RAW£¨Ô­µØ¸²¸Ç£©
+	// first_thunk_addr å†… RVA è½¬ RAWï¼ˆåŸåœ°è¦†ç›–ï¼‰
 	file_offset_calculate(first_thunk_addr, data_container);
-	// first_thunk_addr °´µØÖ·ÉıĞòÅÅĞò
+	// first_thunk_addr æŒ‰åœ°å€å‡åºæ’åº
 	std::sort(first_thunk_addr.begin(), first_thunk_addr.end(),
 		[](const FirstThunkPoint& a, const FirstThunkPoint& b) {
 			return a.addr < b.addr;
 		});
 
-	// first_thunk_addr µØÖ·Êı¾İÌî³ä t_first_thunk_addr
+	// first_thunk_addr åœ°å€æ•°æ®å¡«å…… t_first_thunk_addr
 	for (size_t i = 0; i < data_container.import_descriptor.size(); i++) {
 		t_first_thunk_addr.push_back(first_thunk_addr[i].addr);
 	}
-	std::vector<RangeItem<uint32_t>> first_thunk_addr_clustering = cluster_int_pad(t_first_thunk_addr); // ¾ÛÀàµØÖ·¼ÆËã£¬¼õÉÙÎÄ¼şIO´ÎÊı
+	std::vector<RangeItem<uint32_t>> first_thunk_addr_clustering = cluster_int_pad(t_first_thunk_addr); // èšç±»åœ°å€è®¡ç®—ï¼Œå‡å°‘æ–‡ä»¶IOæ¬¡æ•°
 
 	size_t addr_idx = 0;
 	for (size_t i = 0; i < first_thunk_addr_clustering.size(); i++) {
 		std::fill(std::begin(buffer), std::end(buffer), 0);
 
-		// ·¶Î§Öµ
+		// èŒƒå›´å€¼
 		if (first_thunk_addr_clustering[i].is_range == true) {
 			uint32_t size = first_thunk_addr_clustering[i].end > first_thunk_addr_clustering[i].begin ?
 				first_thunk_addr_clustering[i].end - first_thunk_addr_clustering[i].begin : 0;
-			// Ò»¸ö»º³åÇø¿ÉÒÔ¶ÁÈ¡Íê
+			// ä¸€ä¸ªç¼“å†²åŒºå¯ä»¥è¯»å–å®Œ
 			if (size != 0 && size <= buffer_size
 			&& first_thunk_addr_clustering[i].end < data_container.comprehensive_info.file_size_copy) {
 				recheck_pedata_.seekg(first_thunk_addr_clustering[i].begin, std::ios::beg);
@@ -208,9 +208,9 @@ bool ReInspector::INT_extract(SecondaryRecord recheck_container, std::ifstream& 
 				while (addr_idx < first_thunk_addr.size()) {
 					if (first_thunk_addr[addr_idx].addr >= first_thunk_addr_clustering[i].begin
 					&& first_thunk_addr[addr_idx].addr < first_thunk_addr_clustering[i].end) {
-						size_t idx = first_thunk_addr[addr_idx].addr - first_thunk_addr_clustering[i].begin; // ÒÑÔÚifÖĞ¼ì²é£¬²»ÓÃµ£ĞÄÒç³ö·çÏÕ
+						size_t idx = first_thunk_addr[addr_idx].addr - first_thunk_addr_clustering[i].begin; // å·²åœ¨ifä¸­æ£€æŸ¥ï¼Œä¸ç”¨æ‹…å¿ƒæº¢å‡ºé£é™©
 						size_t thunk_length = INT_division(buffer, buffer_size, idx, is_32bit);
-						// £¡£¡£¡ÔİÎ´ÑéÖ¤Óë¿¼ÂÇ½Ø¶ÏÇé¿ö
+						// ï¼ï¼ï¼æš‚æœªéªŒè¯ä¸è€ƒè™‘æˆªæ–­æƒ…å†µ
 						/*if (is_32bit) {
 							auto& vec = recheck_container.in_module_info32[addr_idx].IMAGE_THUNK_DATA32;
 							vec.clear();
@@ -231,7 +231,7 @@ bool ReInspector::INT_extract(SecondaryRecord recheck_container, std::ifstream& 
 					}
 				}
 			}
-			// Ò»¸ö»º³åÇø¶Á²»ÏÂ
+			// ä¸€ä¸ªç¼“å†²åŒºè¯»ä¸ä¸‹
 			else {
 				auto ceil_div = [](uint32_t pre_read_bytes, size_t buffer_size) -> size_t {
 					return (static_cast<size_t>(pre_read_bytes) + buffer_size - 1) / buffer_size;
@@ -261,7 +261,7 @@ bool ReInspector::INT_extract(SecondaryRecord recheck_container, std::ifstream& 
 							&& first_thunk_addr[addr_idx].addr < first_thunk_addr_clustering[i].end) {
 							size_t idx = first_thunk_addr[addr_idx].addr - first_thunk_addr_clustering[i].begin - (num * buffer_size);
 							size_t thunk_length = INT_division(buffer, buffer_size, idx, is_32bit);
-							// £¡£¡£¡ÔİÎ´ÑéÖ¤Óë¿¼ÂÇ½Ø¶ÏÇé¿ö
+							// ï¼ï¼ï¼æš‚æœªéªŒè¯ä¸è€ƒè™‘æˆªæ–­æƒ…å†µ
 							/*if (is_32bit) {
 								auto& vec = recheck_container.in_module_info32[addr_idx].IMAGE_THUNK_DATA32;
 								vec.clear();
@@ -284,7 +284,7 @@ bool ReInspector::INT_extract(SecondaryRecord recheck_container, std::ifstream& 
 				}
 			}
 		}
-		// µ¥µãÖµ
+		// å•ç‚¹å€¼
 		else {
 			recheck_pedata_.seekg(first_thunk_addr_clustering[i].begin, std::ios::beg);
 			if (!recheck_pedata_) {
@@ -316,42 +316,42 @@ bool ReInspector::INT_extract(SecondaryRecord recheck_container, std::ifstream& 
 }
 
 bool ReInspector::module_name_extract(SecondaryRecord recheck_container, std::ifstream& recheck_pedata_, Structuresults& data_container) {
-	bool is_32bit = (data_container.comprehensive_info.file_identification == "32Î»");
-	bool is_64bit = (data_container.comprehensive_info.file_identification == "64Î»");
+	bool is_32bit = (data_container.comprehensive_info.file_identification == "32ä½");
+	bool is_64bit = (data_container.comprehensive_info.file_identification == "64ä½");
 	if (!is_32bit && !is_64bit) {
 		return false;
 	}
 
 	const size_t buffer_size = 4096;
-	uint8_t buffer[buffer_size] = { 0 }; // 4KB »º³åÇø£¬±ÜÃâÕ»ÉÏ·ÖÅä¹ı¶àµ¼ÖÂÕ»Òç³ö
+	uint8_t buffer[buffer_size] = { 0 }; // 4KB ç¼“å†²åŒºï¼Œé¿å…æ ˆä¸Šåˆ†é…è¿‡å¤šå¯¼è‡´æ ˆæº¢å‡º
 
 	std::vector<FirstThunkPoint> name_addr;
 	name_addr.reserve(data_container.import_descriptor.size());
-	for (size_t i = 0; i < data_container.import_descriptor.size(); i++) { // ÏÈÓÃÔ­Ê¼RVAÊı¾İÌî³äfirst_thunk_addr
+	for (size_t i = 0; i < data_container.import_descriptor.size(); i++) { // å…ˆç”¨åŸå§‹RVAæ•°æ®å¡«å……first_thunk_addr
 		FirstThunkPoint temp_thunk_point = {};
 		temp_thunk_point.module_idx = i;
 		temp_thunk_point.addr = data_container.import_descriptor[i].Name;
 		name_addr.push_back(temp_thunk_point);
 	}
-	file_offset_calculate(name_addr, data_container); // ÔÙ½« RVA ×ª RAW
+	file_offset_calculate(name_addr, data_container); // å†å°† RVA è½¬ RAW
 	std::sort(name_addr.begin(), name_addr.end(),
 		[](const FirstThunkPoint& a, const FirstThunkPoint& b) {
-			return a.addr < b.addr;  // °´ RAW µØÖ·ÉıĞòÅÅĞò
+			return a.addr < b.addr;  // æŒ‰ RAW åœ°å€å‡åºæ’åº
 		});
 
-	std::vector<uint32_t> t_name_addr; // ²»´øË÷Òı±ê¼ÇµÄOriginalFirstThunk×ªRAWÊı¾İ
+	std::vector<uint32_t> t_name_addr; // ä¸å¸¦ç´¢å¼•æ ‡è®°çš„OriginalFirstThunkè½¬RAWæ•°æ®
 	t_name_addr.reserve(data_container.import_descriptor.size());
-	for (size_t i = 0; i < data_container.import_descriptor.size(); i++) { // ÓÃÒÑ¾­×ªºÃµÄRAWÊı¾İÌî³ät_first_thunk_addr
+	for (size_t i = 0; i < data_container.import_descriptor.size(); i++) { // ç”¨å·²ç»è½¬å¥½çš„RAWæ•°æ®å¡«å……t_first_thunk_addr
 		t_name_addr.push_back(name_addr[i].addr);
 	}
-	std::vector<RangeItem<uint32_t>> name_addr_clustering = cluster_int_pad(t_name_addr); // ¾ÛÀàµØÖ·¼ÆËã£¬¼õÉÙÎÄ¼şIO´ÎÊı
+	std::vector<RangeItem<uint32_t>> name_addr_clustering = cluster_int_pad(t_name_addr); // èšç±»åœ°å€è®¡ç®—ï¼Œå‡å°‘æ–‡ä»¶IOæ¬¡æ•°
 
 	for (size_t i = 0; i < name_addr_clustering.size(); i++) {
 		std::fill(std::begin(buffer), std::end(buffer), 0);
-		if (name_addr_clustering[i].is_range == true) { // ·¶Î§Öµ
+		if (name_addr_clustering[i].is_range == true) { // èŒƒå›´å€¼
 			uint32_t size = name_addr_clustering[i].end > name_addr_clustering[i].begin ?
-				name_addr_clustering[i].end - name_addr_clustering[i].begin : 0; // Çø¼ä·¶Î§´óĞ¡
-			// Ò»¸ö»º³åÇø¿ÉÒÔ¶ÁÈ¡Íê
+				name_addr_clustering[i].end - name_addr_clustering[i].begin : 0; // åŒºé—´èŒƒå›´å¤§å°
+			// ä¸€ä¸ªç¼“å†²åŒºå¯ä»¥è¯»å–å®Œ
 			if (size != 0 && size <= buffer_size
 				&& name_addr_clustering[i].end < data_container.comprehensive_info.file_size_copy) {
 				recheck_pedata_.seekg(name_addr_clustering[i].begin, std::ios::beg);
@@ -364,7 +364,7 @@ bool ReInspector::module_name_extract(SecondaryRecord recheck_container, std::if
 				}
 
 			}
-			// Ò»¸ö»º³åÇø¶Á²»ÏÂ
+			// ä¸€ä¸ªç¼“å†²åŒºè¯»ä¸ä¸‹
 			else {
 				auto ceil_div = [](uint32_t pre_read_bytes, size_t buffer_size) -> size_t {
 					return (static_cast<size_t>(pre_read_bytes) + buffer_size - 1) / buffer_size;
@@ -391,7 +391,7 @@ bool ReInspector::module_name_extract(SecondaryRecord recheck_container, std::if
 				}
 			}
 		}
-		else { // µ¥µãÖµ
+		else { // å•ç‚¹å€¼
 			recheck_pedata_.seekg(name_addr_clustering[i].begin, std::ios::beg);
 			if (!recheck_pedata_) {
 				return false;

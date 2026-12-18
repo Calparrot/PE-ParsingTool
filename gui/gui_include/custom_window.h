@@ -1,45 +1,45 @@
-#pragma once
+ï»¿#pragma once
 #include <Windows.h>
 #include <string>
 
 /*
 * ============================================================================
-*  ×Ô¶¨Òå¿Ø¼şÊı¾İ¸½¼ÓÄ£¿é - ÀàĞÍËÙ²é
+*  è‡ªå®šä¹‰æ§ä»¶æ•°æ®é™„åŠ æ¨¡å— - ç±»å‹é€ŸæŸ¥
 * ============================================================================
 * 
-*  STRUCTS£¨½á¹¹Ìå£©
-*  - EditCustomData             ÎªEDIT¿Ø¼ş¸½¼Ó×Ô¶¨ÒåÊı¾İ
+*  STRUCTSï¼ˆç»“æ„ä½“ï¼‰
+*  - EditCustomData             ä¸ºEDITæ§ä»¶é™„åŠ è‡ªå®šä¹‰æ•°æ®
 * 
-*  CALLBACK FUNCTIONS£¨»Øµ÷º¯Êı£©
-*  - EditWithDataProc           ÎªEDIT¿Ø¼ş¸½¼Ó×Ô¶¨ÒåÊı¾İµÄ×ÓÀà»¯´°¿Ú¹ı³Ì
-*  - CreateEditWithData         ´´½¨EDIT¿Ø¼ş²¢¸½¼Ó×Ô¶¨ÒåÊı¾İ
+*  CALLBACK FUNCTIONSï¼ˆå›è°ƒå‡½æ•°ï¼‰
+*  - EditWithDataProc           ä¸ºEDITæ§ä»¶é™„åŠ è‡ªå®šä¹‰æ•°æ®çš„å­ç±»åŒ–çª—å£è¿‡ç¨‹
+*  - CreateEditWithData         åˆ›å»ºEDITæ§ä»¶å¹¶é™„åŠ è‡ªå®šä¹‰æ•°æ®
 * 
 * ============================================================================
 */
 
-// ÎªEDIT¿Ø¼ş¸½¼Ó×Ô¶¨ÒåÊı¾İ
+// ä¸ºEDITæ§ä»¶é™„åŠ è‡ªå®šä¹‰æ•°æ®
 struct EditCustomData {
     int editId;
     std::wstring customData;
     void (*onTextChanged)(HWND, const std::wstring&);
 };
 
-// ´´½¨EDIT²¢¸½¼ÓÊı¾İ
+// åˆ›å»ºEDITå¹¶é™„åŠ æ•°æ®
 HWND CreateEditWithData(HWND parent, int id, int x, int y, int w, int h) {
     HWND hEdit = CreateWindow(L"EDIT", L"",
         WS_CHILD | WS_VISIBLE | WS_BORDER,
         x, y, w, h, parent, (HMENU)id,
         GetModuleHandle(NULL), NULL);
 
-    // ´´½¨²¢´æ´¢Êı¾İ
+    // åˆ›å»ºå¹¶å­˜å‚¨æ•°æ®
     EditCustomData* pData = new EditCustomData;
     pData->editId = id;
     pData->onTextChanged = nullptr;
 
-    // ´æ´¢µ½´°¿ÚÊôĞÔ£¨ÍÆ¼ö£¬ÒòÎª²»»á¸ÉÈÅ´°¿Ú¹ı³Ì£©
+    // å­˜å‚¨åˆ°çª—å£å±æ€§ï¼ˆæ¨èï¼Œå› ä¸ºä¸ä¼šå¹²æ‰°çª—å£è¿‡ç¨‹ï¼‰
     SetProp(hEdit, L"CustomData", (HANDLE)pData);
 
-    // ×ÓÀà»¯ÒÔ´¦ÀíÏûÏ¢
+    // å­ç±»åŒ–ä»¥å¤„ç†æ¶ˆæ¯
     SetWindowSubclass(hEdit, EditWithDataProc, 0, 0);
 
     return hEdit;

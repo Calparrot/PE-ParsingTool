@@ -1,104 +1,104 @@
-#pragma once
+ï»¿#pragma once
 #include <cstdint>
 #include <string>
 
 /*
  * ============================================================================
- *  Õï¶ÏÊı¾İ¶¨ÒåÄ£°å - ÀàĞÍËÙ²é
+ *  è¯Šæ–­æ•°æ®å®šä¹‰æ¨¡æ¿ - ç±»å‹é€ŸæŸ¥
  * ============================================================================
  * 
- *  STRUCTS£¨½á¹¹Ìå£©
- *  - Object        Õï¶Ï¶ÔÏóÃ¶¾Ù
- *  - Severity      ÑÏÖØ³Ì¶ÈÃ¶¾Ù
- *  - DiagCategory  Õï¶ÏÀà±ğÃ¶¾Ù
- *  - Diagnostic    ¶ÔÏóÕï¶Ï½á¹ûËùÔÚ±³¾°ÒÔ¼°°üº¬µÄÕï¶ÏĞÅÏ¢
+ *  STRUCTSï¼ˆç»“æ„ä½“ï¼‰
+ *  - Object        è¯Šæ–­å¯¹è±¡æšä¸¾
+ *  - Severity      ä¸¥é‡ç¨‹åº¦æšä¸¾
+ *  - DiagCategory  è¯Šæ–­ç±»åˆ«æšä¸¾
+ *  - Diagnostic    å¯¹è±¡è¯Šæ–­ç»“æœæ‰€åœ¨èƒŒæ™¯ä»¥åŠåŒ…å«çš„è¯Šæ–­ä¿¡æ¯
  * 
- *  FUNCTIONS£¨º¯Êı£©
- *  - value_mismatch()          ×Ö¶ÎÖµ²»Æ¥ÅäÇé¿öÌî³äÄ£°å
- *  - invalid_value()           ×Ö¶ÎÖµÎŞĞ§Çé¿öÌî³äÄ£°å
- *  - excursion_anomaly()       ×Ö¶ÎËùÊ¾µØÖ·Òì³£Çé¿öÌî³äÄ£°å
- *  - address_out_of_range()    ×Ö¶ÎËùÊ¾µØÖ·³¬³ö·¶Î§Çé¿öÌî³äÄ£°å
- *  - abnormal_length()         ½á¹¹³¤¶ÈÒì³£Çé¿öÌî³äÄ£°å
- *  - structure_missing()       ½á¹¹È±Ê§Çé¿öÌî³äÄ£°å
- *  - detailed_information()    ×Ö¶ÎËùÊ¾ĞÅÏ¢Çé¿öÌî³äÄ£°å
- *  - regular_issue()           ½á¹¹µØÖ·Òì³££¨³£¹æ£©Çé¿öÌî³äÄ£°å
- *  - indexed_issue()           ½á¹¹µØÖ·Òì³££¨Ë÷Òı£©Çé¿öÌî³äÄ£°å
- *  - relationship_issue()      ×Ö¶Î¹ØÏµÒì³£Çé¿öÌî³äÄ£°å
- *  - additional_information()  ¶îÍâĞÅÏ¢Çé¿öÌî³äÄ£°å
+ *  FUNCTIONSï¼ˆå‡½æ•°ï¼‰
+ *  - value_mismatch()          å­—æ®µå€¼ä¸åŒ¹é…æƒ…å†µå¡«å……æ¨¡æ¿
+ *  - invalid_value()           å­—æ®µå€¼æ— æ•ˆæƒ…å†µå¡«å……æ¨¡æ¿
+ *  - excursion_anomaly()       å­—æ®µæ‰€ç¤ºåœ°å€å¼‚å¸¸æƒ…å†µå¡«å……æ¨¡æ¿
+ *  - address_out_of_range()    å­—æ®µæ‰€ç¤ºåœ°å€è¶…å‡ºèŒƒå›´æƒ…å†µå¡«å……æ¨¡æ¿
+ *  - abnormal_length()         ç»“æ„é•¿åº¦å¼‚å¸¸æƒ…å†µå¡«å……æ¨¡æ¿
+ *  - structure_missing()       ç»“æ„ç¼ºå¤±æƒ…å†µå¡«å……æ¨¡æ¿
+ *  - detailed_information()    å­—æ®µæ‰€ç¤ºä¿¡æ¯æƒ…å†µå¡«å……æ¨¡æ¿
+ *  - regular_issue()           ç»“æ„åœ°å€å¼‚å¸¸ï¼ˆå¸¸è§„ï¼‰æƒ…å†µå¡«å……æ¨¡æ¿
+ *  - indexed_issue()           ç»“æ„åœ°å€å¼‚å¸¸ï¼ˆç´¢å¼•ï¼‰æƒ…å†µå¡«å……æ¨¡æ¿
+ *  - relationship_issue()      å­—æ®µå…³ç³»å¼‚å¸¸æƒ…å†µå¡«å……æ¨¡æ¿
+ *  - additional_information()  é¢å¤–ä¿¡æ¯æƒ…å†µå¡«å……æ¨¡æ¿
  * 
  * ============================================================================
  */
 
 namespace Core {
     enum class Object : uint8_t {
-        SIGNATURE,            // Ç©Ãû
-        FIELD,                // ×Ö¶Î±¾Éí
-        ADDRESS_IN_FIELD,     // ¸ù¾İ×Ö¶Î¼ÆËã³öµÄµØÖ·£¨ÊÊÓÃÓÚ¼òµ¥Çé¿ö£©
-        STRUCTURE,            // ½á¹¹
-        INFORMATION_IN_FIELD, // ×Ö¶ÎËùÊ¾µÄĞÅÏ¢
-		STRUCTURE_ADDRESS,    // ½á¹¹µØÖ·£¨ÊÊÓÃÓÚ¸´ÔÓÇé¿ö£©
-		DEFAULT_OBJECT        // Ä¬ÈÏ¶ÔÏó£¨ÓÃÓÚ³õÊ¼»¯³ÉÔ±±äÁ¿£©
+        SIGNATURE,            // ç­¾å
+        FIELD,                // å­—æ®µæœ¬èº«
+        ADDRESS_IN_FIELD,     // æ ¹æ®å­—æ®µè®¡ç®—å‡ºçš„åœ°å€ï¼ˆé€‚ç”¨äºç®€å•æƒ…å†µï¼‰
+        STRUCTURE,            // ç»“æ„
+        INFORMATION_IN_FIELD, // å­—æ®µæ‰€ç¤ºçš„ä¿¡æ¯
+		STRUCTURE_ADDRESS,    // ç»“æ„åœ°å€ï¼ˆé€‚ç”¨äºå¤æ‚æƒ…å†µï¼‰
+		DEFAULT_OBJECT        // é»˜è®¤å¯¹è±¡ï¼ˆç”¨äºåˆå§‹åŒ–æˆå‘˜å˜é‡ï¼‰
     };
 
     enum class Severity : uint8_t {
-        INFO_LOW,             // ÆÕÍ¨ĞÅÏ¢
-        SUSPICIOUS,           // ¿ÉÒÉ
-        WARNING_MED,          // ¾¯¸æ
-        ERROR_HIGH,           // ´íÎó
-		DEEAULT_SEVERITY      // Ä¬ÈÏÑÏÖØ³Ì¶È£¨ÓÃÓÚ³õÊ¼»¯³ÉÔ±±äÁ¿£©
+        INFO_LOW,             // æ™®é€šä¿¡æ¯
+        SUSPICIOUS,           // å¯ç–‘
+        WARNING_MED,          // è­¦å‘Š
+        ERROR_HIGH,           // é”™è¯¯
+		DEEAULT_SEVERITY      // é»˜è®¤ä¸¥é‡ç¨‹åº¦ï¼ˆç”¨äºåˆå§‹åŒ–æˆå‘˜å˜é‡ï¼‰
     };
 
     enum class DiagCategory : uint8_t {
-        /* Ç©Ãû£¨SIGNATURE£©¡¢×Ö¶Î±¾Éí£¨FIELD£© */
-        VALUE_MISMATCH,         // ¡¾{severity}¡¿{description} -> {field_name}×Ö¶ÎÒì³££¬ÆÚÍû/ãĞÖµ/²Î¿¼Öµ£º{expected}£¬Êµ¼ÊÖµ£º{actual}
-		INVALID_VALUE,		    // ¡¾{severity}¡¿{description} -> {field_name}×Ö¶ÎÖµÎŞĞ§£¬Êµ¼ÊÖµ£º{actual}
+        /* ç­¾åï¼ˆSIGNATUREï¼‰ã€å­—æ®µæœ¬èº«ï¼ˆFIELDï¼‰ */
+        VALUE_MISMATCH,         // ã€{severity}ã€‘{description} -> {field_name}å­—æ®µå¼‚å¸¸ï¼ŒæœŸæœ›/é˜ˆå€¼/å‚è€ƒå€¼ï¼š{expected}ï¼Œå®é™…å€¼ï¼š{actual}
+		INVALID_VALUE,		    // ã€{severity}ã€‘{description} -> {field_name}å­—æ®µå€¼æ— æ•ˆï¼Œå®é™…å€¼ï¼š{actual}
         
-        /* ¸ù¾İ×Ö¶Î¼ÆËã³öµÄµØÖ·£¨ADDRESS_IN_FIELD£© */
-        EXCURSION_ANOMALY,      // ¡¾{severity}¡¿{description} -> {field_name}ËùÊ¾µØÖ·Òì³££¬Öµ£º0x{address}
-        ADDRESS_OUT_OF_RANGE,   // ¡¾{severity}¡¿{description} -> {field_name}µØÖ·³¬¹ıÎÄ¼ş/ÄÚ´æ·¶Î§£¬Öµ£º0x{address}
+        /* æ ¹æ®å­—æ®µè®¡ç®—å‡ºçš„åœ°å€ï¼ˆADDRESS_IN_FIELDï¼‰ */
+        EXCURSION_ANOMALY,      // ã€{severity}ã€‘{description} -> {field_name}æ‰€ç¤ºåœ°å€å¼‚å¸¸ï¼Œå€¼ï¼š0x{address}
+        ADDRESS_OUT_OF_RANGE,   // ã€{severity}ã€‘{description} -> {field_name}åœ°å€è¶…è¿‡æ–‡ä»¶/å†…å­˜èŒƒå›´ï¼Œå€¼ï¼š0x{address}
         
-        /* ½á¹¹£¨STRUCTURE£© */
-        ABNORMAL_LENGTH,        // ¡¾{severity}¡¿{description}³¤¶ÈÒì³££¬Êµ¼Ê³¤¶È£º{actual}×Ö½Ú
-        STRUCTURE_MISSING,      // ¡¾{severity}¡¿{description}ÇøÓòÈ±Ê§
+        /* ç»“æ„ï¼ˆSTRUCTUREï¼‰ */
+        ABNORMAL_LENGTH,        // ã€{severity}ã€‘{description}é•¿åº¦å¼‚å¸¸ï¼Œå®é™…é•¿åº¦ï¼š{actual}å­—èŠ‚
+        STRUCTURE_MISSING,      // ã€{severity}ã€‘{description}åŒºåŸŸç¼ºå¤±
         
-        /* ×Ö¶ÎËùÊ¾µÄĞÅÏ¢£¨INFORMATION_IN_FIELD£© */
-        DETAILED_INFORMATION,   // ¡¾{severity}¡¿{description} -> {field_name}£º{info1}
+        /* å­—æ®µæ‰€ç¤ºçš„ä¿¡æ¯ï¼ˆINFORMATION_IN_FIELDï¼‰ */
+        DETAILED_INFORMATION,   // ã€{severity}ã€‘{description} -> {field_name}ï¼š{info1}
         
-        /* ½á¹¹µØÖ·£¨STRUCTURE_ADDRESS£© */
-		REGULAR_ISSUE,          // ¡¾{severity}¡¿{description}{info1}
-        INDEXED_ISSUE,          // ¡¾{severity}¡¿{description}[{index}]{info1}
+        /* ç»“æ„åœ°å€ï¼ˆSTRUCTURE_ADDRESSï¼‰ */
+		REGULAR_ISSUE,          // ã€{severity}ã€‘{description}{info1}
+        INDEXED_ISSUE,          // ã€{severity}ã€‘{description}[{index}]{info1}
         
-        /* ÆäËû */
-		RELATIONSHIP_ISSUE,     // ¡¾{severity}¡¿{description} -> {field_name}Óë{compared_description} -> {compared_field_name}£º{info1}
+        /* å…¶ä»– */
+		RELATIONSHIP_ISSUE,     // ã€{severity}ã€‘{description} -> {field_name}ä¸{compared_description} -> {compared_field_name}ï¼š{info1}
 		ADDITIONAL_INFORMATION, // {info1}
-		DEFAULT_CATEGORY        // Ä¬ÈÏÕï¶ÏÀà±ğ£¨ÓÃÓÚ³õÊ¼»¯³ÉÔ±±äÁ¿£©
+		DEFAULT_CATEGORY        // é»˜è®¤è¯Šæ–­ç±»åˆ«ï¼ˆç”¨äºåˆå§‹åŒ–æˆå‘˜å˜é‡ï¼‰
     };
 
     struct Diagnostic {
-		Object object = Object::DEFAULT_OBJECT;                 // Õï¶Ï¶ÔÏó
-		Severity severity = Severity::DEEAULT_SEVERITY;         // ÑÏÖØ³Ì¶È
-        DiagCategory category = DiagCategory::DEFAULT_CATEGORY; // Õï¶ÏÀà±ğ£¨ÓÃÄÄÖÖÄ£°å£©
+		Object object = Object::DEFAULT_OBJECT;                 // è¯Šæ–­å¯¹è±¡
+		Severity severity = Severity::DEEAULT_SEVERITY;         // ä¸¥é‡ç¨‹åº¦
+        DiagCategory category = DiagCategory::DEFAULT_CATEGORY; // è¯Šæ–­ç±»åˆ«ï¼ˆç”¨å“ªç§æ¨¡æ¿ï¼‰
 
-        /* ÌáÊ¾ĞÅÏ¢ */
-        std::string info1 = {};       // ÌáÊ¾ĞÅÏ¢1
-        std::string info2 = {};       // ÌáÊ¾ĞÅÏ¢2£¬Ä¬ÈÏ²»ÓÃ£¬¸ù¾İĞèÒªÊ¹ÓÃ
+        /* æç¤ºä¿¡æ¯ */
+        std::string info1 = {};       // æç¤ºä¿¡æ¯1
+        std::string info2 = {};       // æç¤ºä¿¡æ¯2ï¼Œé»˜è®¤ä¸ç”¨ï¼Œæ ¹æ®éœ€è¦ä½¿ç”¨
 
-        /* »ù´¡²ÎÊı */
-        std::string field_name = {};  // ×Ö¶ÎÃû£¬Èç"PE Signature"
-        std::string description = {}; // ½á¹¹Ãû£¬Èç"File Header"
-        uint64_t offset{0};           // ÎÄ¼şÆ«ÒÆÎ»ÖÃ
+        /* åŸºç¡€å‚æ•° */
+        std::string field_name = {};  // å­—æ®µåï¼Œå¦‚"PE Signature"
+        std::string description = {}; // ç»“æ„åï¼Œå¦‚"File Header"
+        uint64_t offset{0};           // æ–‡ä»¶åç§»ä½ç½®
 
-        /* ×Ö¶ÎÖµÎÊÌâ */
-        uint64_t expected_value{0};   // ÆÚÍûÖµ/ãĞÖµ/²Î¿¼Öµ£¬Èç"0x00004550"
-        uint64_t actual_value{0};     // Êµ¼ÊÖµ£¬Èç"0x12345678"
+        /* å­—æ®µå€¼é—®é¢˜ */
+        uint64_t expected_value{0};   // æœŸæœ›å€¼/é˜ˆå€¼/å‚è€ƒå€¼ï¼Œå¦‚"0x00004550"
+        uint64_t actual_value{0};     // å®é™…å€¼ï¼Œå¦‚"0x12345678"
 
-        /* µØÖ·ÎÊÌâ */
-        uint64_t address{0};          // µØÖ·Öµ£¬Èç"0x00400000"
+        /* åœ°å€é—®é¢˜ */
+        uint64_t address{0};          // åœ°å€å€¼ï¼Œå¦‚"0x00400000"
 
-        /* ÆäËûĞÅÏ¢ */
-        uint64_t index{0};            // Ë÷Òı£¬Èç½ÚÇøÍ·Ë÷Òı0¡¢1¡¢2...
-        std::string compared_field_name = {};  // Ïà¹Ø×Ö¶ÎÃû£¬Èç"SizeOfHeaders"
-        std::string compared_description = {}; // Ïà¹Ø½á¹¹Ãû£¬Èç"Optional Header"
+        /* å…¶ä»–ä¿¡æ¯ */
+        uint64_t index{0};            // ç´¢å¼•ï¼Œå¦‚èŠ‚åŒºå¤´ç´¢å¼•0ã€1ã€2...
+        std::string compared_field_name = {};  // ç›¸å…³å­—æ®µåï¼Œå¦‚"SizeOfHeaders"
+        std::string compared_description = {}; // ç›¸å…³ç»“æ„åï¼Œå¦‚"Optional Header"
     };
 }
 

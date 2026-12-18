@@ -1,18 +1,18 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <fstream>
 #include <filesystem>
 
 /*
  * ============================================================================
- *  ±àÂë×ª»»¸¨ÖúÄ£¿é - º¯ÊıËÙ²é ¡¾¾Ü¾ø·´Ğ±¸Ü£¬´ÓÄãÎÒ×öÆğ¡¿
+ *  ç¼–ç è½¬æ¢è¾…åŠ©æ¨¡å— - å‡½æ•°é€ŸæŸ¥ ã€æ‹’ç»åæ–œæ ï¼Œä»ä½ æˆ‘åšèµ·ã€‘
  * ============================================================================
  * 
- *  FUNCTIONS£¨º¯Êı£©
- *  - utf8_to_windows_path()    UTF-8 ×Ö·û´®×ª¿í×Ö·û£¨ÓÃÓÚ´ò¿ªÎÄ¼ş£©
- *  - open_ofstream()           ¿çÆ½Ì¨´ò¿ª ofstream£¨½ÓÊÜ UTF-8 Â·¾¶£©
- *  - open_ifstream()           ¿çÆ½Ì¨´ò¿ª ifstream£¨½ÓÊÜ UTF-8 Â·¾¶£©
- *  - file_exists()             ¼ì²éÎÄ¼şÊÇ·ñ´æÔÚ
+ *  FUNCTIONSï¼ˆå‡½æ•°ï¼‰
+ *  - utf8_to_windows_path()    UTF-8 å­—ç¬¦ä¸²è½¬å®½å­—ç¬¦ï¼ˆç”¨äºæ‰“å¼€æ–‡ä»¶ï¼‰
+ *  - open_ofstream()           è·¨å¹³å°æ‰“å¼€ ofstreamï¼ˆæ¥å— UTF-8 è·¯å¾„ï¼‰
+ *  - open_ifstream()           è·¨å¹³å°æ‰“å¼€ ifstreamï¼ˆæ¥å— UTF-8 è·¯å¾„ï¼‰
+ *  - file_exists()             æ£€æŸ¥æ–‡ä»¶æ˜¯å¦å­˜åœ¨
  *  
  * ============================================================================
  */
@@ -26,7 +26,7 @@ inline std::wstring utf8_to_windows_path(const std::string& utf8_path) {
     int len = MultiByteToWideChar(CP_UTF8, 0, utf8_path.c_str(), -1, nullptr, 0);
     std::wstring wide_path(len, L'\0');
     MultiByteToWideChar(CP_UTF8, 0, utf8_path.c_str(), -1, wide_path.data(), len);
-    wide_path.pop_back();  // ÒÆ³ıÄ©Î²µÄ null
+    wide_path.pop_back();  // ç§»é™¤æœ«å°¾çš„ null
     return wide_path;
 }
 
@@ -47,7 +47,7 @@ inline bool file_exists(const std::string& utf8_path) {
 }
 
 #else
-// Linux/macOS: Ö±½ÓÊ¹ÓÃ UTF-8
+// Linux/macOS: ç›´æ¥ä½¿ç”¨ UTF-8
 
 inline std::ofstream open_ofstream(const std::string& utf8_path, std::ios::openmode mode = std::ios::out) {
     return std::ofstream(utf8_path, mode);

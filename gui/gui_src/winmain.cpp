@@ -1,4 +1,4 @@
-#ifndef UNICODE
+ï»¿#ifndef UNICODE
 #define UNICODE
 #endif 
 
@@ -13,34 +13,34 @@
 #include "custom_message.h"
 #include "utils.h"
 
-/* È«¾Ö±äÁ¿ */
-RECT main_client_rect;                    // ¿Í»§ÇøÖ÷´°¿Ú´óĞ¡
-int g_dpi = 96;                           // µ±Ç°DPIÉèÖÃ
-static HWND g_navigation_window = NULL;   // µ¼º½´°¿Ú¾ä±ú£¨×óÉÏ£©
-static HWND g_message_window = NULL;      // ĞÅÏ¢´°¿Ú¾ä±ú£¨×óÏÂ£©
-static HWND hedit_message = NULL;         // ĞÅÏ¢´°¿ÚÏÔÊ¾ÎÄ±¾¿Ø¼ş¾ä±ú
-static HWND g_data_window = NULL;         // Êı¾İ´°¿Ú¾ä±ú£¨ÓÒ£©
-static HWND hedit_data = NULL;            // Êı¾İ´°¿ÚÏÔÊ¾ÎÄ±¾¿Ø¼ş¾ä±ú
+/* å…¨å±€å˜é‡ */
+RECT main_client_rect;                    // å®¢æˆ·åŒºä¸»çª—å£å¤§å°
+int g_dpi = 96;                           // å½“å‰DPIè®¾ç½®
+static HWND g_navigation_window = NULL;   // å¯¼èˆªçª—å£å¥æŸ„ï¼ˆå·¦ä¸Šï¼‰
+static HWND g_message_window = NULL;      // ä¿¡æ¯çª—å£å¥æŸ„ï¼ˆå·¦ä¸‹ï¼‰
+static HWND hedit_message = NULL;         // ä¿¡æ¯çª—å£æ˜¾ç¤ºæ–‡æœ¬æ§ä»¶å¥æŸ„
+static HWND g_data_window = NULL;         // æ•°æ®çª—å£å¥æŸ„ï¼ˆå³ï¼‰
+static HWND hedit_data = NULL;            // æ•°æ®çª—å£æ˜¾ç¤ºæ–‡æœ¬æ§ä»¶å¥æŸ„
 
-bool file_loaded = false;                 // ÎÄ¼şÊÇ·ñÒÑ¼ÓÔØ
-wchar_t szFile[MAX_PATH] = { 0 };         // ½ÓÊÕÎÄ¼şÂ·¾¶µÄ»º³åÇø
+bool file_loaded = false;                 // æ–‡ä»¶æ˜¯å¦å·²åŠ è½½
+wchar_t szFile[MAX_PATH] = { 0 };         // æ¥æ”¶æ–‡ä»¶è·¯å¾„çš„ç¼“å†²åŒº
 
-std::unique_ptr<FundamentalAnalysis> p_analysis_object; // È«¾Ö·ÖÎö¶ÔÏó±ÜÃâ¿½±´´úÌæ·½°¸
+std::unique_ptr<FundamentalAnalysis> p_analysis_object; // å…¨å±€åˆ†æå¯¹è±¡é¿å…æ‹·è´ä»£æ›¿æ–¹æ¡ˆ
 static void InitGlobalObjects() {
     p_analysis_object = std::make_unique<FundamentalAnalysis>();
 }
 
 struct WindowData {
     std::wstring display_text;
-    int total_height;  // ÎÄ±¾×Ü¸ß¶È
-    int scroll_pos;    // µ±Ç°¹ö¶¯Î»ÖÃ
-    int client_height; // ¿Í»§Çø¸ß¶È
-    int client_width;  // ¿Í»§Çø¿í¶È
+    int total_height;  // æ–‡æœ¬æ€»é«˜åº¦
+    int scroll_pos;    // å½“å‰æ»šåŠ¨ä½ç½®
+    int client_height; // å®¢æˆ·åŒºé«˜åº¦
+    int client_width;  // å®¢æˆ·åŒºå®½åº¦
 
     WindowData() : total_height(0), scroll_pos(0), client_height(0), client_width(0) {}
 };
 
-/* ×ÖÌåÉèÖÃ */
+/* å­—ä½“è®¾ç½® */
 double scale = g_dpi / 96.0;
 int fontSize = (int)(16 * scale);
 HFONT g_hConsolas = CreateFont(
@@ -51,19 +51,19 @@ HFONT g_hConsolas = CreateFont(
     FIXED_PITCH | FF_MODERN, L"Consolas"
 );
 
-/* »Øµ÷º¯Êı */
+/* å›è°ƒå‡½æ•° */
 LRESULT CALLBACK MainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK NavigationWindowProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp);
 LRESULT CALLBACK MessageWindowProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp);
 LRESULT CALLBACK DisplayWindowProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp);
 
-/* ¹¤¾ßº¯Êı */
-void OnFileOpen(HWND hWnd);                         // ´¦ÀíÎÄ¼ş´ò¿ª
-BOOL RegisterAllWindowClasses(HINSTANCE hInstance); // ×¢²á´°¿ÚÀà
-static std::string WideToUtf8(const std::wstring& wstr); // ½«¿í×Ö·û´®×ª»»ÎªUTF-8×Ö·û´®
-int GetDPI();                                       // »ñÈ¡µ±Ç°DPIÉèÖÃ
+/* å·¥å…·å‡½æ•° */
+void OnFileOpen(HWND hWnd);                         // å¤„ç†æ–‡ä»¶æ‰“å¼€
+BOOL RegisterAllWindowClasses(HINSTANCE hInstance); // æ³¨å†Œçª—å£ç±»
+static std::string WideToUtf8(const std::wstring& wstr); // å°†å®½å­—ç¬¦ä¸²è½¬æ¢ä¸ºUTF-8å­—ç¬¦ä¸²
+int GetDPI();                                       // è·å–å½“å‰DPIè®¾ç½®
 
-/* Èë¿Ú */
+/* å…¥å£ */
 int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ PWSTR pCmdLine, _In_ int nCmdShow){
     RegisterAllWindowClasses(hInstance);
     g_dpi = GetDPI();
@@ -74,7 +74,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
     int physicalHeight = MulDiv(logicHeight, g_dpi, 96);
 
     HWND main_window = CreateWindowEx(
-        0, L"MainClass", L"PE ÎÄ¼ş½âÎö¹¤¾ß", 
+        0, L"MainClass", L"PE æ–‡ä»¶è§£æå·¥å…·", 
         WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
         CW_USEDEFAULT,  CW_USEDEFAULT, physicalWidth, physicalHeight,
         NULL, NULL, hInstance, NULL
@@ -95,24 +95,24 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
     return 0;
 }
 
-/* »Øµ÷º¯ÊıÊµÏÖ */
+/* å›è°ƒå‡½æ•°å®ç° */
 LRESULT CALLBACK MainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam){
     GetClientRect(hWnd, &main_client_rect);
 
     double scale = g_dpi / 96.0;
 
-    int client_width = main_client_rect.right - main_client_rect.left;  // ¿Í»§ÇøÓò×Ü¿í¶È
-    int client_height = main_client_rect.bottom - main_client_rect.top; // ¿Í»§ÇøÓò×Ü¸ß¶È
-    int margin = (int)(8 * scale);     // 8px ¡ú 12px (150% DPI)
-    int gap = (int)(4 * scale);        // 4px ¡ú 6px
-    int doubleGap = (int)(12 * scale); // 12px ¡ú 18px
+    int client_width = main_client_rect.right - main_client_rect.left;  // å®¢æˆ·åŒºåŸŸæ€»å®½åº¦
+    int client_height = main_client_rect.bottom - main_client_rect.top; // å®¢æˆ·åŒºåŸŸæ€»é«˜åº¦
+    int margin = (int)(8 * scale);     // 8px â†’ 12px (150% DPI)
+    int gap = (int)(4 * scale);        // 4px â†’ 6px
+    int doubleGap = (int)(12 * scale); // 12px â†’ 18px
 
-    int x_position = 0;            // ³õÊ¼x×ø±ê
-    int y_position = 0;            // ³õÊ¼y×ø±ê
-    int logic_child_width = 0;     // ×Ó´°¿ÚÂß¼­ÏñËØ¿í¶È
-    int logic_child_height = 0;    // ×Ó´°¿ÚÂß¼­ÏñËØ¸ß¶È
-	int physical_child_width = 0;  // ×Ó´°¿ÚÎïÀíÏñËØ¿í¶È
-	int physical_child_height = 0; // ×Ó´°¿ÚÎïÀíÏñËØ¸ß¶È
+    int x_position = 0;            // åˆå§‹xåæ ‡
+    int y_position = 0;            // åˆå§‹yåæ ‡
+    int logic_child_width = 0;     // å­çª—å£é€»è¾‘åƒç´ å®½åº¦
+    int logic_child_height = 0;    // å­çª—å£é€»è¾‘åƒç´ é«˜åº¦
+	int physical_child_width = 0;  // å­çª—å£ç‰©ç†åƒç´ å®½åº¦
+	int physical_child_height = 0; // å­çª—å£ç‰©ç†åƒç´ é«˜åº¦
 
     int wmId = LOWORD(wParam);
 
@@ -151,7 +151,7 @@ LRESULT CALLBACK MainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
         FundamentalAnalysis object;
 
         switch (wmId) {
-        case ID_40001: { // ²Ëµ¥À¸£ºÎÄ¼ş -> ´ò¿ª
+        case ID_40001: { // èœå•æ ï¼šæ–‡ä»¶ -> æ‰“å¼€
             OnFileOpen(hWnd);
             if (szFile[0] != L'\0') {
                 // std::wstring_convert<std::codecvt_utf8<wchar_t>> converter;
@@ -167,25 +167,25 @@ LRESULT CALLBACK MainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
                     SendMessage(g_message_window, WM_MSG_INTERFACE_REFRESH, 0, (LPARAM)p_data_b); 
                 }
                 else {
-                    MessageBox(hWnd, L"ÎÄ¼ş´ò¿ªÊ§°Ü¡£", L"ÌáÊ¾", MB_OK);
+                    MessageBox(hWnd, L"æ–‡ä»¶æ‰“å¼€å¤±è´¥ã€‚", L"æç¤º", MB_OK);
                 }
             }
             break;
         }
-        case ID_40003: { // ²Ëµ¥À¸£ºÎÄ¼ş -> ¹Ø±Õ
+        case ID_40003: { // èœå•æ ï¼šæ–‡ä»¶ -> å…³é—­
             DestroyWindow(hWnd);
             break;
         }
-        case ID_40004: { // ²Ëµ¥À¸£º°ïÖú -> ¹ØÓÚ
+        case ID_40004: { // èœå•æ ï¼šå¸®åŠ© -> å…³äº
             MessageBox(hWnd, 
                 L"      PE  Parsing  Tool                \n"
-                L"\n      °æ±¾£ºv0.0.0"
-                L"\n      ×÷Õß£ºCalParrot",
-                L"¹ØÓÚ", MB_OK
+                L"\n      ç‰ˆæœ¬ï¼šv0.0.0"
+                L"\n      ä½œè€…ï¼šCalParrot",
+                L"å…³äº", MB_OK
             );
             break;
         }
-		case ID_40005: { // ²Ëµ¥À¸£ºÎÄ¼şµ¼³ö -> µ¼³öÊ®Áù½øÖÆÎÄ±¾
+		case ID_40005: { // èœå•æ ï¼šæ–‡ä»¶å¯¼å‡º -> å¯¼å‡ºåå…­è¿›åˆ¶æ–‡æœ¬
             std::wstring full_path(szFile); 
             int counter = 1;
 
@@ -211,18 +211,18 @@ LRESULT CALLBACK MainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
 
             if (file_loaded) {
                 if (p_analysis_object->do_hexadecimal_export(wstring_to_utf8(final_filepath))) {
-                    MessageBox(hWnd, (L"ÎÄ¼şÒÑµ¼³öÖÁ" + final_filepath).c_str(), L"µ¼³ö", MB_OK);
+                    MessageBox(hWnd, (L"æ–‡ä»¶å·²å¯¼å‡ºè‡³" + final_filepath).c_str(), L"å¯¼å‡º", MB_OK);
                 }
                 else {
-                    MessageBox(hWnd, L"ÎÄ¼şµ¼³öÊ§°Ü¡£", L"µ¼³ö", MB_OK);
+                    MessageBox(hWnd, L"æ–‡ä»¶å¯¼å‡ºå¤±è´¥ã€‚", L"å¯¼å‡º", MB_OK);
                 }
             }
             else {
-                MessageBox(hWnd, L"»¹Ã»ÓĞ´ò¿ªĞèÒª·ÖÎöµÄÎÄ¼ş£¬Çë´ò¿ªÎÄ¼şºóÖØÊÔ¡£", L"µ¼³ö", MB_OK);
+                MessageBox(hWnd, L"è¿˜æ²¡æœ‰æ‰“å¼€éœ€è¦åˆ†æçš„æ–‡ä»¶ï¼Œè¯·æ‰“å¼€æ–‡ä»¶åé‡è¯•ã€‚", L"å¯¼å‡º", MB_OK);
             }
             break;
         }
-		case ID_40006: { // ²Ëµ¥À¸£ºÎÄ¼şµ¼³ö -> µ¼³ö½á¹¹»¯ÎÄ±¾
+		case ID_40006: { // èœå•æ ï¼šæ–‡ä»¶å¯¼å‡º -> å¯¼å‡ºç»“æ„åŒ–æ–‡æœ¬
             std::wstring full_path(szFile);
             int counter = 1;
 
@@ -248,19 +248,19 @@ LRESULT CALLBACK MainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
 
             if (file_loaded) {
                 if (p_analysis_object->data_manager.scan_report_export(wstring_to_utf8(final_filepath))) {
-                    MessageBox(hWnd, (L"ÎÄ¼şÒÑµ¼³öÖÁ" + final_filepath).c_str(), L"µ¼³ö", MB_OK);
+                    MessageBox(hWnd, (L"æ–‡ä»¶å·²å¯¼å‡ºè‡³" + final_filepath).c_str(), L"å¯¼å‡º", MB_OK);
                 }
                 else {
-                    MessageBox(hWnd, L"ÎÄ¼şµ¼³öÊ§°Ü¡£", L"µ¼³ö", MB_OK);
+                    MessageBox(hWnd, L"æ–‡ä»¶å¯¼å‡ºå¤±è´¥ã€‚", L"å¯¼å‡º", MB_OK);
 				}
             }
             else {
-                MessageBox(hWnd, L"»¹Ã»ÓĞ´ò¿ªĞèÒª·ÖÎöµÄÎÄ¼ş£¬Çë´ò¿ªÎÄ¼şºóÖØÊÔ¡£", L"µ¼³ö", MB_OK);
+                MessageBox(hWnd, L"è¿˜æ²¡æœ‰æ‰“å¼€éœ€è¦åˆ†æçš„æ–‡ä»¶ï¼Œè¯·æ‰“å¼€æ–‡ä»¶åé‡è¯•ã€‚", L"å¯¼å‡º", MB_OK);
             }
             break;
         }
-		case ID_40007: { // ²Ëµ¥À¸£ºÎÄ¼şµ¼³ö -> µ¼³ö½á¹¹»¯JSON
-            MessageBox(hWnd, L"»¹ÔÚ¿ª·¢ÖĞ(¡£_¡£)", L"µ¼³ö", MB_OK);
+		case ID_40007: { // èœå•æ ï¼šæ–‡ä»¶å¯¼å‡º -> å¯¼å‡ºç»“æ„åŒ–JSON
+            MessageBox(hWnd, L"è¿˜åœ¨å¼€å‘ä¸­(ã€‚_ã€‚)", L"å¯¼å‡º", MB_OK);
             break;
         }
         }
@@ -280,13 +280,13 @@ LRESULT CALLBACK MainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
 }
 
 LRESULT CALLBACK NavigationWindowProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) {
-    HWND hText_a = NULL; // "Source File Information"£¬ID-1001
-    HWND hText_b = NULL; // "IMAGE_DOS_HEADER"£¬ID-1002
-    HWND hText_c = NULL; // "DOS Stub Program"£¬ID-1003
-    HWND hText_d = NULL; // "IMAGE_FILE_HEADER"£¬ID-1004
-    HWND hText_e = NULL; // "IMAGE_OPTIONAL_HEADER"£¬ID-1005
-	HWND hText_f = NULL; // "IMAGE_SECTION_HEADERS"£¬ID-1006
-    HWND hText_g = NULL; // "IMAGE_IMPORT_DESCRIPTOR"£¬ID-1007
+    HWND hText_a = NULL; // "Source File Information"ï¼ŒID-1001
+    HWND hText_b = NULL; // "IMAGE_DOS_HEADER"ï¼ŒID-1002
+    HWND hText_c = NULL; // "DOS Stub Program"ï¼ŒID-1003
+    HWND hText_d = NULL; // "IMAGE_FILE_HEADER"ï¼ŒID-1004
+    HWND hText_e = NULL; // "IMAGE_OPTIONAL_HEADER"ï¼ŒID-1005
+	HWND hText_f = NULL; // "IMAGE_SECTION_HEADERS"ï¼ŒID-1006
+    HWND hText_g = NULL; // "IMAGE_IMPORT_DESCRIPTOR"ï¼ŒID-1007
 
     switch (msg) {
     case WM_CREATE: {
@@ -360,27 +360,27 @@ LRESULT CALLBACK NavigationWindowProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
         if (HIWORD(wp) == STN_CLICKED && file_loaded) {
             std::wstring* p_data;
             switch (wID) {
-            case 1001:  // ÓÒ²à´°¿ÚË¢ĞÂ£¬ÏÔÊ¾Ô´ÎÄ¼şĞÅÏ¢
+            case 1001:  // å³ä¾§çª—å£åˆ·æ–°ï¼Œæ˜¾ç¤ºæºæ–‡ä»¶ä¿¡æ¯
                 p_data = new std::wstring(generate_file_display(p_analysis_object->data_manager.data_container));
                 SendMessage(g_data_window, WM_DATA_INTERFACE_REFRESH, 1, (LPARAM)p_data);
                 break;
-            case 1002:  // ÓÒ²à´°¿ÚË¢ĞÂ£¬ÏÔÊ¾DOS HeaderÉ¨ÃèĞÅÏ¢
+            case 1002:  // å³ä¾§çª—å£åˆ·æ–°ï¼Œæ˜¾ç¤ºDOS Headeræ‰«æä¿¡æ¯
                 p_data = new std::wstring(structure_display(p_analysis_object->data_manager.data_container, 1));
                 SendMessage(g_data_window, WM_DATA_INTERFACE_REFRESH, 2, (LPARAM)p_data);
                 break;
-            case 1003: // ÓÒ²à´°¿ÚË¢ĞÂ£¬ÏÔÊ¾DOS StubÉ¨ÃèĞÅÏ¢
+            case 1003: // å³ä¾§çª—å£åˆ·æ–°ï¼Œæ˜¾ç¤ºDOS Stubæ‰«æä¿¡æ¯
                 p_data = new std::wstring(structure_display(p_analysis_object->data_manager.data_container, 2));
                 SendMessage(g_data_window, WM_DATA_INTERFACE_REFRESH, 3, (LPARAM)p_data);
                 break;
-            case 1004: // ÓÒ²à´°¿ÚË¢ĞÂ£¬ÏÔÊ¾File HeaderÉ¨ÃèĞÅÏ¢
+            case 1004: // å³ä¾§çª—å£åˆ·æ–°ï¼Œæ˜¾ç¤ºFile Headeræ‰«æä¿¡æ¯
 				p_data = new std::wstring(structure_display(p_analysis_object->data_manager.data_container, 3));
                 SendMessage(g_data_window, WM_DATA_INTERFACE_REFRESH, 4, (LPARAM)p_data);
                 break;
-            case 1005: // ÓÒ²à´°¿ÚË¢ĞÂ£¬ÏÔÊ¾Optional HeaderÉ¨ÃèĞÅÏ¢
+            case 1005: // å³ä¾§çª—å£åˆ·æ–°ï¼Œæ˜¾ç¤ºOptional Headeræ‰«æä¿¡æ¯
 				p_data = new std::wstring(structure_display(p_analysis_object->data_manager.data_container, 4));
                 SendMessage(g_data_window, WM_DATA_INTERFACE_REFRESH, 5, (LPARAM)p_data);
                 break;
-			case 1006: // ÓÒ²à´°¿ÚË¢ĞÂ£¬ÏÔÊ¾Section HeadersÉ¨ÃèĞÅÏ¢
+			case 1006: // å³ä¾§çª—å£åˆ·æ–°ï¼Œæ˜¾ç¤ºSection Headersæ‰«æä¿¡æ¯
 				p_data = new std::wstring(sctheader_summary(p_analysis_object->data_manager.data_container));
                 SendMessage(g_data_window, WM_DATA_INTERFACE_REFRESH, 6, (LPARAM)p_data);
 				break;
@@ -403,7 +403,7 @@ LRESULT CALLBACK MessageWindowProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) {
         if (nit_data == nullptr) {
             return FALSE;
         }
-        nit_data->display_text = L"Ñ¡ÔñÎÄ¼şºóÏÔÊ¾Êı¾İ¡£";
+        nit_data->display_text = L"é€‰æ‹©æ–‡ä»¶åæ˜¾ç¤ºæ•°æ®ã€‚";
         SetWindowLongPtr(hWnd, GWLP_USERDATA, (LONG_PTR)nit_data);
         return TRUE;
     }
@@ -440,7 +440,7 @@ LRESULT CALLBACK MessageWindowProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) {
         std::wstring* p_input = (std::wstring*)lp;
 
         if (p_data && p_input) {
-            p_data -> display_text = p_input->empty() ? L"Ã»ÓĞÊı¾İ¿ÉÏÔÊ¾¡£" : *p_input;
+            p_data -> display_text = p_input->empty() ? L"æ²¡æœ‰æ•°æ®å¯æ˜¾ç¤ºã€‚" : *p_input;
             p_data->scroll_pos = 0;
 
             HDC hdc = GetDC(hWnd);
@@ -501,31 +501,31 @@ LRESULT CALLBACK MessageWindowProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) {
         int newPos = p_data->scroll_pos;
 
         switch (LOWORD(wp)) {
-        case SB_LINEUP:      // ÏòÉÏ¹ö¶¯Ò»ĞĞ£¨20ÏñËØ£©
+        case SB_LINEUP:      // å‘ä¸Šæ»šåŠ¨ä¸€è¡Œï¼ˆ20åƒç´ ï¼‰
             newPos -= 20;
             break;
 
-        case SB_LINEDOWN:    // ÏòÏÂ¹ö¶¯Ò»ĞĞ£¨20ÏñËØ£©
+        case SB_LINEDOWN:    // å‘ä¸‹æ»šåŠ¨ä¸€è¡Œï¼ˆ20åƒç´ ï¼‰
             newPos += 20;
             break;
 
-        case SB_PAGEUP:      // ÏòÉÏ¹ö¶¯Ò»Ò³
+        case SB_PAGEUP:      // å‘ä¸Šæ»šåŠ¨ä¸€é¡µ
             newPos -= si.nPage;
             break;
 
-        case SB_PAGEDOWN:    // ÏòÏÂ¹ö¶¯Ò»Ò³
+        case SB_PAGEDOWN:    // å‘ä¸‹æ»šåŠ¨ä¸€é¡µ
             newPos += si.nPage;
             break;
 
-        case SB_THUMBTRACK:  // ÍÏ¶¯¹ö¶¯Ìõ
+        case SB_THUMBTRACK:  // æ‹–åŠ¨æ»šåŠ¨æ¡
             newPos = si.nTrackPos;
             break;
 
-        case SB_TOP:         // ¹ö¶¯µ½¶¥²¿
+        case SB_TOP:         // æ»šåŠ¨åˆ°é¡¶éƒ¨
             newPos = si.nMin;
             break;
 
-        case SB_BOTTOM:      // ¹ö¶¯µ½µ×²¿
+        case SB_BOTTOM:      // æ»šåŠ¨åˆ°åº•éƒ¨
             newPos = si.nMax - si.nPage;
             break;
 
@@ -533,24 +533,24 @@ LRESULT CALLBACK MessageWindowProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) {
             break;
         }
 
-        // ÏŞÖÆ¹ö¶¯·¶Î§
+        // é™åˆ¶æ»šåŠ¨èŒƒå›´
         int maxPos = p_data->total_height - p_data->client_height;
         if (maxPos < 0) maxPos = 0;
         newPos = max(si.nMin, min(newPos, maxPos));
 
-        // Èç¹ûÎ»ÖÃ¸Ä±ä£¬¸üĞÂ¹ö¶¯Ìõ²¢ÖØ»æ
+        // å¦‚æœä½ç½®æ”¹å˜ï¼Œæ›´æ–°æ»šåŠ¨æ¡å¹¶é‡ç»˜
         if (newPos != p_data->scroll_pos) {
             int delta = p_data->scroll_pos - newPos;
             p_data->scroll_pos = newPos;
 
-            // ¸üĞÂ¹ö¶¯ÌõÎ»ÖÃ
+            // æ›´æ–°æ»šåŠ¨æ¡ä½ç½®
             si.fMask = SIF_POS;
             si.nPos = p_data->scroll_pos;
             SetScrollInfo(hWnd, SB_VERT, &si, TRUE);
 
-            // ¹ö¶¯´°¿ÚÄÚÈİ£¨ÓÅ»¯ĞÔÄÜ£©
+            // æ»šåŠ¨çª—å£å†…å®¹ï¼ˆä¼˜åŒ–æ€§èƒ½ï¼‰
             ScrollWindow(hWnd, 0, delta, NULL, NULL);
-            // »òÕß¼òµ¥ÖØ»æ£ºInvalidateRect(hWnd, NULL, TRUE);
+            // æˆ–è€…ç®€å•é‡ç»˜ï¼šInvalidateRect(hWnd, NULL, TRUE);
         }
 
         return 0;
@@ -560,7 +560,7 @@ LRESULT CALLBACK MessageWindowProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) {
         if (!p_data) break;
 
         int delta = GET_WHEEL_DELTA_WPARAM(wp);
-        int scrollAmount = (delta / WHEEL_DELTA) * 30;  // Ã¿´Î¹ö¶¯30ÏñËØ
+        int scrollAmount = (delta / WHEEL_DELTA) * 30;  // æ¯æ¬¡æ»šåŠ¨30åƒç´ 
 
         SCROLLINFO si = { 0 };
         si.cbSize = sizeof(SCROLLINFO);
@@ -592,32 +592,32 @@ LRESULT CALLBACK MessageWindowProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) {
         PAINTSTRUCT ps;
         HDC hdc = BeginPaint(hWnd, &ps);
 
-        // ÉèÖÃ×ÖÌåºÍÑÕÉ«
+        // è®¾ç½®å­—ä½“å’Œé¢œè‰²
         HFONT hOldFont = (HFONT)SelectObject(hdc, g_hConsolas);
         SetTextColor(hdc, RGB(0, 0, 0));
         SetBkMode(hdc, TRANSPARENT);
 
-        // »ñÈ¡¿Í»§Çø¾ØĞÎ
+        // è·å–å®¢æˆ·åŒºçŸ©å½¢
         RECT clientRect;
         GetClientRect(hWnd, &clientRect);
 
-        // ´´½¨ÎÄ±¾»æÖÆ¾ØĞÎ£¨¿¼ÂÇ¹ö¶¯Æ«ÒÆ£©
+        // åˆ›å»ºæ–‡æœ¬ç»˜åˆ¶çŸ©å½¢ï¼ˆè€ƒè™‘æ»šåŠ¨åç§»ï¼‰
         RECT textRect = { 0 };
         textRect.left = 10;
-        textRect.top = 10 - p_data->scroll_pos;  // Ó¦ÓÃ¹ö¶¯Æ«ÒÆ
+        textRect.top = 10 - p_data->scroll_pos;  // åº”ç”¨æ»šåŠ¨åç§»
         textRect.right = clientRect.right - 10;
         textRect.bottom = textRect.top + p_data->total_height;
 
-        // ÉèÖÃ¼ô²ÃÇøÓò£¬Ö»»æÖÆ¿É¼û²¿·Ö
+        // è®¾ç½®å‰ªè£åŒºåŸŸï¼Œåªç»˜åˆ¶å¯è§éƒ¨åˆ†
         HRGN clipRegion = CreateRectRgn(clientRect.left, clientRect.top,
             clientRect.right, clientRect.bottom);
         SelectClipRgn(hdc, clipRegion);
         
-        // »æÖÆÎÄ±¾
+        // ç»˜åˆ¶æ–‡æœ¬
         DrawText(hdc, p_data->display_text.c_str(), -1, &textRect,
             DT_LEFT | DT_WORDBREAK);
 
-        // »Ö¸´¼ô²ÃÇøÓò
+        // æ¢å¤å‰ªè£åŒºåŸŸ
         SelectClipRgn(hdc, NULL);
         DeleteObject(clipRegion);
         
@@ -646,16 +646,16 @@ LRESULT CALLBACK DisplayWindowProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) {
         GetClientRect(hWnd, &rc);
         hedit_data = CreateWindowEx(
             0, L"EDIT",
-            L" µã»÷²Ëµ¥À¸ -> ÎÄ¼ş -> ´ò¿ª£¬"
-            L"\r\n Ñ¡ÔñÎÄ¼şºóµ¥»÷×ó²àµ¼º½À¸ÏîÄ¿ÒÔÏÔÊ¾ÏêÏ¸ĞÅÏ¢¡£"
-            L"\r\n ÓĞĞèÒªÒ²¿ÉÔÚ´ò¿ªÎÄ¼şºóµã»÷²Ëµ¥À¸ -> ÎÄ¼ş -> µ¼³öÑ¡ÔñĞèÒªµ¼³öµÄÎÄ¼ş\r\n"
-            L"\r\n¡¾ÒÑÖªÎÊÌâ¸æÖª¡¿"
-            L"\r\n ²»Ö§³ÖROM¸ñÊ½"
-            L"\r\n ²»Ö§³Ö´ó¶ËĞò"
-            L"\r\n ²»Ö§³Öµ÷ÊÔÎ±½ÚÇøÉ¨Ãè"
-            L"\r\n ½ÚÇøÃû°×Ãûµ¥²»È«£¬ÈİÒ×Îó±¨ºÏ·¨½ÚÇøÃû"
-            L"\r\n Ê®Áù½øÖÆÏÔÊ¾²»È«£¬²»Ö§³Öä¯ÀÀÆ÷Ä£Ê½£¬ÓĞĞèÒª¿ÉÑ¡Ôñµ¼³öºó²é¿´"
-            L"\r\n ²»Ö§³ÖÆäËûÎ´ÖªÎÊÌâ :(",
+            L" ç‚¹å‡»èœå•æ  -> æ–‡ä»¶ -> æ‰“å¼€ï¼Œ"
+            L"\r\n é€‰æ‹©æ–‡ä»¶åå•å‡»å·¦ä¾§å¯¼èˆªæ é¡¹ç›®ä»¥æ˜¾ç¤ºè¯¦ç»†ä¿¡æ¯ã€‚"
+            L"\r\n æœ‰éœ€è¦ä¹Ÿå¯åœ¨æ‰“å¼€æ–‡ä»¶åç‚¹å‡»èœå•æ  -> æ–‡ä»¶ -> å¯¼å‡ºé€‰æ‹©éœ€è¦å¯¼å‡ºçš„æ–‡ä»¶\r\n"
+            L"\r\nã€å·²çŸ¥é—®é¢˜å‘ŠçŸ¥ã€‘"
+            L"\r\n ä¸æ”¯æŒROMæ ¼å¼"
+            L"\r\n ä¸æ”¯æŒå¤§ç«¯åº"
+            L"\r\n ä¸æ”¯æŒè°ƒè¯•ä¼ªèŠ‚åŒºæ‰«æ"
+            L"\r\n èŠ‚åŒºåç™½åå•ä¸å…¨ï¼Œå®¹æ˜“è¯¯æŠ¥åˆæ³•èŠ‚åŒºå"
+            L"\r\n åå…­è¿›åˆ¶æ˜¾ç¤ºä¸å…¨ï¼Œä¸æ”¯æŒæµè§ˆå™¨æ¨¡å¼ï¼Œæœ‰éœ€è¦å¯é€‰æ‹©å¯¼å‡ºåæŸ¥çœ‹"
+            L"\r\n ä¸æ”¯æŒå…¶ä»–æœªçŸ¥é—®é¢˜ :(",
             WS_CHILD | WS_VISIBLE | WS_VSCROLL | ES_MULTILINE | ES_READONLY,
             0, 0, rc.right, rc.bottom,
             hWnd, NULL, GetModuleHandle(NULL), NULL
@@ -701,7 +701,7 @@ LRESULT CALLBACK DisplayWindowProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) {
     return DefWindowProc(hWnd, msg, wp, lp);
 }
 
-/* ¹¤¾ßº¯ÊıÊµÏÖ */
+/* å·¥å…·å‡½æ•°å®ç° */
 void OnFileOpen(HWND hWnd){
     OPENFILENAME ofn = { 0 };
     ofn.lStructSize = sizeof(OPENFILENAME);
@@ -709,23 +709,23 @@ void OnFileOpen(HWND hWnd){
     ofn.lpstrFile = szFile;
     ofn.nMaxFile = MAX_PATH;
     ofn.nFilterIndex = 1;
-    ofn.lpstrFilter = L"¿ÉÖ´ĞĞÎÄ¼ş\0*.exe;*.dll\0" 
-                      L"ËùÓĞÎÄ¼ş\0*.*\0";
-    ofn.lpstrTitle = L"Ñ¡ÔñÒ»¸öÎÄ¼ş";
+    ofn.lpstrFilter = L"å¯æ‰§è¡Œæ–‡ä»¶\0*.exe;*.dll\0" 
+                      L"æ‰€æœ‰æ–‡ä»¶\0*.*\0";
+    ofn.lpstrTitle = L"é€‰æ‹©ä¸€ä¸ªæ–‡ä»¶";
     ofn.Flags = OFN_PATHMUSTEXIST | OFN_FILEMUSTEXIST | OFN_HIDEREADONLY;
 
     if (GetOpenFileName(&ofn)){
         WCHAR newTitle[MAX_PATH + 64];
-        wsprintf(newTitle, L"%s - PE ÎÄ¼ş½âÎö¹¤¾ß", szFile);
+        wsprintf(newTitle, L"%s - PE æ–‡ä»¶è§£æå·¥å…·", szFile);
         SetWindowText(hWnd, newTitle);
     }
     else {
-        MessageBox(hWnd, L"ÎÄ¼ş´ò¿ªÊ§°Ü", L"ÌáÊ¾", MB_OK);
+        MessageBox(hWnd, L"æ–‡ä»¶æ‰“å¼€å¤±è´¥", L"æç¤º", MB_OK);
     }
 }
 
 BOOL RegisterAllWindowClasses(HINSTANCE hInstance) {
-    // Ö÷´°¿ÚÀà
+    // ä¸»çª—å£ç±»
     WNDCLASS wc_main = { };
     wc_main.style = CS_HREDRAW | CS_VREDRAW;
     wc_main.lpfnWndProc = MainWindowProc;
@@ -739,11 +739,11 @@ BOOL RegisterAllWindowClasses(HINSTANCE hInstance) {
     wc_main.lpszClassName = L"MainClass";
 
     if (!RegisterClass(&wc_main)) {
-        MessageBox(NULL, L"Ö÷´°¿Ú×¢²áÊ§°Ü¡£", L"´íÎó", MB_ICONERROR);
+        MessageBox(NULL, L"ä¸»çª—å£æ³¨å†Œå¤±è´¥ã€‚", L"é”™è¯¯", MB_ICONERROR);
         return FALSE;
     }
 
-    // µ¼º½À¸´°¿ÚÀà£¨×óÉÏ£©
+    // å¯¼èˆªæ çª—å£ç±»ï¼ˆå·¦ä¸Šï¼‰
     WNDCLASS wc_navigation = { };
     wc_navigation.style = CS_DBLCLKS;
     wc_navigation.lpfnWndProc = NavigationWindowProc;
@@ -757,11 +757,11 @@ BOOL RegisterAllWindowClasses(HINSTANCE hInstance) {
     wc_navigation.lpszClassName = L"NavigationBar";
 
     if (!RegisterClass(&wc_navigation)) {
-        MessageBox(NULL, L"µ¼º½À¸´°¿Ú×¢²áÊ§°Ü¡£", L"´íÎó", MB_ICONERROR);
+        MessageBox(NULL, L"å¯¼èˆªæ çª—å£æ³¨å†Œå¤±è´¥ã€‚", L"é”™è¯¯", MB_ICONERROR);
         return FALSE;
     }
 
-    // ĞÅÏ¢ÌáÊ¾´°¿ÚÀà£¨×óÏÂ£©
+    // ä¿¡æ¯æç¤ºçª—å£ç±»ï¼ˆå·¦ä¸‹ï¼‰
     WNDCLASS wc_message = { };
     wc_message.style = 0;
     wc_message.lpfnWndProc = MessageWindowProc;
@@ -775,11 +775,11 @@ BOOL RegisterAllWindowClasses(HINSTANCE hInstance) {
     wc_message.lpszClassName = L"InformationBar";
 
     if (!RegisterClass(&wc_message)) {
-        MessageBox(NULL, L"ĞÅÏ¢ÌáÊ¾´°¿Ú×¢²áÊ§°Ü¡£", L"´íÎó", MB_ICONERROR);
+        MessageBox(NULL, L"ä¿¡æ¯æç¤ºçª—å£æ³¨å†Œå¤±è´¥ã€‚", L"é”™è¯¯", MB_ICONERROR);
         return FALSE;
     }
 
-    // ÏÔÊ¾¿ò´°¿ÚÀà£¨ÓÒ£©
+    // æ˜¾ç¤ºæ¡†çª—å£ç±»ï¼ˆå³ï¼‰
     WNDCLASS wc_display_box = { };
     wc_display_box.style = 0;
     wc_display_box.lpfnWndProc = DisplayWindowProc;
@@ -793,7 +793,7 @@ BOOL RegisterAllWindowClasses(HINSTANCE hInstance) {
     wc_display_box.lpszClassName = L"DisplayBox";
 
     if (!RegisterClass(&wc_display_box)) {
-        MessageBox(NULL, L"ÏÔÊ¾¿ò´°¿Ú×¢²áÊ§°Ü¡£", L"´íÎó", MB_ICONERROR);
+        MessageBox(NULL, L"æ˜¾ç¤ºæ¡†çª—å£æ³¨å†Œå¤±è´¥ã€‚", L"é”™è¯¯", MB_ICONERROR);
         return FALSE;
     }
 

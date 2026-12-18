@@ -54,6 +54,10 @@ set(RESOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/resources/PE_ParsingTool.exe.manifest"
 )
 
+if (MSVC)
+    add_compile_options(/utf-8)
+endif()
+
 # 创建可执行文件
 if (WIN32)
 add_executable(${PROJECT_NAME} WIN32 ${GUI_SOURCES} ${RESOURCES})

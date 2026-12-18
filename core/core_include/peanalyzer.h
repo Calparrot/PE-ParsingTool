@@ -1,53 +1,53 @@
-#pragma once
+ï»¿#pragma once
 #include <vector>
 #include <cstdint>
 #include <fstream>
 
 /*
  * ============================================================================
- *  PE »ù´¡·ÖÎöÄ£¿é - ÀàĞÍËÙ²é
+ *  PE åŸºç¡€åˆ†ææ¨¡å— - ç±»å‹é€ŸæŸ¥
  * ============================================================================
  *
- *  STRUCTS£¨½á¹¹Ìå£©
- *  - EleCorrectness                    ×Ô¶¨ÒåÈıÌ¬Ã¶¾Ù£¨ÓÃÓÚÔöÇ¿²¼¶ûÖµ£©
- *  - SharedStructure                   ¹Ø¼üĞÅÏ¢ËÙ²é±í£¬PEanalyzerÀàÄÚ²¿¹²Ïí£¬·Ç¿çÏß³Ì/¿çÊµÀı¹²Ïí
+ *  STRUCTSï¼ˆç»“æ„ä½“ï¼‰
+ *  - EleCorrectness                    è‡ªå®šä¹‰ä¸‰æ€æšä¸¾ï¼ˆç”¨äºå¢å¼ºå¸ƒå°”å€¼ï¼‰
+ *  - SharedStructure                   å…³é”®ä¿¡æ¯é€ŸæŸ¥è¡¨ï¼ŒPEanalyzerç±»å†…éƒ¨å…±äº«ï¼Œéè·¨çº¿ç¨‹/è·¨å®ä¾‹å…±äº«
  *
- *  CLASSES£¨Àà£©
- *  - PEanalyzer                        PE »ù´¡·ÖÎöÀà
+ *  CLASSESï¼ˆç±»ï¼‰
+ *  - PEanalyzer                        PE åŸºç¡€åˆ†æç±»
  *
- *  MEMBERS - PEanalyzer ºËĞÄ³ÉÔ±
- *  - pedata_                           ½ÓÊÕµÄÎÄ¼şÁ÷
- *  - mulbuffer_[]                      ¸´ÓÃ»º³åÇø
- *  - read_offset_                      ¸´ÓÃ»º³åÇøÖ¸ÕëÆ«ÒÆ
- *  - shared_structure_                 ¹Ø¼üĞÅÏ¢ËÙ²é±í
- *  - file_size                         ÎÄ¼ş´óĞ¡
- *  - is_initialized                    ¹¹Ôìº¯Êı³É¹¦Ö´ĞĞ
+ *  MEMBERS - PEanalyzer æ ¸å¿ƒæˆå‘˜
+ *  - pedata_                           æ¥æ”¶çš„æ–‡ä»¶æµ
+ *  - mulbuffer_[]                      å¤ç”¨ç¼“å†²åŒº
+ *  - read_offset_                      å¤ç”¨ç¼“å†²åŒºæŒ‡é’ˆåç§»
+ *  - shared_structure_                 å…³é”®ä¿¡æ¯é€ŸæŸ¥è¡¨
+ *  - file_size                         æ–‡ä»¶å¤§å°
+ *  - is_initialized                    æ„é€ å‡½æ•°æˆåŠŸæ‰§è¡Œ
  *
- *  FUNCTIONS£¨º¯Êı£©
- *  ¡¾PEanalyzer Àà³ÉÔ±º¯Êı£¨private£©ËµÃ÷¡¿
- *  - clear_buffer()                    Çå¿Õ¸´ÓÃ»º³åÇø
- *  - field_interpretation()            fileheaderÖĞmachine×Ö¶ÎµÄ½âÎöº¯Êı
- *  - magic_check()                     magic×Ö¶Îµ¥¼Ü¹¹ÑéÖ¤º¯Êı
- *  - magic_joint_check()               magic×Ö¶ÎÒ»ÖÂĞÔÁªºÏÑéÖ¤º¯Êı
- *  - magic_joint_judge()               magic×Ö¶Î·´ÍÆº¯Êı£¬½öÔÚmagicÖµÎŞĞ§µÄÔ¤·ÖÎöÖĞÊ¹ÓÃ
- *  - section_characteristic_judge()    ½ÚÇøÊôĞÔÅĞ¶Ïº¯Êı
- *  - section_characteristic_check()    ½ÚÇøÊôĞÔ³£¼û³åÍ»×éºÏÑéÖ¤º¯Êı
- *  - section_name_match()              ½ÚÇø³£ÓÃÃû³ÆÆ¥Åäº¯Êı
- *  - section_name_check()              ½ÚÇø³£ÓÃÃû³Æ¼ìÑéºÍÊôĞÔÁªºÏÅĞ¶Ïº¯Êı
+ *  FUNCTIONSï¼ˆå‡½æ•°ï¼‰
+ *  ã€PEanalyzer ç±»æˆå‘˜å‡½æ•°ï¼ˆprivateï¼‰è¯´æ˜ã€‘
+ *  - clear_buffer()                    æ¸…ç©ºå¤ç”¨ç¼“å†²åŒº
+ *  - field_interpretation()            fileheaderä¸­machineå­—æ®µçš„è§£æå‡½æ•°
+ *  - magic_check()                     magicå­—æ®µå•æ¶æ„éªŒè¯å‡½æ•°
+ *  - magic_joint_check()               magicå­—æ®µä¸€è‡´æ€§è”åˆéªŒè¯å‡½æ•°
+ *  - magic_joint_judge()               magicå­—æ®µåæ¨å‡½æ•°ï¼Œä»…åœ¨magicå€¼æ— æ•ˆçš„é¢„åˆ†æä¸­ä½¿ç”¨
+ *  - section_characteristic_judge()    èŠ‚åŒºå±æ€§åˆ¤æ–­å‡½æ•°
+ *  - section_characteristic_check()    èŠ‚åŒºå±æ€§å¸¸è§å†²çªç»„åˆéªŒè¯å‡½æ•°
+ *  - section_name_match()              èŠ‚åŒºå¸¸ç”¨åç§°åŒ¹é…å‡½æ•°
+ *  - section_name_check()              èŠ‚åŒºå¸¸ç”¨åç§°æ£€éªŒå’Œå±æ€§è”åˆåˆ¤æ–­å‡½æ•°
  * 
- *  ¡¾PEanalyzer Àà³ÉÔ±º¯Êı£¨public£©ËµÃ÷¡¿
- *  - small_file_load()                 ²»Ğ£ÑéÎÄ¼ş´óĞ¡£¬Ê¹ÓÃÇ°ÌáÊÇÎÄ¼ş´óĞ¡Ğ¡ÓÚ64×Ö½Ú£¬¸ºÔğ½«Ğ¡ÓÚ64×Ö½ÚµÄÎÄ¼şÍêÕû´æ´¢ÖÁdata_container.source_file_dataÖĞ
- *  - dosheader_analysis()              DOSÍ··ÖÎöº¯Êı
- *  - dosstub_analysis()                DOS´æ¸ù·ÖÎöº¯Êı
- *  - file_header_analysis()            ÎÄ¼şÍ··ÖÎöº¯Êı
- *  - optional_header_analysis()        ¿ÉÑ¡Í··ÖÎöº¯Êı
- *  - section_headers_analysis()        ½ÚÇøÍ··ÖÎöº¯Êı
- *  - import_descriptor_seeker()        µ¼Èë±í»ù´¡½á¹¹·ÖÎö
+ *  ã€PEanalyzer ç±»æˆå‘˜å‡½æ•°ï¼ˆpublicï¼‰è¯´æ˜ã€‘
+ *  - small_file_load()                 ä¸æ ¡éªŒæ–‡ä»¶å¤§å°ï¼Œä½¿ç”¨å‰ææ˜¯æ–‡ä»¶å¤§å°å°äº64å­—èŠ‚ï¼Œè´Ÿè´£å°†å°äº64å­—èŠ‚çš„æ–‡ä»¶å®Œæ•´å­˜å‚¨è‡³data_container.source_file_dataä¸­
+ *  - dosheader_analysis()              DOSå¤´åˆ†æå‡½æ•°
+ *  - dosstub_analysis()                DOSå­˜æ ¹åˆ†æå‡½æ•°
+ *  - file_header_analysis()            æ–‡ä»¶å¤´åˆ†æå‡½æ•°
+ *  - optional_header_analysis()        å¯é€‰å¤´åˆ†æå‡½æ•°
+ *  - section_headers_analysis()        èŠ‚åŒºå¤´åˆ†æå‡½æ•°
+ *  - import_descriptor_seeker()        å¯¼å…¥è¡¨åŸºç¡€ç»“æ„åˆ†æ
  * 
  * ============================================================================
  */
 
-/* Ç°ÖÃÉùÃ÷ */
+/* å‰ç½®å£°æ˜ */
 class Structuresults;
 struct Diaresults;
 
@@ -60,7 +60,7 @@ enum class EleCorrectness : uint8_t {
 struct SharedStructure {
     uint32_t peheader_offset = 0;
 
-    /* x32¡¢x64¼Ü¹¹ */
+    /* x32ã€x64æ¶æ„ */
     uint16_t magic = 0;
     uint32_t address_of_entrypoint = 0;
     uint32_t imagebase32 = 0;
@@ -76,7 +76,7 @@ struct SharedStructure {
     EleCorrectness file_alignment_isvalid = EleCorrectness::valid;
     EleCorrectness size_of_image_isvalid = EleCorrectness::valid;
 
-    /* ROM¼Ü¹¹ */
+    /* ROMæ¶æ„ */
     uint32_t base_of_code = 0;
     uint32_t base_of_data = 0;
     uint32_t base_of_bss = 0;
@@ -91,21 +91,21 @@ struct SharedStructure {
     EleCorrectness size_of_initialized_data_isvalid = EleCorrectness::valid;
     EleCorrectness size_of_uninitialized_data_isvalid = EleCorrectness::valid;
 
-    /* Êı¾İÄ¿Â¼±í */
+    /* æ•°æ®ç›®å½•è¡¨ */
     uint32_t import_table_RVA = 0;        // DataDirectory[1]
-    uint32_t import_table_size = 0;       // µ¼Èë±í´óĞ¡
+    uint32_t import_table_size = 0;       // å¯¼å…¥è¡¨å¤§å°
     uint32_t relocation_table_RVA = 0;    // DataDirectory[5]
-    uint32_t relocation_table_size = 0;   // ÖØ¶¨Î»±í´óĞ¡
+    uint32_t relocation_table_size = 0;   // é‡å®šä½è¡¨å¤§å°
     uint32_t tls_table_RVA = 0;           // DataDirectory[9]
-    uint32_t tls_table_size = 0;          // TLS±í´óĞ¡
+    uint32_t tls_table_size = 0;          // TLSè¡¨å¤§å°
 
-    /* ÎÄ¼şĞÅÏ¢ */
-    uint32_t size_of_headers = 0;         // ËùÓĞÍ·µÄ´óĞ¡
-    uint32_t section_table_offset = 0;    // ½ÚÇøÔÚÎÄ¼şÖĞµÄÆ«ÒÆ
-    uint32_t clothest_section_offset = 0; // ¿ÉÑ¡Í·ºóµÄ×î½üµÄ½ÚÇøÆ«ÒÆ
-    int detected_section_count = 0;       // Êµ¼Ê¼ì²â³öµÄ½ÚÇøÊıÁ¿
-    int bitness = 32;                     // bitness = 0 Ê±±íÊ¾Î´È·¶¨¼Ü¹¹£¬ĞèÒª²ÉÓÃÈı¼Ü¹¹Ô¤·ÖÎöÀ´ÁªºÏÅĞ¶Ïmagic×Ö¶ÎÒâÒå
-    int advbitness = 32;                  // Ô¤·ÖÎöÊ±Ê¹ÓÃµÄ¼Ü¹¹ĞÅÏ¢£¬Îª0¿ÉÅĞ¶ÏÎÄ¼şÎŞĞ§£¬Ã»ÓĞ·ÖÎöÒâÒå¡£
+    /* æ–‡ä»¶ä¿¡æ¯ */
+    uint32_t size_of_headers = 0;         // æ‰€æœ‰å¤´çš„å¤§å°
+    uint32_t section_table_offset = 0;    // èŠ‚åŒºåœ¨æ–‡ä»¶ä¸­çš„åç§»
+    uint32_t clothest_section_offset = 0; // å¯é€‰å¤´åçš„æœ€è¿‘çš„èŠ‚åŒºåç§»
+    int detected_section_count = 0;       // å®é™…æ£€æµ‹å‡ºçš„èŠ‚åŒºæ•°é‡
+    int bitness = 32;                     // bitness = 0 æ—¶è¡¨ç¤ºæœªç¡®å®šæ¶æ„ï¼Œéœ€è¦é‡‡ç”¨ä¸‰æ¶æ„é¢„åˆ†ææ¥è”åˆåˆ¤æ–­magicå­—æ®µæ„ä¹‰
+    int advbitness = 32;                  // é¢„åˆ†ææ—¶ä½¿ç”¨çš„æ¶æ„ä¿¡æ¯ï¼Œä¸º0å¯åˆ¤æ–­æ–‡ä»¶æ— æ•ˆï¼Œæ²¡æœ‰åˆ†ææ„ä¹‰ã€‚
 };
 
 class PEanalyzer {
@@ -131,21 +131,21 @@ private:
     void section_name_check(const uint8_t input_name[8], const uint32_t input_characteristic, Diaresults& inputresult, size_t num, Structuresults& data_container);
 
 public:
-    /* µ÷ÓÃÊ±°´Ë³Ğòµ÷ÓÃ£¬ÓÃ»§²»¿É¹ÜÀí£¬ÓÉAPIÍ³Ò»·â×° */
-    // ³¬Ğ¡ÎÄ¼ş´¦ÀíÆ÷
+    /* è°ƒç”¨æ—¶æŒ‰é¡ºåºè°ƒç”¨ï¼Œç”¨æˆ·ä¸å¯ç®¡ç†ï¼Œç”±APIç»Ÿä¸€å°è£… */
+    // è¶…å°æ–‡ä»¶å¤„ç†å™¨
     bool small_file_processor(Structuresults& data_container);
 
-    // Í·²¿»ù´¡½á¹¹·ÖÎö
+    // å¤´éƒ¨åŸºç¡€ç»“æ„åˆ†æ
     bool dosheader_analysis(Structuresults& data_container);
     bool dosstub_analysis(Structuresults& data_container);
     bool file_header_analysis(Structuresults& data_container);
     bool optional_header_analysis(Structuresults& data_container);
     bool section_headers_analysis(Structuresults& data_container);
 
-    // µ¼Èë±í»ù´¡½á¹¹·ÖÎö
+    // å¯¼å…¥è¡¨åŸºç¡€ç»“æ„åˆ†æ
     bool import_descriptor_seeker(Structuresults& data_container);
 
-    /* ¹¹Ôìº¯Êı */
+    /* æ„é€ å‡½æ•° */
     PEanalyzer(std::ifstream& inputfile) : pedata_(inputfile) {
         auto& file = pedata_;
 

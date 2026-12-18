@@ -169,7 +169,6 @@ PE-ParsingTool/
 **Display and Performance**
 - The hexadecimal viewing function of the GUI version is incomplete. If needed, you can choose to export the "hexadecimal view" in the GUI version for viewing
 - The CLI version does not yet fully support Chinese paths (UTF-8 encoded paths)
-- There is a GBK encoding display garbled text issue on the Linux platform
 
 **Other**
 - The project is in the development stage, and the API is unstable, so usage instructions are not yet provided

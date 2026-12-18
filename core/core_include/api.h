@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <fstream>
 #include <string>
 #include <iomanip>
@@ -14,75 +14,75 @@
 
 /*
  * ============================================================================
- *  APIÄ£¿é - ÀàĞÍËÙ²é
+ *  APIæ¨¡å— - ç±»å‹é€ŸæŸ¥
  * ============================================================================
  * 
- *  STRUCTS£¨½á¹¹Ìå£©
- *  - ScanResultsDistribution   É¨Ãè½á¹û·Ö²¼Í³¼Æ
+ *  STRUCTSï¼ˆç»“æ„ä½“ï¼‰
+ *  - ScanResultsDistribution   æ‰«æç»“æœåˆ†å¸ƒç»Ÿè®¡
  * 
- *  CLASSES£¨Àà£©
- *  - Translator                É¨Ãè½á¹û¸ñÊ½×ª»»Æ÷
- *  - FundamentalAnalysis       »ù´¡·ÖÎö¶ÔÍâ½Ó¿Ú
+ *  CLASSESï¼ˆç±»ï¼‰
+ *  - Translator                æ‰«æç»“æœæ ¼å¼è½¬æ¢å™¨
+ *  - FundamentalAnalysis       åŸºç¡€åˆ†æå¯¹å¤–æ¥å£
  * 
- *  MEMBERS - FundamentalAnalysis ºËĞÄ³ÉÔ±
- *  - myfile_                   ÎÄ¼şÂ·¾¶
- *  - file_size_                ´«ÈëµÄÎÄ¼ş´óĞ¡
- *  - myfile_loaded_            ÎÄ¼şÊÇ·ñ³É¹¦¼ÓÔØ
- *  - data_manager              ÎÄ¼ş½á¹û´¦Àí¹ÜÀíÆ÷
- *  - config                    É¨ÃèÅäÖÃĞÅÏ¢
- *  - organised_data[]          ×ÛºÏĞÔÔ´ÎÄ¼şĞÅÏ¢
+ *  MEMBERS - FundamentalAnalysis æ ¸å¿ƒæˆå‘˜
+ *  - myfile_                   æ–‡ä»¶è·¯å¾„
+ *  - file_size_                ä¼ å…¥çš„æ–‡ä»¶å¤§å°
+ *  - myfile_loaded_            æ–‡ä»¶æ˜¯å¦æˆåŠŸåŠ è½½
+ *  - data_manager              æ–‡ä»¶ç»“æœå¤„ç†ç®¡ç†å™¨
+ *  - config                    æ‰«æé…ç½®ä¿¡æ¯
+ *  - organised_data[]          ç»¼åˆæ€§æºæ–‡ä»¶ä¿¡æ¯
  * 
- *  FUNCTIONS£¨º¯Êı£©
- *  ¡¾Translator Àà³ÉÔ±º¯Êı£¨private£©ËµÃ÷¡¿
- *  - uint_to_hex_string()              ÎŞ·ûºÅÕûÊı£¨uint8_t¡¢uint16_tµÈ£©×ªÊ®Áù½øÖÆ±íÊ¾ĞÎÊ½µÄstringÀà
- *  - uint_to_dec_string()              ÎŞ·ûºÅÕûÊı£¨uint8_t¡¢uint16_tµÈ£©×ªÊ®½øÖÆ±íÊ¾ĞÎÊ½µÄstringÀà
- *  - vector_to_hexstring()             vector<uint8_t>×ªÊ®Áù½øÖÆ±íÊ¾ĞÎÊ½µÄstringÀà
- *  - hexstring_to_ascii()              Ê®Áù½øÖÆ±íÊ¾ĞÎÊ½µÄstringÀà×ªasciiÂë±íÊ¾ĞÎÊ½µÄstringÀà
- *  - generate_file_display()           ½«Ô­Ê¼ÎÄ¼şÊı¾İ×ª»»ÎªÊ®Áù½øÖÆÊÓÍ¼
- *  - single_item_degree_translator()   ½«µ¥ÌõĞÅÏ¢ÑÏÖØ³Ì¶È·­ÒëÎª×Ö·û´®£¨Èç¡¾ĞÅÏ¢¡¿¡¢¡¾¿ÉÒÉ¡¿µÈ£©ĞÎÊ½
- *  - single_item_translator()          ½«µ¥ÌõĞÅÏ¢·­ÒëÎª×Ö·û´®ĞÎÊ½
- *  - get_sct_address_table()           ½«½ÚÇøµØÖ·±íÕûÀíÎª×Ö·û´®ĞÎÊ½
- *  - string_to_file_append()           ½«×Ö·û´®ĞÎÊ½µÄÊı¾İ×·¼ÓĞ´ÈëÎÄ¼ş
- *  - basic_file_info_translator()      ÕûÀíÉ¨Ãè½á¹û comprehensive_info_ Îª¡¾»ù´¡É¨ÃèĞÅÏ¢¡¿¿é
- *  - aggregate_info_translator()       »ã×Ü²»Í¬½á¹¹µÄÉ¨ÃèĞÅÏ¢
- *  - detailed_file_info_translator()   ÕûÀíÉ¨Ãè½á¹û diarelist Îª¡¾ÏêÏ¸ĞÅÏ¢¡¿¿é
+ *  FUNCTIONSï¼ˆå‡½æ•°ï¼‰
+ *  ã€Translator ç±»æˆå‘˜å‡½æ•°ï¼ˆprivateï¼‰è¯´æ˜ã€‘
+ *  - uint_to_hex_string()              æ— ç¬¦å·æ•´æ•°ï¼ˆuint8_tã€uint16_tç­‰ï¼‰è½¬åå…­è¿›åˆ¶è¡¨ç¤ºå½¢å¼çš„stringç±»
+ *  - uint_to_dec_string()              æ— ç¬¦å·æ•´æ•°ï¼ˆuint8_tã€uint16_tç­‰ï¼‰è½¬åè¿›åˆ¶è¡¨ç¤ºå½¢å¼çš„stringç±»
+ *  - vector_to_hexstring()             vector<uint8_t>è½¬åå…­è¿›åˆ¶è¡¨ç¤ºå½¢å¼çš„stringç±»
+ *  - hexstring_to_ascii()              åå…­è¿›åˆ¶è¡¨ç¤ºå½¢å¼çš„stringç±»è½¬asciiç è¡¨ç¤ºå½¢å¼çš„stringç±»
+ *  - generate_file_display()           å°†åŸå§‹æ–‡ä»¶æ•°æ®è½¬æ¢ä¸ºåå…­è¿›åˆ¶è§†å›¾
+ *  - single_item_degree_translator()   å°†å•æ¡ä¿¡æ¯ä¸¥é‡ç¨‹åº¦ç¿»è¯‘ä¸ºå­—ç¬¦ä¸²ï¼ˆå¦‚ã€ä¿¡æ¯ã€‘ã€ã€å¯ç–‘ã€‘ç­‰ï¼‰å½¢å¼
+ *  - single_item_translator()          å°†å•æ¡ä¿¡æ¯ç¿»è¯‘ä¸ºå­—ç¬¦ä¸²å½¢å¼
+ *  - get_sct_address_table()           å°†èŠ‚åŒºåœ°å€è¡¨æ•´ç†ä¸ºå­—ç¬¦ä¸²å½¢å¼
+ *  - string_to_file_append()           å°†å­—ç¬¦ä¸²å½¢å¼çš„æ•°æ®è¿½åŠ å†™å…¥æ–‡ä»¶
+ *  - basic_file_info_translator()      æ•´ç†æ‰«æç»“æœ comprehensive_info_ ä¸ºã€åŸºç¡€æ‰«æä¿¡æ¯ã€‘å—
+ *  - aggregate_info_translator()       æ±‡æ€»ä¸åŒç»“æ„çš„æ‰«æä¿¡æ¯
+ *  - detailed_file_info_translator()   æ•´ç†æ‰«æç»“æœ diarelist ä¸ºã€è¯¦ç»†ä¿¡æ¯ã€‘å—
  * 
- *  ¡¾Translator Àà³ÉÔ±º¯Êı£¨public£©ËµÃ÷¡¿
- *  - hexadecimal_document_export()     ½«Ê®Áù½øÖÆÊÓÍ¼µ¼³öÎªtxtÎÄ±¾ÎÄ¼ş£¨ÒÑÆúÓÃ£¬½¨ÒéÊ¹ÓÃ do_hexadecimal_export()£©
- *  - scan_report_export()              ½«É¨Ãè±¨¸æµ¼³öÎªtxtÎÄ±¾ÎÄ¼ş£¨ÒÑÆúÓÃ£¬½¨ÒéÊ¹ÓÃ do_scan_txt_export()£©
- *  - print_report()                    ÔÚÖÕ¶Ë´òÓ¡É¨Ãè±¨¸æ
- *  - set_read_callback()				ÉèÖÃ¶ÁÈ¡Ô´ÎÄ¼şÊı¾İµÄ»Øµ÷º¯Êı
+ *  ã€Translator ç±»æˆå‘˜å‡½æ•°ï¼ˆpublicï¼‰è¯´æ˜ã€‘
+ *  - hexadecimal_document_export()     å°†åå…­è¿›åˆ¶è§†å›¾å¯¼å‡ºä¸ºtxtæ–‡æœ¬æ–‡ä»¶ï¼ˆå·²å¼ƒç”¨ï¼Œå»ºè®®ä½¿ç”¨ do_hexadecimal_export()ï¼‰
+ *  - scan_report_export()              å°†æ‰«ææŠ¥å‘Šå¯¼å‡ºä¸ºtxtæ–‡æœ¬æ–‡ä»¶ï¼ˆå·²å¼ƒç”¨ï¼Œå»ºè®®ä½¿ç”¨ do_scan_txt_export()ï¼‰
+ *  - print_report()                    åœ¨ç»ˆç«¯æ‰“å°æ‰«ææŠ¥å‘Š
+ *  - set_read_callback()				è®¾ç½®è¯»å–æºæ–‡ä»¶æ•°æ®çš„å›è°ƒå‡½æ•°
  * 
- *  ¡¾FundamentalAnalysis Àà³ÉÔ±º¯Êı£¨private£©ËµÃ÷¡¿
- *  - readfile()                        ½«ÎÄ¼ş´ÓÍâ´æ¶Áµ½ÄÚ´æÖĞµÄÎÄ¼şÁ÷»º³åÇø²¢´æ´¢Ô´ÎÄ¼şÊı¾İ
- *  - check_little_endian()             Ğ¡¶ËĞò¼ì²é
+ *  ã€FundamentalAnalysis ç±»æˆå‘˜å‡½æ•°ï¼ˆprivateï¼‰è¯´æ˜ã€‘
+ *  - readfile()                        å°†æ–‡ä»¶ä»å¤–å­˜è¯»åˆ°å†…å­˜ä¸­çš„æ–‡ä»¶æµç¼“å†²åŒºå¹¶å­˜å‚¨æºæ–‡ä»¶æ•°æ®
+ *  - check_little_endian()             å°ç«¯åºæ£€æŸ¥
  * 
- *  ¡¾FundamentalAnalysis Àà³ÉÔ±º¯Êı£¨public£©ËµÃ÷¡¿
- *  - analysis_file()                   »ù´¡·ÖÎöAPI£¨·ÖÎöÍêºó½öÔÚÄÚ´æÖĞ´æ´¢½á¹û£¬²»×öÈÎºÎ±£´æ£¬ÓĞĞèÒª¿ÉÔÚµ÷ÓÃ´Ëº¯Êıºóµ÷ÓÃ»ã×Ü»òÕßÎÄ¼şÊä³öº¯Êı£©
- *  - recheck_file()                    ÔöÇ¿·ÖÎöAPI£¨ÔÚÒÑÍê³É»ù´¡·ÖÎöµÄ»ù´¡ÉÏ½øĞĞµ¥´Î½á¹û¸´²é£©
- *  - summary_file()                    ½á¹û»ã×ÜAPI£¨ÔÚÒÑÍê³É»ù´¡·ÖÎöµÄ»ù´¡ÉÏ½øĞĞµ¥´Î½á¹û»ã×Ü£©
- *  - read_source_file()                ¶ÁÈ¡Ô´ÎÄ¼şÊı¾İµ½ÄÚ´æ£¬ÒÔ uint8_t vector ´¢´æ
- *  - check_settings()                  ¼ì²é·ÖÎöÉèÖÃÊÇ·ñºÏÀí
- *  - do_hexadecimal_export()           ½«Ê®Áù½øÖÆÊÓÍ¼µ¼³öÎªtxtÎÄ±¾ÎÄ¼ş
- *  - do_scan_txt_export()              ½«É¨Ãè±¨¸æµ¼³öÎªtxtÎÄ±¾ÎÄ¼ş£¬object.do_scan_txt_export() Ğ§¹ûµÈÓÚ object.data_manager.hexadecimal_document_export()£¬Ö»ÊÇÎªÁËÍ³Ò»API½Ó¿Ú
+ *  ã€FundamentalAnalysis ç±»æˆå‘˜å‡½æ•°ï¼ˆpublicï¼‰è¯´æ˜ã€‘
+ *  - analysis_file()                   åŸºç¡€åˆ†æAPIï¼ˆåˆ†æå®Œåä»…åœ¨å†…å­˜ä¸­å­˜å‚¨ç»“æœï¼Œä¸åšä»»ä½•ä¿å­˜ï¼Œæœ‰éœ€è¦å¯åœ¨è°ƒç”¨æ­¤å‡½æ•°åè°ƒç”¨æ±‡æ€»æˆ–è€…æ–‡ä»¶è¾“å‡ºå‡½æ•°ï¼‰
+ *  - recheck_file()                    å¢å¼ºåˆ†æAPIï¼ˆåœ¨å·²å®ŒæˆåŸºç¡€åˆ†æçš„åŸºç¡€ä¸Šè¿›è¡Œå•æ¬¡ç»“æœå¤æŸ¥ï¼‰
+ *  - summary_file()                    ç»“æœæ±‡æ€»APIï¼ˆåœ¨å·²å®ŒæˆåŸºç¡€åˆ†æçš„åŸºç¡€ä¸Šè¿›è¡Œå•æ¬¡ç»“æœæ±‡æ€»ï¼‰
+ *  - read_source_file()                è¯»å–æºæ–‡ä»¶æ•°æ®åˆ°å†…å­˜ï¼Œä»¥ uint8_t vector å‚¨å­˜
+ *  - check_settings()                  æ£€æŸ¥åˆ†æè®¾ç½®æ˜¯å¦åˆç†
+ *  - do_hexadecimal_export()           å°†åå…­è¿›åˆ¶è§†å›¾å¯¼å‡ºä¸ºtxtæ–‡æœ¬æ–‡ä»¶
+ *  - do_scan_txt_export()              å°†æ‰«ææŠ¥å‘Šå¯¼å‡ºä¸ºtxtæ–‡æœ¬æ–‡ä»¶ï¼Œobject.do_scan_txt_export() æ•ˆæœç­‰äº object.data_manager.hexadecimal_document_export()ï¼Œåªæ˜¯ä¸ºäº†ç»Ÿä¸€APIæ¥å£
  * 
  * ============================================================================
  */
 
 struct ScanResultsDistribution {
-    bool effective_structure = true;         // ¼ÇÂ¼½á¹¹ÊÇ·ñÓĞĞ§£¨ÓÃÓÚ¿ÕÎÄ¼ş¼ÓÔØÇé¿öÅÅ³ıÎŞĞ§½á¹¹£©
+    bool effective_structure = true;         // è®°å½•ç»“æ„æ˜¯å¦æœ‰æ•ˆï¼ˆç”¨äºç©ºæ–‡ä»¶åŠ è½½æƒ…å†µæ’é™¤æ— æ•ˆç»“æ„ï¼‰
 
-    int info_distribution[20] = { 0 };       // É¨Ãèµ½µÄÆÕÍ¨ĞÅÏ¢·Ö²¼
-    int suspicious_distribution[20] = { 0 }; // É¨Ãèµ½µÄ¿ÉÒÉĞÅÏ¢·Ö²¼
-    int warning_distribution[20] = { 0 };    // É¨Ãèµ½µÄ¾¯¸æĞÅÏ¢·Ö²¼
-    int error_distribution[20] = { 0 };      // É¨Ãèµ½µÄ´íÎóĞÅÏ¢·Ö²¼£¨Õë¶ÔÇ©Ãû£©
+    int info_distribution[20] = { 0 };       // æ‰«æåˆ°çš„æ™®é€šä¿¡æ¯åˆ†å¸ƒ
+    int suspicious_distribution[20] = { 0 }; // æ‰«æåˆ°çš„å¯ç–‘ä¿¡æ¯åˆ†å¸ƒ
+    int warning_distribution[20] = { 0 };    // æ‰«æåˆ°çš„è­¦å‘Šä¿¡æ¯åˆ†å¸ƒ
+    int error_distribution[20] = { 0 };      // æ‰«æåˆ°çš„é”™è¯¯ä¿¡æ¯åˆ†å¸ƒï¼ˆé’ˆå¯¹ç­¾åï¼‰
 
-    int info_num = 0;                        // É¨Ãèµ½µÄÆÕÍ¨ĞÅÏ¢ÊıÁ¿
-    int suspicious_num = 0;                  // É¨Ãèµ½µÄ¿ÉÒÉĞÅÏ¢ÊıÁ¿
-    int warning_num = 0;                     // É¨Ãèµ½µÄ¾¯¸æĞÅÏ¢ÊıÁ¿
-    int error_num = 0;                       // É¨Ãèµ½µÄ´íÎóĞÅÏ¢ÊıÁ¿£¨Õë¶ÔÇ©Ãû£©
+    int info_num = 0;                        // æ‰«æåˆ°çš„æ™®é€šä¿¡æ¯æ•°é‡
+    int suspicious_num = 0;                  // æ‰«æåˆ°çš„å¯ç–‘ä¿¡æ¯æ•°é‡
+    int warning_num = 0;                     // æ‰«æåˆ°çš„è­¦å‘Šä¿¡æ¯æ•°é‡
+    int error_num = 0;                       // æ‰«æåˆ°çš„é”™è¯¯ä¿¡æ¯æ•°é‡ï¼ˆé’ˆå¯¹ç­¾åï¼‰
 
-    int type_distribution[11] = {};          // É¨Ãèµ½µÄÀàĞÍ·Ö²¼£¨²ÎÕÕ diagnostic_codes.h ÎÄ¼ş Object ÖĞµÄ6ÖÖÀàĞÍ£©
+    int type_distribution[11] = {};          // æ‰«æåˆ°çš„ç±»å‹åˆ†å¸ƒï¼ˆå‚ç…§ diagnostic_codes.h æ–‡ä»¶ Object ä¸­çš„6ç§ç±»å‹ï¼‰
 };
 
 class Translator {
@@ -95,7 +95,7 @@ public:
     SecondaryRecord recheck_container;
 
 private:
-    // ÀàĞÍ×ª»»
+    // ç±»å‹è½¬æ¢
     template<typename T>
     std::string uint_to_hex_string(T num, bool with_prefix = true, int width = 8) {
         static_assert(std::is_unsigned_v<T>, "T must be unsigned integer type");
@@ -123,24 +123,24 @@ private:
     std::string hexstring_to_ascii(const std::string& hexstring);
     std::string generate_file_display(const std::vector<uint8_t>& input_data, unsigned int basic_address = 0);
 
-    // µ¥¿é·­Òë
+    // å•å—ç¿»è¯‘
     std::string single_item_degree_translator(Core::Severity severity);
     std::string single_item_translator(Core::Diagnostic single_item);
 
-    std::string get_sct_address_table();       // ½Ú±í
-    std::string get_import_descriptor_table(); // µ¼Èë±í
-    std::string get_INT_table();               // µ¼Èëº¯Êı
-    std::string get_import_module_name();      // µ¼ÈëÄ£¿éÃû³Æ
+    std::string get_sct_address_table();       // èŠ‚è¡¨
+    std::string get_import_descriptor_table(); // å¯¼å…¥è¡¨
+    std::string get_INT_table();               // å¯¼å…¥å‡½æ•°
+    std::string get_import_module_name();      // å¯¼å…¥æ¨¡å—åç§°
 
-    // Ğ´ÎÄ¼ş
+    // å†™æ–‡ä»¶
     bool string_to_file_append(const std::string& export_filepath_utf8, const std::string& input_data);
 
-    // ÕûºÏ·­Òë
+    // æ•´åˆç¿»è¯‘
     std::string basic_file_info_translator();
     std::string aggregate_info_translator();
     std::string detailed_file_info_translator();
 
-    // »Øµ÷±£´æ
+    // å›è°ƒä¿å­˜
     std::function<bool(std::vector<uint8_t>&, size_t, size_t)> read_callback;
 
 public:
@@ -160,19 +160,19 @@ private:
 public:
     Translator data_manager;
     struct Config {
-        bool detailed_analysis_started = false; // ÊÇ·ñ¿ªÆôÏêÏ¸·ÖÎö
+        bool detailed_analysis_started = false; // æ˜¯å¦å¼€å¯è¯¦ç»†åˆ†æ
 
-        bool detailed_header_analysis = false;  // ÊÇ·ñÏêÏ¸·ÖÎöÍ·²¿
-        bool INT_analysis = false;              // ÊÇ·ñÕ¹¿ª·ÖÎöµ¼Èë±í
+        bool detailed_header_analysis = false;  // æ˜¯å¦è¯¦ç»†åˆ†æå¤´éƒ¨
+        bool INT_analysis = false;              // æ˜¯å¦å±•å¼€åˆ†æå¯¼å…¥è¡¨
     } config;
     enum class analysis_status {
-        SUCCESS = 0,            // ³É¹¦
-        FILE_NOT_FOUND,         // Î´ÕÒµ½ÎÄ¼ş
-        FILE_ACCESS_DENIED,     // ÎÄ¼ş´ò¿ªÊ§°Ü
-        PLATFORM_NOT_SUPPORTED, // ·ÇĞ¡¶ËĞò
-        PROCESS_ERROR,          // Á÷³Ì³ö´í
-        UNKNOWN_ERROR,          // Î´ÖªÎÊÌâ
-		ANALYZER_INIT_FAILED    // ·ÖÎöÆ÷³õÊ¼»¯Ê§°Ü£¨¶ÔÏó´´½¨Ê§°Ü£©
+        SUCCESS = 0,            // æˆåŠŸ
+        FILE_NOT_FOUND,         // æœªæ‰¾åˆ°æ–‡ä»¶
+        FILE_ACCESS_DENIED,     // æ–‡ä»¶æ‰“å¼€å¤±è´¥
+        PLATFORM_NOT_SUPPORTED, // éå°ç«¯åº
+        PROCESS_ERROR,          // æµç¨‹å‡ºé”™
+        UNKNOWN_ERROR,          // æœªçŸ¥é—®é¢˜
+		ANALYZER_INIT_FAILED    // åˆ†æå™¨åˆå§‹åŒ–å¤±è´¥ï¼ˆå¯¹è±¡åˆ›å»ºå¤±è´¥ï¼‰
     };
 
 private:
@@ -180,18 +180,18 @@ private:
     bool check_little_endian();
 
 public:
-	// ÄÚ²¿´¦Àí API º¯Êı
+	// å†…éƒ¨å¤„ç† API å‡½æ•°
     analysis_status analysis_file(const std::string input_filepath);
     analysis_status recheck_file(const std::string input_filepath);
     ScanResultsDistribution summary_file();
     bool read_source_file(std::vector<uint8_t>& buffer, const size_t offset, const size_t length);
     std::vector<bool> check_settings();
 
-	// Íâ²¿´¦Àí API º¯Êı
+	// å¤–éƒ¨å¤„ç† API å‡½æ•°
     bool do_hexadecimal_export(const std::string& filename);
 	bool do_scan_txt_export(const std::string& filename);
 
-    // ÆäËû¹¤¾ß¼°»Øµ÷º¯Êı
+    // å…¶ä»–å·¥å…·åŠå›è°ƒå‡½æ•°
     FundamentalAnalysis& operator=(const FundamentalAnalysis& other) {
         if (this != &other) {
 			data_manager = other.data_manager;

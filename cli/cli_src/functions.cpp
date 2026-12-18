@@ -1,60 +1,60 @@
-#include <iostream>
+ï»¿#include <iostream>
 
 #include "functions.h"
 #include "api.h"
 
 void batch_statistiacl_output(const ScanResultsDistribution& sr_distribution, const int& total_files) {
     std::cout << "\n========================================\n";
-    std::cout << "É¨ÃèÍê³É£º¹²³É¹¦·ÖÎö " << total_files << " ¸öÎÄ¼ş\n";
+    std::cout << "æ‰«æå®Œæˆï¼šå…±æˆåŠŸåˆ†æ " << total_files << " ä¸ªæ–‡ä»¶\n";
 
-    // »ù´¡Í³¼Æ
-    std::cout << "¡¾»ù´¡Í³¼Æ¡¿\n";
-    std::cout << "¹²¼ì²âµ½ĞÅÏ¢ÊıÁ¿: " << sr_distribution.info_num << std::endl;
-    std::cout << "¹²¼ì²âµ½¿ÉÒÉÊıÁ¿: " << sr_distribution.suspicious_num << std::endl;
-    std::cout << "¹²¼ì²âµ½¾¯¸æÊıÁ¿: " << sr_distribution.warning_num << std::endl;
-    std::cout << "¹²¼ì²âµ½´íÎóÊıÁ¿: " << sr_distribution.error_num << std::endl;
+    // åŸºç¡€ç»Ÿè®¡
+    std::cout << "ã€åŸºç¡€ç»Ÿè®¡ã€‘\n";
+    std::cout << "å…±æ£€æµ‹åˆ°ä¿¡æ¯æ•°é‡: " << sr_distribution.info_num << std::endl;
+    std::cout << "å…±æ£€æµ‹åˆ°å¯ç–‘æ•°é‡: " << sr_distribution.suspicious_num << std::endl;
+    std::cout << "å…±æ£€æµ‹åˆ°è­¦å‘Šæ•°é‡: " << sr_distribution.warning_num << std::endl;
+    std::cout << "å…±æ£€æµ‹åˆ°é”™è¯¯æ•°é‡: " << sr_distribution.error_num << std::endl;
     if (static_cast<double>(sr_distribution.suspicious_num) / static_cast<double>(total_files) >= 5 &&
     (static_cast<double>(sr_distribution.warning_num) + static_cast<double>(sr_distribution.error_num)) / static_cast<double>(total_files) >= 0.5){
-		std::cout << "\n´ËÅúÎÄ¼şÖĞÒì³£ÏîÊıÆ½¾ùÖµ½Ï¸ß£¬¿ÉÄÜ´æÔÚÌØÊâ»òÒì³£ÎÄ¼ş¡£\n";
+		std::cout << "\næ­¤æ‰¹æ–‡ä»¶ä¸­å¼‚å¸¸é¡¹æ•°å¹³å‡å€¼è¾ƒé«˜ï¼Œå¯èƒ½å­˜åœ¨ç‰¹æ®Šæˆ–å¼‚å¸¸æ–‡ä»¶ã€‚\n";
     }
     std::cout << std::endl;
 
-    // ·Ö²¼Í³¼Æ£¨Ö»ÏÔÊ¾·ÇÁãµÄ£©
-    std::cout << "¡¾É¨Ãè½á¹û·Ö²¼¡¿\n";
-    std::cout << "·Ö²¼½á¹û½öÏÔÊ¾·ÇÁãÏî£¬¶ÔÓ¦µÄË÷Òıº¬Òå°´Ë³ĞòÒÀ´ÎÎª£º\n";
+    // åˆ†å¸ƒç»Ÿè®¡ï¼ˆåªæ˜¾ç¤ºéé›¶çš„ï¼‰
+    std::cout << "ã€æ‰«æç»“æœåˆ†å¸ƒã€‘\n";
+    std::cout << "åˆ†å¸ƒç»“æœä»…æ˜¾ç¤ºéé›¶é¡¹ï¼Œå¯¹åº”çš„ç´¢å¼•å«ä¹‰æŒ‰é¡ºåºä¾æ¬¡ä¸ºï¼š\n";
     std::cout << "[VALUE_MISMATCH, INVALID_VALUE, EXCURSION_ANOMALY, ADDRESS_OUT_OF_RANGE, ABNORMAL_LENGTH, \n"
               << "STRUCTURE_MISSING, DETAILED_INFORMATION, REGULAR_ISSUE, INDEXED_ISSUE, RELATIONSHIP_ISSUE, ADDITIONAL_INFORMATION]\n"
-	          << "¸ü¶à¾ßÌåË÷Òıº¬ÒåÇë²ÎÕÕ diagnostic_codes.h ÎÄ¼şÖĞµÄ Object Àà¶¨Òå\n\n";
+	          << "æ›´å¤šå…·ä½“ç´¢å¼•å«ä¹‰è¯·å‚ç…§ diagnostic_codes.h æ–‡ä»¶ä¸­çš„ Object ç±»å®šä¹‰\n\n";
 
-    std::cout << "INFO ·Ö²¼:\n";
+    std::cout << "INFO åˆ†å¸ƒ:\n";
     for (int i = 0; i < 20; i++) {
         if (sr_distribution.info_distribution[i] > 0) {
             std::cout << "  [" << i << "] = " << sr_distribution.info_distribution[i] << " ";
         }
     }
 
-    std::cout << "\nSUSPICIOUS ·Ö²¼:\n";
+    std::cout << "\nSUSPICIOUS åˆ†å¸ƒ:\n";
     for (int i = 0; i < 20; i++) {
         if (sr_distribution.suspicious_distribution[i] > 0) {
             std::cout << "  [" << i << "] = " << sr_distribution.suspicious_distribution[i] << " ";
         }
     }
 
-    std::cout << "\nWARNING ·Ö²¼:\n";
+    std::cout << "\nWARNING åˆ†å¸ƒ:\n";
     for (int i = 0; i < 20; i++) {
         if (sr_distribution.warning_distribution[i] > 0) {
             std::cout << "  [" << i << "] = " << sr_distribution.warning_distribution[i] << " ";
         }
     }
 
-    std::cout << "\nERROR ·Ö²¼:\n";
+    std::cout << "\nERROR åˆ†å¸ƒ:\n";
     for (int i = 0; i < 20; i++) {
         if (sr_distribution.error_distribution[i] > 0) {
             std::cout << "  [" << i << "] = " << sr_distribution.error_distribution[i] << " ";
         }
     }
 
-    std::cout << "\nÀàĞÍ·Ö²¼£º\n";
+    std::cout << "\nç±»å‹åˆ†å¸ƒï¼š\n";
     for (int i = 0; i < 11; i++) {
         if (sr_distribution.type_distribution[i] > 0) {
             std::cout << "  [" << i << "] = " << sr_distribution.type_distribution[i] << " ";
@@ -65,24 +65,24 @@ void batch_statistiacl_output(const ScanResultsDistribution& sr_distribution, co
 
 void show_help() {
     std::cout << R"(
-ÓÃ·¨  ³ÌĞòÃû³Æ <ÃüÁî> <±ØÑ¡²ÎÊı> [¿ÉÑ¡²ÎÊı]
+ç”¨æ³•  ç¨‹åºåç§° <å‘½ä»¤> <å¿…é€‰å‚æ•°> [å¯é€‰å‚æ•°]
 =============================================================================
-É¨Ãè
-    ³ÌĞòÃû³Æ -s file <ÎÄ¼şÂ·¾¶>     É¨Ãèµ¥¸öÎÄ¼ş£¬²¢ÔÚÖÕ¶Ë´òÓ¡±¨¸æ
-    ³ÌĞòÃû³Æ -s folder <Ä¿Â¼Â·¾¶>   ÅúÁ¿É¨ÃèÎÄ¼ş¼Ğ£¬²¢ÔÚÖÕ¶Ë´òÓ¡Í³¼Æ½á¹û
+æ‰«æ
+    ç¨‹åºåç§° -s file <æ–‡ä»¶è·¯å¾„>     æ‰«æå•ä¸ªæ–‡ä»¶ï¼Œå¹¶åœ¨ç»ˆç«¯æ‰“å°æŠ¥å‘Š
+    ç¨‹åºåç§° -s folder <ç›®å½•è·¯å¾„>   æ‰¹é‡æ‰«ææ–‡ä»¶å¤¹ï¼Œå¹¶åœ¨ç»ˆç«¯æ‰“å°ç»Ÿè®¡ç»“æœ
 
-µ¼³ö
-    ³ÌĞòÃû³Æ -e single -i <ÎÄ¼şÂ·¾¶> [Ñ¡Ïî]   É¨Ãèµ¥¸öÎÄ¼ş£¬²¢µ¼³öÉ¨Ãè±¨¸æ
-    ³ÌĞòÃû³Æ -e folder -i <Ä¿Â¼Â·¾¶> [Ñ¡Ïî]   ÅúÁ¿É¨ÃèÎÄ¼ş¼Ğ£¬²¢µ¼³öÉ¨Ãè±¨¸æ
-[µ¼³öÑ¡Ïî]
-    -o <Ä¿Â¼Â·¾¶>   Ö¸¶¨Êä³öÄ¿Â¼£¨²»Ö¸¶¨Ê±Ä¬ÈÏÎª³ÌĞòËùÔÚÄ¿Â¼£©
-    --hex           µ¼³öÔ´ÎÄ¼şÊ®Áù½øÖÆÊÓÍ¼£¨²»Ö¸¶¨Ê±Ä¬ÈÏÎªµ¼³ö±¨¸æ£©
+å¯¼å‡º
+    ç¨‹åºåç§° -e single -i <æ–‡ä»¶è·¯å¾„> [é€‰é¡¹]   æ‰«æå•ä¸ªæ–‡ä»¶ï¼Œå¹¶å¯¼å‡ºæ‰«ææŠ¥å‘Š
+    ç¨‹åºåç§° -e folder -i <ç›®å½•è·¯å¾„> [é€‰é¡¹]   æ‰¹é‡æ‰«ææ–‡ä»¶å¤¹ï¼Œå¹¶å¯¼å‡ºæ‰«ææŠ¥å‘Š
+[å¯¼å‡ºé€‰é¡¹]
+    -o <ç›®å½•è·¯å¾„>   æŒ‡å®šè¾“å‡ºç›®å½•ï¼ˆä¸æŒ‡å®šæ—¶é»˜è®¤ä¸ºç¨‹åºæ‰€åœ¨ç›®å½•ï¼‰
+    --hex           å¯¼å‡ºæºæ–‡ä»¶åå…­è¿›åˆ¶è§†å›¾ï¼ˆä¸æŒ‡å®šæ—¶é»˜è®¤ä¸ºå¯¼å‡ºæŠ¥å‘Šï¼‰
     
-°ïÖúºÍ°æ±¾ĞÅÏ¢
-    ³ÌĞòÃû³Æ -h     ÏÔÊ¾°ïÖúĞÅÏ¢
-    ³ÌĞòÃû³Æ -v     ÏÔÊ¾°æ±¾ĞÅÏ¢
+å¸®åŠ©å’Œç‰ˆæœ¬ä¿¡æ¯
+    ç¨‹åºåç§° -h     æ˜¾ç¤ºå¸®åŠ©ä¿¡æ¯
+    ç¨‹åºåç§° -v     æ˜¾ç¤ºç‰ˆæœ¬ä¿¡æ¯
 =============================================================================
-Ê¾Àı
+ç¤ºä¾‹
     PE_ParsingTool_cli -s file C:\test\example.exe
     PE_ParsingTool_cli -s folder C:\test
     PE_ParsingTool_cli -e single -i C:\test\example.exe -o C:\output
@@ -91,5 +91,5 @@ void show_help() {
 
 void show_version() {
     std::cout << "PE Parsing CLI v0.1\n";
-    std::cout << "ÔİÊ±Ã»ÓĞÕıÊ½°æ±¾£¬¹¦ÄÜ»¹ÔÚ¿ª·¢ÖĞ:(\n" << std::endl;
+    std::cout << "æš‚æ—¶æ²¡æœ‰æ­£å¼ç‰ˆæœ¬ï¼ŒåŠŸèƒ½è¿˜åœ¨å¼€å‘ä¸­:(\n" << std::endl;
 }

@@ -9,46 +9,54 @@ namespace fs = std::filesystem;
 
 #ifdef _WIN32
 #include <Windows.h>
-std::string WideToUtf8(const std::wstring& wide) {
-    if (wide.empty()) return "";
-    int len = WideCharToMultiByte(CP_UTF8, 0, wide.c_str(), -1, nullptr, 0, nullptr, nullptr);
-    if (len <= 0) return "";
-    std::string utf8(len, 0);
-    WideCharToMultiByte(CP_UTF8, 0, wide.c_str(), -1, &utf8[0], len, nullptr, nullptr);
-    utf8.pop_back();
-    return utf8;
-}
-
-std::string wstring_to_string(const std::wstring& wstr) {
-    if (wstr.empty()) return std::string();
+static std::string wstring_to_string(const std::wstring& wstr) {
+    if (wstr.empty()) return {};
     int size_needed = WideCharToMultiByte(
-        CP_UTF8, 0, wstr.c_str(), (int)wstr.length(), NULL, 0, NULL, NULL
+        CP_UTF8, 0, wstr.c_str(), (int)wstr.size(),
+        nullptr, 0, nullptr, nullptr
     );
+    if (size_needed <= 0) return {};
     std::string utf8_str(size_needed, 0);
     WideCharToMultiByte(
-        CP_UTF8, 0, wstr.c_str(), (int)wstr.length(), &utf8_str[0], size_needed, NULL, NULL
+        CP_UTF8, 0, wstr.c_str(), (int)wstr.size(),
+        utf8_str.data(), size_needed, nullptr, nullptr
     );
     return utf8_str;
 }
 
-std::string AnsiToUtf8(const std::string& ansi) {
-    int len = MultiByteToWideChar(CP_ACP, 0, ansi.c_str(), -1, NULL, 0);
-    std::wstring wide(len, 0);
-    MultiByteToWideChar(CP_ACP, 0, ansi.c_str(), -1, wide.data(), len);
+static std::string ansi_to_utf8(const std::string& ansi) {
+    if (ansi.empty()) return {};
+    int wlen = MultiByteToWideChar(
+        CP_ACP, 0, ansi.c_str(), (int)ansi.size(),
+        nullptr, 0
+    );
+    if (wlen <= 0) return ansi;
+    std::wstring wide(wlen, 0);
+    MultiByteToWideChar(
+        CP_ACP, 0, ansi.c_str(), (int)ansi.size(),
+        wide.data(), wlen
+    );
 
-    int utf8_len = WideCharToMultiByte(CP_UTF8, 0, wide.c_str(), -1, NULL, 0, NULL, NULL);
+    int utf8_len = WideCharToMultiByte(
+        CP_UTF8, 0, wide.c_str(), (int)wide.size(),
+        nullptr, 0, nullptr, nullptr
+    );
+    if (utf8_len <= 0) return ansi;
     std::string utf8(utf8_len, 0);
-    WideCharToMultiByte(CP_UTF8, 0, wide.c_str(), -1, utf8.data(), utf8_len, NULL, NULL);
-
+    WideCharToMultiByte(
+        CP_UTF8, 0, wide.c_str(), (int)wide.size(),
+        utf8.data(), utf8_len, nullptr, nullptr
+    );
     return utf8;
 }
 
-std::string get_my_path() {
+static std::string get_my_path() {
     char buffer[MAX_PATH];
     GetModuleFileNameA(NULL, buffer, MAX_PATH);
     fs::path exe_path = buffer;
     return exe_path.parent_path().string();  // 返回 exe 所在目录
 }
+
 #else
 #include <clocale>
 #include <cstdlib>
@@ -60,7 +68,7 @@ static bool locale_initialized = []() {
     return true;
     }();
 
-std::string wstring_to_string(const std::wstring& wstr) {
+static std::string wstring_to_string(const std::wstring& wstr) {
     if (wstr.empty()) return std::string();
 
     std::setlocale(LC_ALL, "");
@@ -79,7 +87,11 @@ std::string wstring_to_string(const std::wstring& wstr) {
     return result;
 }
 
-std::string get_my_path() {
+static std::string ansi_to_utf8(const std::string& ansi) {
+	return ansi;
+}
+
+static std::string get_my_path() {
     char buffer[PATH_MAX];
     ssize_t len = readlink("/proc/self/exe", buffer, sizeof(buffer) - 1);
     if (len != -1) {
@@ -89,23 +101,34 @@ std::string get_my_path() {
     }
     return "";
 }
+
 #endif
 
 int main(int argc, char* argv[]) {
+#ifdef _WIN32
+#include <windows.h>
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+#endif
+
 #ifdef _DEBUG
     static char* debug_argv[] = {
         (char*)"PE_ParsingTool_cli.exe",
         (char*)"-e",
-        (char*)"folder",
-		(char*)"-i",
-        (char*)"C:\\test",
-		(char*)"--hex",
-		(char*)"-o",
-		(char*)"C:\\test\\output"
+        (char*)"single",
+        (char*)"-i",
+		(char*)"D:\\test\\test.exe"
     };
-    argc = 8;
+    argc = 5;
     argv = debug_argv;
 #endif
+
+    std::vector<std::string> args(argc);
+    for (int i = 0; i < argc; ++i) {
+        args[i] = ansi_to_utf8(argv[i]);
+        /*for (unsigned char c : args[i]) printf("%02x ", c);
+        printf("\n");*/
+    }
 
     // 开始计时
     auto start_time = std::chrono::steady_clock::now();
@@ -117,7 +140,10 @@ int main(int argc, char* argv[]) {
     }
 
     /* 有参数情况 */
-    std::string cmd = argv[1];
+    std::string cmd = args[1];
+    /* std::cout << "cmd=[" << cmd << "] size=" << cmd.size() << "\n";
+    for (unsigned char c : cmd) printf("%02x ", c);
+    std::cout << "\n"; */
 
 	// 显示帮助文档，PE_ParsingTool_cli.exe -h
 	if (cmd == "-h" || cmd == "--help" || cmd == "help") {
@@ -132,8 +158,8 @@ int main(int argc, char* argv[]) {
             return 1;
         }
 
-        std::string sub = argv[2];   // file 或 folder
-        fs::path scan_dir = argv[3]; // 需要扫描的文件或文件夹路径
+        std::string sub = args[2];   // file 或 folder
+        fs::path scan_dir = fs::u8path(args[3]); // 需要扫描的文件或文件夹路径
 
         if (sub != "file" && sub != "folder") {
             std::cerr << "错误：子命令不存在" << sub << std::endl;
@@ -160,7 +186,7 @@ int main(int argc, char* argv[]) {
 
                 if (ext == ".exe" || ext == ".dll") {
 #ifdef _WIN32 // Windows：从宽字符转 UTF-8
-                    std::string file_path = WideToUtf8(entry.path().wstring());
+                    std::string file_path = wstring_to_string(entry.path().wstring());
 #else         // Linux/Mac：直接使用 UTF-8 路径
                     std::string file_path = entry.path().string();
 #endif
@@ -196,7 +222,7 @@ int main(int argc, char* argv[]) {
             std::cout << "扫描文件：" << fs::absolute(scan_dir) << std::endl;
 
 #ifdef _WIN32 // Windows：从宽字符转 UTF-8
-            std::string file_path = WideToUtf8(scan_dir.wstring());
+            std::string file_path = wstring_to_string(scan_dir.wstring());
 #else         // Linux/Mac：直接使用 UTF-8 路径
             std::string file_path = scan_dir.string();
 #endif
@@ -221,7 +247,7 @@ int main(int argc, char* argv[]) {
             return 1;
         }
 
-        std::string sub = argv[2];               // single 或 folder
+        std::string sub = args[2];               // single 或 folder
         std::string input;                       // -i 的值（必填）
         std::string output_opt;                  // -o 的值（可选，空表示未指定）
         bool hex_mode = false;                   // --hex 标志
@@ -237,7 +263,7 @@ int main(int argc, char* argv[]) {
 
         int i = 3;
         while (i < argc) {
-            std::string arg = argv[i];
+            std::string arg = args[i];
 
             if (arg == "-i" || arg == "--input") {
                 if (i + 1 >= argc) {
@@ -248,8 +274,8 @@ int main(int argc, char* argv[]) {
                     std::cerr << "错误：选项 -i 重复指定\n";
                     return 1;
                 }
-                input = argv[i + 1];
-                scan_dir = input;
+                input = args[i + 1];
+                scan_dir = fs::u8path(input);
                 i += 2;
             }
             else if (arg == "-o" || arg == "--output") {
@@ -261,8 +287,8 @@ int main(int argc, char* argv[]) {
                     std::cerr << "错误：选项 -o 重复指定\n";
                     return 1;
                 }
-                output_opt = argv[i + 1];
-                out_dir = output_opt;
+                output_opt = args[i + 1];
+                out_dir = fs::u8path(output_opt);
                 i += 2;
             }
             else if (arg == "--hex") {
@@ -295,7 +321,7 @@ int main(int argc, char* argv[]) {
                 output_dir = out_dir.string();
             }
             else {
-                fs::path tool_dir = fs::absolute(argv[0]).parent_path();
+                fs::path tool_dir = fs::absolute(args[0]).parent_path();
                 output_dir = tool_dir.string();
             }
 
@@ -309,7 +335,7 @@ int main(int argc, char* argv[]) {
 
                 if (ext == ".exe" || ext == ".dll") {
 #ifdef _WIN32 // Windows：从宽字符转 UTF-8
-                    std::string file_path = WideToUtf8(entry.path().wstring());
+                    std::string file_path = wstring_to_string(entry.path().wstring());
 #else         // Linux/Mac：直接使用 UTF-8 路径
                     std::string file_path = entry.path().string();
 #endif
@@ -366,7 +392,7 @@ int main(int argc, char* argv[]) {
             std::cout << "扫描文件：" << fs::absolute(scan_dir) << std::endl;
 
 #ifdef _WIN32 // Windows：从宽字符转 UTF-8
-            std::string file_path = WideToUtf8(scan_dir.wstring());
+            std::string file_path = wstring_to_string(scan_dir.wstring());
 #else         // Linux/Mac：直接使用 UTF-8 路径
             std::string file_path = scan_dir.string();
 #endif
@@ -374,7 +400,7 @@ int main(int argc, char* argv[]) {
             FundamentalAnalysis::analysis_status err = object.analysis_file(file_path);
 
             if (err == FundamentalAnalysis::analysis_status::SUCCESS) {
-                fs::path tool_dir = fs::absolute(argv[0]).parent_path(); // 本程序所在目录
+                fs::path tool_dir = fs::absolute(args[0]).parent_path(); // 本程序所在目录
 
                 std::string output_dir;
                 if (!output_opt.empty()) {

@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <iomanip>
 #include <string>
 #include <sstream>
@@ -6,26 +6,26 @@
 
 /*
  * ============================================================================
- *  ÀàĞÍ×ª»»¸¨ÖúÄ£¿é - º¯ÊıËÙ²é
+ *  ç±»å‹è½¬æ¢è¾…åŠ©æ¨¡å— - å‡½æ•°é€ŸæŸ¥
  * ============================================================================
  *
- *  FUNCTIONS£¨º¯Êı£©
- *  - struct_to_hexstring()    ½«ÈÎÒâ½á¹¹Ìå×ª»»Îª16½øÖÆ×Ö·û´®
- *  - uint_to_hex_wstring()    ÎŞ·ûºÅÕûÊı£¨uint8_t¡¢uint16_tµÈ£©×ªÊ®Áù½øÖÆwstringÀà
- *  - vector_to_hexstring()    uint_8ĞÍvector×ªÊ®Áù½øÖÆwstringÀà
- *  - hexstring_to_ascii()     Ê®Áù½øÖÆwstringÀà×ªasciiÂëwstringÀà
- *  - degree_judgement()       ½«ÑÏÖØ³Ì¶ÈÃ¶¾Ù·­ÒëÎª×Ö·û´®ĞÎÊ½
- *  - string_to_wstring()      ½«stringÀà×ª»»ÎªwstringÀà
- *  - generate_file_display()  Ô´ÎÄ¼şĞÅÏ¢ÕûÀí
- *  - result_translator()      µ¥ÌõÉ¨Ãè½á¹û·­Òë
- *  - scan_summary()           ½á¹¹É¨Ãè½á¹û»ã×Ü
- *  - sheader_summary()        ½ÚÇøÍ·É¨Ãè½á¹û»ã×Ü
- *  - structure_summary()      ½á¹¹ĞÅÏ¢»ã×Ü
+ *  FUNCTIONSï¼ˆå‡½æ•°ï¼‰
+ *  - struct_to_hexstring()    å°†ä»»æ„ç»“æ„ä½“è½¬æ¢ä¸º16è¿›åˆ¶å­—ç¬¦ä¸²
+ *  - uint_to_hex_wstring()    æ— ç¬¦å·æ•´æ•°ï¼ˆuint8_tã€uint16_tç­‰ï¼‰è½¬åå…­è¿›åˆ¶wstringç±»
+ *  - vector_to_hexstring()    uint_8å‹vectorè½¬åå…­è¿›åˆ¶wstringç±»
+ *  - hexstring_to_ascii()     åå…­è¿›åˆ¶wstringç±»è½¬asciiç wstringç±»
+ *  - degree_judgement()       å°†ä¸¥é‡ç¨‹åº¦æšä¸¾ç¿»è¯‘ä¸ºå­—ç¬¦ä¸²å½¢å¼
+ *  - string_to_wstring()      å°†stringç±»è½¬æ¢ä¸ºwstringç±»
+ *  - generate_file_display()  æºæ–‡ä»¶ä¿¡æ¯æ•´ç†
+ *  - result_translator()      å•æ¡æ‰«æç»“æœç¿»è¯‘
+ *  - scan_summary()           ç»“æ„æ‰«æç»“æœæ±‡æ€»
+ *  - sheader_summary()        èŠ‚åŒºå¤´æ‰«æç»“æœæ±‡æ€»
+ *  - structure_summary()      ç»“æ„ä¿¡æ¯æ±‡æ€»
  *
  * ============================================================================
  */
 
-/* ¹¤¾ßº¯Êı */
+/* å·¥å…·å‡½æ•° */
 template<typename T>
 std::wstring struct_to_hexstring(const T& data) {
     if constexpr (std::is_empty_v<T>) {
@@ -65,7 +65,7 @@ std::wstring hexstring_to_ascii(const std::wstring& hexstring);
 std::wstring degree_judgement(Core::Severity severity);
 std::wstring string_to_wstring(const std::string& str, UINT code_page = CP_UTF8);
 
-/* ·­Òëº¯Êı */
+/* ç¿»è¯‘å‡½æ•° */
 std::wstring generate_file_display(const Structuresults& data_container);
 
 std::wstring result_translator(Core::Diagnostic structured_results);

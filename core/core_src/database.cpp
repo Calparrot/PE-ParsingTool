@@ -1,19 +1,19 @@
-#include <vector>
+ï»¿#include <vector>
 #include <stdexcept>
 
 #include "database.h"
 
 /*
  * ============================================================================
- *  ¡¾is_this_section_valid ·µ»ØÖµËµÃ÷¡¿
- *  - 0 - ºÏ·¨½ÚÇøÍ·
- *  - 1 - Ó³ÉäÔ½½ç
- *  - 2 - VirtualAddressÎ´ÓëSectionAlignment¶ÔÆë
- *  - 3 - PointerToRawDataÎ´ÓëFileAlignment¶ÔÆë
- *  - 4 - VirtualAddressÎ»ÓÚÍ·ÄÚ²¿
- *  - 5 - PointerToRawDataÎ»ÓÚÍ·ÄÚ²¿
- *  - 6 - ¹Ø¼ü×Ö¶ÎÈ«²¿Îª0
- *  - 7 - £¨½öx32»·¾³£©VirtualAddress+VirtualSize³¬¹ı32Î»ÏµÍ³ÄÚ´æÒ³
+ *  ã€is_this_section_valid è¿”å›å€¼è¯´æ˜ã€‘
+ *  - 0 - åˆæ³•èŠ‚åŒºå¤´
+ *  - 1 - æ˜ å°„è¶Šç•Œ
+ *  - 2 - VirtualAddressæœªä¸SectionAlignmentå¯¹é½
+ *  - 3 - PointerToRawDataæœªä¸FileAlignmentå¯¹é½
+ *  - 4 - VirtualAddressä½äºå¤´å†…éƒ¨
+ *  - 5 - PointerToRawDataä½äºå¤´å†…éƒ¨
+ *  - 6 - å…³é”®å­—æ®µå…¨éƒ¨ä¸º0
+ *  - 7 - ï¼ˆä»…x32ç¯å¢ƒï¼‰VirtualAddress+VirtualSizeè¶…è¿‡32ä½ç³»ç»Ÿå†…å­˜é¡µ
  * 
  * ============================================================================
  */
@@ -25,7 +25,7 @@ void Structuresults::crash_information_set(pipeline_error_category code, const s
 }
 
 int is_this_section_valid(const SectionHeader& header, SharedStructure shared_structure, Structuresults data_container) {
-	// Name×Ö¶ÎÈ«ÁãÑéÖ¤
+	// Nameå­—æ®µå…¨é›¶éªŒè¯
 	bool all_zero_name = true;
 	for (size_t i = 0; i < 8; i++) {
 		if (header.Name[i] != 0) {
@@ -34,14 +34,14 @@ int is_this_section_valid(const SectionHeader& header, SharedStructure shared_st
 		}
 	}
 
-	// ÎÄ¼şÓ³ÉäÔ½½ç¼ì²â PointerToRawData + SizeOfRawData > ÎÄ¼ş´óĞ¡
+	// æ–‡ä»¶æ˜ å°„è¶Šç•Œæ£€æµ‹ PointerToRawData + SizeOfRawData > æ–‡ä»¶å¤§å°
 	if (header.SizeOfRawData > 0) {
 		if (static_cast<uint64_t>(header.PointerToRawData) + static_cast<uint64_t>(header.SizeOfRawData) > static_cast<uint64_t>(data_container.comprehensive_info.file_size_copy)) {
 			return 1;
 		}
 	}
 	
-	// VirtualAddress ºÍ PointerToRawData ¶ÔÆë¼ì²é
+	// VirtualAddress å’Œ PointerToRawData å¯¹é½æ£€æŸ¥
 	try {
 		if (shared_structure.section_alignment_isvalid == EleCorrectness::valid) {
 			if (header.VirtualAddress != 0 && header.VirtualAddress % shared_structure.section_alignment != 0) {
@@ -49,7 +49,7 @@ int is_this_section_valid(const SectionHeader& header, SharedStructure shared_st
 			}
 		}
 		else {
-			// IMAGE_OPTIONAL_HEADER -> SectionAlignmentÖµ²»ºÏ·¨£¬¿ÉÄÜµ¼ÖÂ¼ÓÔØÆ÷±¨´í£¬ÎŞ·¨É¨Ãè½ÚÇøÍ·¡£
+			// IMAGE_OPTIONAL_HEADER -> SectionAlignmentå€¼ä¸åˆæ³•ï¼Œå¯èƒ½å¯¼è‡´åŠ è½½å™¨æŠ¥é”™ï¼Œæ— æ³•æ‰«æèŠ‚åŒºå¤´ã€‚
 			throw std::runtime_error("IMAGE_OPTIONAL_HEADER -> The SectionAlignment value is invalid, \n\
 				which may cause loader errors and prevent scanning of section headers.");
 		}
@@ -59,27 +59,27 @@ int is_this_section_valid(const SectionHeader& header, SharedStructure shared_st
 			}
 		}
 		else {
-			// IMAGE_OPTIONAL_HEADER -> FileAlignmentÖµ²»ºÏ·¨£¬¿ÉÄÜµ¼ÖÂ¼ÓÔØÆ÷±¨´í£¬ÎŞ·¨É¨Ãè½ÚÇøÍ·¡£
+			// IMAGE_OPTIONAL_HEADER -> FileAlignmentå€¼ä¸åˆæ³•ï¼Œå¯èƒ½å¯¼è‡´åŠ è½½å™¨æŠ¥é”™ï¼Œæ— æ³•æ‰«æèŠ‚åŒºå¤´ã€‚
 			throw std::runtime_error("IMAGE_OPTIONAL_HEADER -> The FileAlignment value is invalid, \n\
 				which may cause loader errors and prevent scanning of section headers.");
 		}
 	}
 	catch (std::runtime_error& e) {
-		// ²»Êä³ö½ÚÇøÍ·ºÍ½ÚÇøÄÚÈİ£¬ºóĞøÒ²²»´¦Àí
+		// ä¸è¾“å‡ºèŠ‚åŒºå¤´å’ŒèŠ‚åŒºå†…å®¹ï¼Œåç»­ä¹Ÿä¸å¤„ç†
 		data_container.num_of_scanned_blocks = 4;
 	}
 
-	// VirtualAddress ÊÇ·ñÎ»ÓÚPEÍ·ÇøÓò¼ì²â
+	// VirtualAddress æ˜¯å¦ä½äºPEå¤´åŒºåŸŸæ£€æµ‹
 	if (header.VirtualAddress > 0 && header.VirtualAddress < shared_structure.size_of_headers) {
 		return 4;
 	}
 
-	// PointerToRawData ÊÇ·ñÎ»ÓÚPEÍ·ÇøÓò¼ì²â
+	// PointerToRawData æ˜¯å¦ä½äºPEå¤´åŒºåŸŸæ£€æµ‹
 	if (header.PointerToRawData < shared_structure.size_of_headers) {
 		return 5;
 	}
 
-	// ¹Ø¼ü×Ö¶ÎÈ«Áã¼ì²â
+	// å…³é”®å­—æ®µå…¨é›¶æ£€æµ‹
 	if (all_zero_name &&
 		header.VirtualSize == 0 &&
 		header.VirtualAddress == 0 &&
@@ -88,8 +88,8 @@ int is_this_section_valid(const SectionHeader& header, SharedStructure shared_st
 		return 6;
 	}
 
-	// ÌØÊâ¼Ü¹¹´¦Àí
-	// VirtualSize »ò VirtualAddressµ¼ÖÂµØÖ·Òç³ö£¨32Î»ÏµÍ³£©
+	// ç‰¹æ®Šæ¶æ„å¤„ç†
+	// VirtualSize æˆ– VirtualAddresså¯¼è‡´åœ°å€æº¢å‡ºï¼ˆ32ä½ç³»ç»Ÿï¼‰
 	if (shared_structure.bitness == 32 && header.VirtualAddress + header.VirtualSize > 0xFFFFFFFF) {
 		return 7;
 	}
